@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Défis · Playzo</title><meta name="theme-color" content="#2a3bd6"><link rel="icon" href="icones/icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icones/180.png"><link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css"></head><body>
+<header class="haut"><div><a class="logo" href="index.html" data-logo aria-label="Playzo, accueil"></a><nav><a href="index.html" data-ic="jeux">Jeux</a><a href="defis.html" data-ic="cible" aria-current=page>Défis</a><a href="boutique.html" data-ic="sac">Boutique</a><a href="classements.html" data-ic="coupe">Classements</a><a href="compte.html" data-ic="compte">Profil</a></nav><div class="bourse" id="bourse"></div></div></header>
+<main class="etroit"><div class="titre-zo"><div><h1>Défis</h1><p class="sous" id="etat">Chargement…</p></div><span id="zo"></span></div><div id="contenu" hidden>
+<section class="carte"><div class="ligne"><h2 data-ic="cadeau">Cadeau du jour</h2><button class="plein" id="cadeau">Ouvrir</button></div><p class="note" id="serie"></p><ol class="semaine" id="piste"></ol></section>
+<section class="carte"><div class="ligne"><h2 data-ic="cible">Aujourd’hui</h2><span class="note" id="reste"></span></div><div id="m-jour"></div><p class="coffre" id="coffre"></p></section>
+<section class="carte"><h2 data-ic="coupe">Cette semaine</h2><div id="m-semaine"></div></section>
+<section class="carte"><h2>Offerts en montant de niveau</h2><p class="note" id="niveau"></p><div class="chemin" id="chemin"></div></section></div></main>
+<footer class="pied"><span data-logo></span><p>Des petits jeux faits maison.</p><a href="conditions.html">Conditions et confidentialité</a></footer>
+<nav class="onglets" aria-label="Navigation"><a href="index.html" data-ic="jeux">Jeux</a><a href="defis.html" data-ic="cible" aria-current=page>Défis</a><a href="boutique.html" data-ic="sac">Boutique</a><a href="classements.html" data-ic="coupe">Classements</a><a href="compte.html" data-ic="compte">Profil</a></nav>
+<script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="catalogue.js"></script><script src="jeux.js"></script><script src="essai.js"></script><script src="marque.js"></script><script src="commun.js"></script>
+<script>
+(()=>{
+
+const $=i=>document.getElementById(i); let occupe=false;
+$('zo').innerHTML=zoSVG('cadeau');
+function mission(m,e){
+  const d=el('div','mission'+(m.prise?' faite':'')), g=el('div'), j=el('div','jauge'), i=el('i'), b=el('button',m.fait>=m.cible&&!m.prise?'plein':'');
+  i.style.width=100*m.fait/m.cible+'%'; j.append(i);
+  const gain=el('small'); gain.innerHTML=ICONES.jeton; gain.append(`${m.jetons} jetons et ${m.xp} XP`);
+  g.append(el('b','',texteMission(m,e)),j,gain);
+  if(m.prise){b.innerHTML=ICONES.coche;b.disabled=true;b.setAttribute('aria-label','Terminée')}
+  else if(m.fait>=m.cible){b.textContent='Encaisser';b.onclick=()=>agir('reclamer_mission',{p_cle:m.cle})}
+  else{b.textContent=`${m.fait}/${m.cible}`;b.disabled=true}
+  d.append(g,b); return d;
+}
+async function montrer(){
+  const e=api&&(await api.rpc('mon_etat')).data;
+  if(!e){$('contenu').hidden=true;$('etat').innerHTML='Connecte-toi et choisis un pseudo dans <a href="compte.html">Compte</a> pour relever les défis.';return}
+  $('contenu').hidden=false; $('etat').textContent='De nouvelles missions chaque jour à minuit.';
+  $('cadeau').disabled=!e.cadeau_dispo; $('cadeau').textContent=e.cadeau_dispo?'Ouvrir':'Ouvert';
+  $('serie').textContent=e.serie?`${e.serie} jour${e.serie>1?'s':''} d’affilée. Ne casse pas la série.`:'Reviens chaque jour : le cadeau grossit pendant 7 jours.';
+  const rang=Math.min(7,e.cadeau_dispo?e.serie+1:e.serie);
+  $('piste').replaceChildren(...[1,2,3,4,5,6,7].map(n=>{const li=el('li',n<rang||(n===rang&&!e.cadeau_dispo)?'pris':n===rang?'ici':'');li.innerHTML=(li.className==='pris'?ICONES.coche:ICONES.jeton);li.append(el('b','',40+10*n),el('small','',n<7?'J'+n:'J7+'));return li}));
+  const jour=e.missions.filter(m=>!m.semaine), pris=jour.filter(m=>m.prise).length;
+  $('reste').textContent=`${pris} sur 3`;
+  $('m-jour').replaceChildren(...jour.map(m=>mission(m,e)));
+  $('coffre').textContent=pris===3?'Coffre du jour ouvert. À demain !':'Termine les 3 : coffre bonus de 100 jetons et 50 XP.';
+  $('m-semaine').replaceChildren(...e.missions.filter(m=>m.semaine).map(m=>mission(m,e)));
+  $('niveau').textContent=`Tu es au niveau ${e.niveau}.`;
+  const cadeaux=e.boutique.filter(o=>!o.prix&&!o.cents&&o.niveau>1).sort((a,b)=>a.niveau-b.niveau);
+  $('chemin').replaceChildren(...cadeaux.map(o=>{const c=el('div',e.niveau>=o.niveau?'acquis':''),v=el('span','apercu');v.innerHTML=vignette(o);c.append(v,el('b','',o.nom),el('small','','Niveau '+o.niveau));return c}));
+}
+async function agir(nom,args){
+  if(occupe)return; occupe=true;
+  const depart=document.activeElement?.getBoundingClientRect();
+  const {data,error}=await api.rpc(nom,args);
+  if(!error&&data.pieces)pluie(depart);
+  if(error)fete('Impossible',[error.message+'.'],'salut');
+  else fete(data.coffre?'Coffre du jour !':data.niveau?`Niveau ${data.niveau} !`:'C’est gagné',[`+${data.pieces} jetons`,`+${data.xp} XP`],data.coffre||data.niveau?'coupe':'cadeau');
+  await montrer(); await bourse(); occupe=false;
+}
+$('cadeau').onclick=()=>agir('ouvrir_cadeau');
+montrer();
+})();
+</script></body></html>

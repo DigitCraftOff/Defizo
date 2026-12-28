@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Classements · Playzo</title><meta name="theme-color" content="#2a3bd6"><link rel="icon" href="icones/icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icones/180.png"><link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css"></head><body>
+<header class="haut"><div><a class="logo" href="index.html" data-logo aria-label="Playzo, accueil"></a><nav><a href="index.html" data-ic="jeux">Jeux</a><a href="defis.html" data-ic="cible">Défis</a><a href="boutique.html" data-ic="sac">Boutique</a><a href="classements.html" data-ic="coupe" aria-current=page>Classements</a><a href="compte.html" data-ic="compte">Profil</a></nav><div class="bourse" id="bourse"></div></div></header>
+<main class="etroit"><h1>Classements</h1><p class="sous">Les meilleurs records, et les joueurs les plus assidus.</p>
+<div class="puces" id="choix"></div><div class="puces" id="periode"><button data-j="7" aria-pressed="true">7 derniers jours</button><button data-j="" aria-pressed="false">Depuis toujours</button></div>
+<section class="carte"><h2 id="titre"></h2><p class="note" id="legende"></p><div id="liste"></div></section></main>
+<footer class="pied"><span data-logo></span><p>Des petits jeux faits maison.</p><a href="conditions.html">Conditions et confidentialité</a></footer>
+<nav class="onglets" aria-label="Navigation"><a href="index.html" data-ic="jeux">Jeux</a><a href="defis.html" data-ic="cible">Défis</a><a href="boutique.html" data-ic="sac">Boutique</a><a href="classements.html" data-ic="coupe" aria-current=page>Classements</a><a href="compte.html" data-ic="compte">Profil</a></nav>
+<script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="catalogue.js"></script><script src="jeux.js"></script><script src="essai.js"></script><script src="marque.js"></script><script src="commun.js"></script>
+<script>
+(()=>{
+
+const choix=document.getElementById('choix'), periode=document.getElementById('periode'), liste=document.getElementById('liste');
+let jeu=new URLSearchParams(location.search).get('j'), jours=7, tour=0;
+if(!JEUX[jeu]) jeu='';
+for(const [id,nom] of [['','Général'],...Object.entries(JEUX).map(([k,v])=>[k,v.nom])]){const b=el('button','',nom);b.dataset.id=id;b.onclick=()=>{jeu=id;montrer()};choix.append(b)}
+periode.querySelectorAll('button').forEach(b=>b.onclick=()=>{jours=b.dataset.j?+b.dataset.j:null;periode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));montrer()});
+async function montrer(){
+  const t=++tour, j=JEUX[jeu];
+  choix.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===jeu));
+  periode.hidden=!!jeu;
+  document.getElementById('titre').textContent=j?j.nom:'Les plus gros joueurs';
+  document.getElementById('legende').textContent=j?'Record en '+j.unite:'Temps passé à jouer, tous jeux confondus';
+  if(!api){liste.replaceChildren(el('p','vide','Connexion impossible. Réessaie dans un instant.'));return}
+  liste.replaceChildren(el('p','vide','Chargement…'));
+  const {data,error}=j?await api.rpc('classement_jeu',{p_jeu:jeu}):await api.rpc('classement_general',{p_jours:jours});
+  if(t!==tour)return;
+  if(error){liste.replaceChildren(el('p','vide','Impossible de charger le classement. Réessaie dans un instant.'));return}
+  liste.replaceChildren(j?podium(data,l=>nombre(l.score),null,(d,m)=>`Encore ${nombre(d.score-m.score+1)} pour passer ${d.pseudo}.`)
+    :podium(data,l=>duree(l.secondes),l=>l.nb_jeux+(l.nb_jeux>1?' jeux':' jeu'),(d,m)=>`Encore ${duree(d.secondes-m.secondes+60)} de jeu pour passer ${d.pseudo}.`));
+  if(j){const a=el('a','bouton plein gros jouer-ici','Jouer à '+j.nom); a.href='jouer.html?j='+jeu; liste.append(a)}
+}
+montrer();
+})();
+</script></body></html>

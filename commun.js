@@ -1,0 +1,149 @@
+// Jeux, lecture des records, connexion. Partagé par toutes les pages.
+const num = v => Number.isFinite(+v) ? Math.floor(+v) : 0;
+const json = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
+const somme = (o, f) => Object.values(o || {}).reduce((t, x) => t + num(f(x)), 0);
+const CONFIGURE = !!(window.PLAYZO && PLAYZO.url && PLAYZO.cle && window.supabase);
+const sb = CONFIGURE ? window.supabase.createClient(PLAYZO.url, PLAYZO.cle) : null;
+const ESSAI = !(window.PLAYZO && PLAYZO.url);
+const api = sb || (ESSAI ? creerEssai() : null);   // null : configuré mais connexion indisponible
+
+async function moi() {
+  if (ESSAI) return { user:{ id:'essai' }, pseudo:'Toi' };
+  if (!sb) return { user:null, pseudo:null };
+  const { data } = await sb.auth.getSession();
+  const user = data.session?.user || null;
+  if (!user) return { user:null, pseudo:null };
+  const r = await sb.rpc('mon_pseudo');
+  return { user, pseudo: r.data || null };
+}
+// texte venu des autres joueurs : toujours en textContent
+function el(balise, classe, texte) { const e = document.createElement(balise); if (classe) e.className = classe; if (texte != null) e.textContent = texte; return e; }
+function duree(s) { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? `${h} h ${String(m).padStart(2,'0')}` : `${m} min`; }
+function portrait(cle, cadre) { const s = el('span', 'avatar'); s.innerHTML = avatarSVG(cle, cadre); return s; }   // dessins maison, jamais du texte reçu
+function tableau(lignes, valeur, detail) {
+  if (!lignes.length) { const v = el('div', 'rien'); v.innerHTML = zoSVG('coupe'); v.append(el('p', 'vide', 'Personne pour l’instant. La première place est libre.')); return v; }
+  const liste = el('ol', 'rangs');
+  for (const l of lignes) {
+    const li = el('li', l.moi ? 'moi' : '');
+    const nom = el('span', 'nom', l.pseudo);
+    if (/^#[0-9a-f]{6}$/i.test(l.couleur || '')) nom.style.color = l.couleur;
+    const qui = el('span', 'qui'); qui.append(nom, el('small', '', 'Niv. ' + l.niveau + (l.titre ? ' · ' + l.titre : '')));
+    li.append(el('span', 'rang r' + l.rang, l.rang), portrait(l.avatar, l.cadre), qui);
+    if (detail) li.append(el('span', 'detail', detail(l)));
+    li.append(el('b', '', valeur(l)));
+    liste.append(li);
+  }
+  return liste;
+}
+// En-tête : le logo, et ce qu'on a sur soi (jetons, éclairs, avatar).
+function habiller(racine = document) {
+  racine.querySelectorAll('[data-ic]').forEach(e => e.insertAdjacentHTML('afterbegin', ICONES[e.dataset.ic]));
+  racine.querySelectorAll('[data-logo]').forEach(e => e.innerHTML = logoSVG());
+}
+habiller();
+async function bourse() {
+  const b = document.getElementById('bourse'); if (!b || !api) return;
+  const { data: e, error } = await api.rpc('mon_etat');
+  if (error || !e) return;
+  b.innerHTML = `<span role="button" tabindex="0" title="Jetons : comment ça marche">${ICONES.jeton}<b></b></span><span role="button" tabindex="0" title="Éclairs : comment ça marche">${ICONES.eclair}<b></b></span><a href="compte.html" aria-label="Mon compte">${avatarSVG(e.avatar, e.cadre)}</a>`;
+  const [j, c] = b.querySelectorAll('b'); compter(j, avant.jetons ?? e.pieces, e.pieces); compter(c, avant.eclairs ?? e.eclairs, e.eclairs);
+  avant.jetons = e.pieces; avant.eclairs = e.eclairs;
+}
+const avant = {};
+const calme = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Le compteur défile jusqu'à sa nouvelle valeur.
+function compter(noeud, de, a) {
+  if (de === a || calme()) { noeud.textContent = nombre(a); return; }
+  noeud.parentElement.classList.add('saute'); const t0 = performance.now();
+  const pas = t => { const k = Math.min(1, (t - t0) / 700); noeud.textContent = nombre(Math.round(de + (a - de) * (1 - (1 - k) ** 3))); if (k < 1) requestAnimationFrame(pas); };
+  noeud.textContent = nombre(de); requestAnimationFrame(pas);
+}
+// Des jetons qui partent d'un bouton vers la bourse.
+function pluie(depuis) {
+  const but = document.querySelector('#bourse span'); if (!but || !depuis || calme()) return;
+  const b = but.getBoundingClientRect(), x = depuis.left + depuis.width / 2, y = depuis.top + depuis.height / 2;
+  for (let i = 0; i < 9; i++) {
+    const j = el('span', 'volant'); j.innerHTML = ICONES.jeton; document.body.append(j);
+    const dx = (Math.random() - .5) * 130, dy = -30 - Math.random() * 70;
+    j.animate([{ transform:`translate(${x}px,${y}px) scale(.4)` }, { transform:`translate(${x + dx}px,${y + dy}px) scale(1.25)`, offset:.35 },
+      { transform:`translate(${b.left + 6}px,${b.top + 6}px) scale(.9)` }], { duration:750 + i * 55, easing:'cubic-bezier(.45,0,.35,1)', fill:'both' }).onfinish = () => j.remove();
+  }
+}
+// Les éléments arrivent l'un après l'autre.
+function entree(liste) { [...liste].forEach((n, i) => { n.style.setProperty('--i', Math.min(i, 14)); n.classList.add('entre'); n.addEventListener('animationend', () => n.classList.remove('entre'), { once:true }); }); }
+function confettis() {
+  const c = el('div', 'confettis'); c.setAttribute('aria-hidden', 'true');
+  for (let i = 0; i < 44; i++) { const p = el('i'); p.style.cssText = `left:${Math.random() * 100}%;background:${['#ffc62b','#f0533a','#17a673','#8566f2','#fff','#2a3bd6'][i % 6]};--d:${Math.random() * .6}s;--t:${1.6 + Math.random() * 1.4}s;--x:${(Math.random() - .5) * 160}px;--r:${Math.random() * 900 - 450}deg`; c.append(p); }
+  return c;
+}
+bourse();
+
+// Missions : le texte de chacune (la base n'envoie que sa clé et l'avancement).
+const MISSIONS = {
+  min5:'Joue 5 minutes', jeux2:'Essaie 2 jeux différents', vedette:'Joue 3 minutes à {jeu}',
+  action:'6 minutes de jeux d’action', reflexion:'6 minutes de jeux de réflexion', jeux3:'Joue à 3 jeux différents',
+  record:'Bats un de tes records', min15:'Joue 15 minutes', jeux4:'Joue à 4 jeux différents',
+  s_jours:'Reviens jouer 4 jours différents', s_minutes:'Joue une heure en tout',
+};
+const texteMission = (m, e) => (MISSIONS[m.cle] || m.cle).replace('{jeu}', JEUX[e.jeu_du_jour]?.nom || 'au jeu du jour');
+const jourParis = () => Math.floor(Date.parse(new Date().toLocaleDateString('en-CA', { timeZone:'Europe/Paris' })) / 864e5);
+const nombre = n => n.toLocaleString('fr-FR');
+const euros = c => (c / 100).toLocaleString('fr-FR', { style:'currency', currency:'EUR' });
+// La petite fête quand on gagne quelque chose (se ferme toute seule ou au toucher).
+function fete(titre, lignes, pose = 'cadeau') {
+  document.querySelector('.fete')?.remove();
+  const f = el('div', 'fete'), b = el('div', 'boite'); f.setAttribute('role', 'status');
+  b.innerHTML = '<span class="halo"></span>' + zoSVG(pose); b.append(el('h2', '', titre), ...lignes.map(t => el('p', '', t)), el('button', 'plein', 'Super'));
+  f.append(b); if (!calme() && pose !== 'salut') f.append(confettis());
+  f.onclick = () => f.remove(); document.body.append(f); b.querySelector('button').focus(); setTimeout(() => f.remove(), 6000);
+}
+
+// Installation sur l'écran d'accueil, et pages disponibles sans réseau une fois visitées.
+if (!window.APERCU && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+let invite = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); invite = e; document.dispatchEvent(new Event('installable')); });
+
+// Bienvenue : à la première visite, puis en touchant les jetons ou les éclairs.
+function commentCaMarche(premiere) {
+  document.querySelector('.fete')?.remove();
+  const f = el('div', 'fete guide'), b = el('div', 'boite'); f.setAttribute('role', 'dialog'); f.setAttribute('aria-label', 'Comment ça marche');
+  b.innerHTML = zoSVG('salut'); b.append(el('h2', '', premiere ? 'Salut, moi c’est Zo' : 'Comment ça marche'));
+  const l = el('ul');
+  for (const [ic, titre, texte] of [['jeton', 'Jetons', 'Tu les gagnes en jouant. Ils servent à la boutique.'],
+    ['eclair', 'Éclairs', 'Ils doublent tes gains. Sans éclairs, tu joues quand même.'],
+    ['cible', 'Défis', 'Un cadeau et des missions neuves chaque jour.']]) {
+    const li = el('li'), t = el('div'); li.innerHTML = ICONES[ic]; t.append(el('b', '', titre), el('span', '', texte)); li.append(t); l.append(li);
+  }
+  const ok = el('button', 'plein gros', premiere ? 'C’est parti' : 'Compris'); b.append(l, ok); f.append(b); document.body.append(f);
+  const fermer = () => { f.remove(); try { localStorage.setItem('playzo_vu', '1'); } catch (e) {} };
+  ok.onclick = fermer; f.onclick = e => { if (e.target === f) fermer(); }; f.onkeydown = e => { if (e.key === 'Escape') fermer(); }; ok.focus();
+}
+document.addEventListener('click', e => { if (e.target.closest('#bourse span')) commentCaMarche(false); });
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('#bourse span')) { e.preventDefault(); commentCaMarche(false); } });
+function accueillir() { try { if (!localStorage.getItem('playzo_vu')) commentCaMarche(true); } catch (e) {} }
+// Le podium des trois premiers, puis les autres en liste. Une marche libre reste à prendre.
+function podium(lignes, valeur, detail, ecart) {
+  const bloc = el('div'), p = el('div', 'podium');
+  for (const i of [1, 0, 2]) {
+    const l = lignes[i], m = el('div', 'marche m' + (i + 1) + (l ? l.moi ? ' moi' : '' : ' libre'));
+    if (l) { const n = el('b', '', l.pseudo); if (/^#[0-9a-f]{6}$/i.test(l.couleur || '')) n.style.color = l.couleur; m.append(portrait(l.avatar, l.cadre), n, el('small', '', valeur(l))); }
+    else m.append(el('span', 'trou', '?'), el('small', '', 'À prendre'));
+    m.append(el('span', 'socle', l ? l.rang : i + 1)); p.append(m);
+  }
+  const k = lignes.findIndex(l => l.moi);
+  if (k > 0 && ecart) bloc.append(el('p', 'objectif', ecart(lignes[k - 1], lignes[k])));
+  bloc.append(p);
+  if (lignes.length > 3) bloc.append(tableau(lignes.slice(3), valeur, detail));
+  return bloc;
+}
+// Défier un ami : on partage un lien avec le score à battre (rien d'autre).
+async function defier(id, score) {
+  const lien = new URL('jouer.html?j=' + id + '&defi=' + score, location.href).href;
+  const texte = `J’ai fait ${nombre(score)} ${JEUX[id].unite} à ${JEUX[id].nom} sur Playzo. Tu fais mieux ?`;
+  if (window.APERCU) return fete('Ton défi', [texte, 'Une fois le site en ligne, ce message part avec le lien du jeu.'], 'salut');
+  try {
+    if (navigator.share) await navigator.share({ text:texte, url:lien });
+    else { await navigator.clipboard.writeText(texte + ' ' + lien); fete('Copié', ['Colle le message à un ami.'], 'salut'); }
+  } catch (e) { if (e.name !== 'AbortError') fete('Ton défi', [texte, lien], 'salut'); }
+}
+function vignetteJeu(id) { return window.VIGNETTES ? VIGNETTES[id] : `img/${id}.webp`; }

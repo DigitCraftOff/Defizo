@@ -4,7 +4,11 @@
 <link rel="stylesheet" href="style.css"></head><body>
 <header class="haut"><div><a class="logo" href="index.html" data-logo aria-label="Playzo, accueil"></a><nav><a href="index.html" data-ic="jeux">Jeux</a><a href="defis.html" data-ic="cible">Défis</a><a href="boutique.html" data-ic="sac">Boutique</a><a href="classements.html" data-ic="coupe" aria-current=page>Classements</a><a href="compte.html" data-ic="compte">Profil</a></nav><div class="bourse" id="bourse"></div></div></header>
 <main class="etroit"><h1>Classements</h1><p class="sous">Les meilleurs records, et les joueurs les plus assidus.</p>
-<div class="puces" id="choix"></div><div class="puces" id="periode"><button data-j="7" aria-pressed="true">7 derniers jours</button><button data-j="" aria-pressed="false">Depuis toujours</button></div>
+<div class="selecteur"><button type="button" id="general">Général</button><button type="button" id="ouvrir" aria-haspopup="dialog"><img id="o-img" alt="" hidden><span id="o-nom">Choisir un jeu</span></button></div>
+<div class="mes-jeux" id="mes-jeux" hidden><p class="note">Tes jeux</p><div class="puces" id="raccourcis"></div></div>
+<dialog id="catalogue-jeux" aria-labelledby="d-titre"><div class="d-tete"><h2 id="d-titre">Choisir un jeu</h2><button type="button" id="d-fermer">Fermer</button></div><input class="chercher" id="d-chercher" type="search" placeholder="Chercher un jeu" aria-label="Chercher un jeu" autocomplete="off"><div id="d-rayons"></div><p class="vide" id="d-aucun" hidden>Aucun jeu ne porte ce nom.</p></dialog>
+<div class="puces" id="periode"><button data-j="7" aria-pressed="true">7 derniers jours</button><button data-j="" aria-pressed="false">Depuis toujours</button></div>
+<p class="alerte" id="autre-compte" hidden>Les records gardés sur cet appareil sont liés à un autre compte : ils ne sont pas envoyés sur celui-ci.</p>
 <section class="carte"><h2 id="titre"></h2><p class="note" id="legende"></p><div id="liste"></div></section></main>
 <footer class="pied"><span data-logo></span><p>Des petits jeux faits maison.</p><a href="conditions.html">Conditions et confidentialité</a></footer>
 <nav class="onglets" aria-label="Navigation"><a href="index.html" data-ic="jeux">Jeux</a><a href="defis.html" data-ic="cible">Défis</a><a href="boutique.html" data-ic="sac">Boutique</a><a href="classements.html" data-ic="coupe" aria-current=page>Classements</a><a href="compte.html" data-ic="compte">Profil</a></nav>
@@ -12,17 +16,43 @@
 <script>
 (()=>{
 
-const choix=document.getElementById('choix'), periode=document.getElementById('periode'), liste=document.getElementById('liste');
-let jeu=new URLSearchParams(location.search).get('j'), jours=7, tour=0;
-if(!JEUX[jeu]) jeu='';
-for(const [id,nom] of [['','Général'],...Object.entries(JEUX).map(([k,v])=>[k,v.nom])]){const b=el('button','',nom);b.dataset.id=id;b.onclick=()=>{jeu=id;montrer()};choix.append(b)}
+const $=i=>document.getElementById(i), periode=$('periode'), liste=$('liste'), dialogue=$('catalogue-jeux');
+let jeu=new URLSearchParams(location.search).get('j'), jours=7, tour=0, mes={};
+if(!Object.hasOwn(JEUX,jeu)) jeu='';
+const RAYONS={arcade:'Arcade et adresse',course:'Courses et sauts',puzzle:'Casse-têtes',cartes:'Cartes',societe:'Société et plateau'};
+const plat=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function choisir(id){ jeu=id; if(dialogue.open)dialogue.close(); history.replaceState(null,'',id?'?j='+id:location.pathname); montrer(); }
+function tuile(id){
+  const b=el('button','tuile'), img=el('img'), mien=mes[id]||JEUX[id].lire(); b.type='button'; b.dataset.id=id; img.src=`img/${id}.webp`; img.alt=''; img.loading='lazy';
+  b.append(img,el('span','',JEUX[id].nom)); if(mien)b.append(el('small','',nombre(mien))); b.onclick=()=>choisir(id); return b;
+}
+function ranger(){
+  const q=plat($('d-chercher').value.trim()), blocs=[];
+  for(const [f,nom] of Object.entries(RAYONS)){
+    const l=Object.keys(JEUX).filter(k=>JEUX[k].fam===f&&plat(JEUX[k].nom+' '+JEUX[k].genre+' '+nom).includes(q)); if(!l.length)continue;
+    const s=el('section'), g=el('div','tuiles'); g.append(...l.map(tuile)); s.append(el('h3','',nom),g); blocs.push(s);
+  }
+  $('d-rayons').replaceChildren(...blocs); $('d-aucun').hidden=!!blocs.length; marquer();
+}
+function marquer(){ dialogue.querySelectorAll('.tuile').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===jeu)); $('raccourcis').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===jeu)); }
+function raccourcis(){
+  const l=Object.keys(JEUX).filter(k=>mes[k]||JEUX[k].lire()).slice(0,8);
+  $('mes-jeux').hidden=!l.length;
+  $('raccourcis').replaceChildren(...l.map(k=>{const b=el('button','',JEUX[k].nom);b.type='button';b.dataset.id=k;b.onclick=()=>choisir(k);return b})); marquer();
+}
+$('ouvrir').onclick=()=>{$('d-chercher').value='';ranger();dialogue.showModal();dialogue.scrollTop=0};
+$('d-fermer').onclick=()=>dialogue.close();
+dialogue.onclick=e=>{if(e.target===dialogue)dialogue.close()};
+$('d-chercher').oninput=ranger;
+$('general').onclick=()=>choisir('');
 periode.querySelectorAll('button').forEach(b=>b.onclick=()=>{jours=b.dataset.j?+b.dataset.j:null;periode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));montrer()});
 async function montrer(){
   const t=++tour, j=JEUX[jeu];
-  choix.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===jeu));
-  periode.hidden=!!jeu;
-  document.getElementById('titre').textContent=j?j.nom:'Les plus gros joueurs';
-  document.getElementById('legende').textContent=j?'Record en '+j.unite:'Temps passé à jouer, tous jeux confondus';
+  $('general').setAttribute('aria-pressed',!jeu); $('ouvrir').setAttribute('aria-pressed',!!jeu);
+  $('o-img').hidden=!j; if(j)$('o-img').src=`img/${jeu}.webp`; $('o-nom').textContent=j?j.nom:'Choisir un jeu';
+  marquer(); periode.hidden=!!jeu;
+  $('titre').textContent=j?j.nom:'Les plus gros joueurs';
+  $('legende').textContent=j?'Record en '+j.unite:'Temps passé à jouer, tous jeux confondus';
   if(!api){liste.replaceChildren(el('p','vide','Connexion impossible. Réessaie dans un instant.'));return}
   liste.replaceChildren(el('p','vide','Chargement…'));
   const {data,error}=j?await api.rpc('classement_jeu',{p_jeu:jeu}):await api.rpc('classement_general',{p_jours:jours});
@@ -32,6 +62,12 @@ async function montrer(){
     :podium(data,l=>duree(l.secondes),l=>l.nb_jeux+(l.nb_jeux>1?' jeux':' jeu'),(d,m)=>`Encore ${duree(d.secondes-m.secondes+60)} de jeu pour passer ${d.pseudo}.`));
   if(j){const a=el('a','bouton plein gros jouer-ici','Jouer à '+j.nom); a.href='jouer.html?j='+jeu; liste.append(a)}
 }
-montrer();
+// Envoie d'abord les records de l'appareil, puis affiche.
+async function actualiser(){
+  try{ $('autre-compte').hidden=await synchroniser(); if(api){const s=await api.rpc('mes_stats'); mes=s.data?.records||{}} }catch(e){}
+  raccourcis(); montrer();
+}
+raccourcis(); montrer(); actualiser();
+addEventListener('pageshow',e=>{if(e.persisted)actualiser()});
 })();
 </script></body></html>

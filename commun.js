@@ -16,6 +16,22 @@ async function moi() {
   const r = await sb.rpc('mon_pseudo');
   return { user, pseudo: r.data || null };
 }
+// Envoie au compte les records gardés sur cet appareil (parties jouées avant la connexion, envoi raté…).
+// Comme dans jouer.js : ils appartiennent au premier compte connecté ici. Rend false si c'en est un autre.
+async function synchroniser() {
+  if (!sb) return true;
+  const { user, pseudo } = await moi(); if (!pseudo) return true;
+  try {
+    if (!localStorage.getItem('playzo_proprietaire')) localStorage.setItem('playzo_proprietaire', user.id);
+    if (localStorage.getItem('playzo_proprietaire') !== user.id) return false;
+  } catch (e) { return true; }
+  const { data, error } = await sb.rpc('mes_stats'); if (error || !data) return true;
+  for (const id in JEUX) {
+    const s = JEUX[id].lire();
+    if (s > (data.records[id] || 0)) await sb.rpc('enregistrer', { p_jeu:id, p_score:s, p_secondes:0 });
+  }
+  return true;
+}
 // texte venu des autres joueurs : toujours en textContent
 function el(balise, classe, texte) { const e = document.createElement(balise); if (classe) e.className = classe; if (texte != null) e.textContent = texte; return e; }
 function duree(s) { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? `${h} h ${String(m).padStart(2,'0')}` : `${m} min`; }

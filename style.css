@@ -422,3 +422,22 @@ main{animation:remonte .35s ease-out}
 .connexion .ou{display:flex;align-items:center;gap:10px;color:var(--doux);font-size:13px;margin:4px 0 10px}
 .connexion .ou::before,.connexion .ou::after{content:'';flex:1;height:2px;background:var(--fond)}
 .connexion .ou[hidden]{display:none}
+
+/* Classements : choisir un jeu sans faire défiler une longue liste */
+.selecteur{display:grid;grid-template-columns:auto 1fr;gap:10px;margin-bottom:12px;max-width:460px}
+.selecteur button{min-height:52px;min-width:0}
+.selecteur button[aria-pressed=true]{background:var(--encre);color:#fff}
+#ouvrir{justify-content:flex-start;padding:5px 14px 5px 6px}#ouvrir img{width:48px;height:36px;object-fit:cover;border-radius:8px}
+#ouvrir span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:6px}
+#ouvrir::after{content:"";margin-left:auto;flex:none;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+.mes-jeux .note{margin:0 0 4px}.mes-jeux{margin-bottom:6px}
+.alerte{background:var(--soleil);border:2px solid var(--encre);border-radius:12px;padding:10px 14px;font-weight:600}
+#catalogue-jeux{width:min(720px,calc(100% - 24px));max-height:min(720px,calc(100dvh - 32px));padding:0 18px 18px;border:3px solid var(--encre);border-radius:24px;background:var(--blanc);color:var(--encre);overscroll-behavior:contain}
+#catalogue-jeux::backdrop{background:#12153acc}
+.d-tete{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0 10px}.d-tete h2{margin:0}
+#catalogue-jeux .chercher{margin:0;position:sticky;top:10px;z-index:1}
+#catalogue-jeux h3{margin:18px 0 8px;font-size:17px}
+.tuiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.tuiles .tuile{display:flex;flex-direction:column;justify-content:flex-start;gap:4px;padding:4px 4px 8px;box-shadow:none;border-color:var(--bord);font-size:13px;line-height:1.2;min-width:0;text-align:center}
+.tuile img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px}.tuile small{color:var(--doux);font-weight:500}
+.tuiles .tuile[aria-pressed=true]{border-color:var(--encre);background:var(--soleil)}.tuile[aria-pressed=true] small{color:var(--encre)}

@@ -69,6 +69,16 @@ function pluie(depuis) {
       { transform:`translate(${b.left + 6}px,${b.top + 6}px) scale(.9)` }], { duration:750 + i * 55, easing:'cubic-bezier(.45,0,.35,1)', fill:'both' }).onfinish = () => j.remove();
   }
 }
+// Des petits cœurs quand on garde un jeu en favori.
+function coeurs(depuis) {
+  if (calme()) return; const r = depuis.getBoundingClientRect();
+  for (let i = 0; i < 8; i++) {
+    const c = el('span', 'volant coeur'); c.innerHTML = ICONES.coeur; document.body.append(c);
+    const x = r.left + r.width / 2 - 9, y = r.top + r.height / 2 - 9, angle = i / 8 * Math.PI * 2, d = 34 + Math.random() * 18;
+    c.animate([{ transform:`translate(${x}px,${y}px) scale(.3)`, opacity:1 }, { transform:`translate(${x + Math.cos(angle) * d}px,${y + Math.sin(angle) * d}px) scale(1)`, opacity:0 }],
+      { duration:650, easing:'cubic-bezier(.2,.8,.3,1)' }).onfinish = () => c.remove();
+  }
+}
 // Les éléments arrivent l'un après l'autre.
 function entree(liste) { [...liste].forEach((n, i) => { n.style.setProperty('--i', Math.min(i, 14)); n.classList.add('entre'); n.addEventListener('animationend', () => n.classList.remove('entre'), { once:true }); }); }
 function confettis() {

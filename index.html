@@ -71,7 +71,7 @@ function carte(k){
   a.href='jouer.html?j='+k; a.setAttribute('aria-label','Jouer à '+j.nom);
   f.type='button'; f.dataset.fav=k; f.innerHTML=ICONES.coeur; f.setAttribute('aria-label','Favori : '+j.nom); f.setAttribute('aria-pressed',favoris.includes(k));
   f.onclick=()=>{const oui=!favoris.includes(k);favoris=oui?[...favoris,k]:favoris.filter(x=>x!==k);try{localStorage.setItem('playzo_favoris',JSON.stringify(favoris))}catch(e){}
-    document.querySelectorAll(`[data-fav="${k}"]`).forEach(b=>b.setAttribute('aria-pressed',oui)); if(filtre==='fav')montrer()};
+    document.querySelectorAll(`[data-fav="${k}"]`).forEach(b=>b.setAttribute('aria-pressed',oui)); if(oui)coeurs(f); if(filtre==='fav')montrer()};
   c.style.setProperty('--c',j.c); c.append(img,el('h3','',j.nom),el('p','',j.genre),a,f);
   const record=j.lire(); if(record)c.append(el('span','record','Record '+nombre(record))); else if(j.nouveau)c.append(el('span','record neuf','Nouveau'));
   c.onpointermove=e=>{if(e.pointerType!=='mouse'||calme())return; const r=c.getBoundingClientRect(); c.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*12+'deg'); c.style.setProperty('--rx',(.5-(e.clientY-r.top)/r.height)*10+'deg')};
@@ -124,8 +124,18 @@ $('familles').replaceChildren(...Object.entries(FAM).map(([f,v])=>{const b=el('b
   ev.append(...l.slice(0,3).map(k=>{const i=el('img');i.src=src(k);i.alt='';return i}));
   const t=el('span','nom'); t.innerHTML=v.ic; t.append(v.nom); b.append(ev,t,el('small','',l.length+' jeux')); b.onclick=()=>choisir(filtre===f?'tout':f,filtre!==f); return b}));
 $('chercher').oninput=montrer;
-$('hasard').onclick=()=>{ // un jeu tiré au sort, de préférence jamais essayé
-  const jamais=ids.filter(k=>!JEUX[k].lire()), l=jamais.length?jamais:ids, k=l[Math.floor(Math.random()*l.length)], a=el('a'); a.href='jouer.html?j='+k; document.body.append(a); a.click(); a.remove() }; $('tri').onchange=montrer;
+$('hasard').onclick=()=>{ // un jeu tiré au sort, de préférence jamais essayé, après une petite roulette
+  const jamais=ids.filter(k=>!JEUX[k].lire()), l=jamais.length?jamais:ids, k=l[Math.floor(Math.random()*l.length)];
+  const partir=()=>{const a=el('a'); a.href='jouer.html?j='+k; document.body.append(a); a.click(); a.remove()};
+  if(calme())return partir();
+  const f=el('div','roulette'), boite=el('div','boite'), img=el('img'), nom=el('b','','On tire au sort…'); f.setAttribute('role','status'); img.alt='';
+  boite.append(img,nom); f.append(boite); document.body.append(f);
+  let n=0, t=0, fini=false; const fin=()=>{fini=true;clearTimeout(t);f.remove()}; f.onclick=fin;
+  const tour=()=>{ if(fini||!f.isConnected)return;
+    if(n<14){ img.src=src(ids[Math.floor(Math.random()*ids.length)]); img.animate([{translate:'0 -22px',opacity:.3},{translate:'0 0',opacity:1}],{duration:90}); t=setTimeout(tour,60+n*n); n++ }
+    else { img.src=src(k); nom.textContent=JEUX[k].nom; boite.classList.add('gagne'); boite.append(confettis()); t=setTimeout(()=>{if(f.isConnected){fin();partir()}},900) } };
+  tour() };
+$('tri').onchange=montrer;
 function reprendre(){
   let k=null; try{k=localStorage.getItem('dernier')}catch(e){} const r=$('reprendre'), j=Object.hasOwn(JEUX,k)?JEUX[k]:null; r.hidden=!j; if(!j)return;
   r.href='jouer.html?j='+k; r.querySelector('img').src=src(k); r.querySelector('b').textContent=j.nom;

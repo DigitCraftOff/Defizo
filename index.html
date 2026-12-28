@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Playzo</title><meta name="theme-color" content="#2a3bd6"><link rel="icon" href="icones/icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icones/180.png"><link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css"></head><body>
+<header class="haut"><div><a class="logo" href="index.html" data-logo aria-label="Playzo, accueil"></a><nav><a href="index.html" data-ic="jeux" aria-current=page>Jeux</a><a href="defis.html" data-ic="cible">Défis</a><a href="boutique.html" data-ic="sac">Boutique</a><a href="classements.html" data-ic="coupe">Classements</a><a href="compte.html" data-ic="compte">Profil</a></nav><div class="bourse" id="bourse"></div></div></header>
+<section class="une"><span class="deco" id="u-deco" aria-hidden="true"></span><div><div class="zone"><div class="texte" aria-live="off"><p class="jour" id="u-jour"></p><h1 id="u-nom"></h1><p id="u-desc"></p></div><div class="actions"><a class="bouton plein gros" id="u-jouer" href="#">Jouer</a><span id="u-zo"></span></div><div class="points" id="u-points"></div></div><div class="scene" id="u-scene"></div></div></section>
+<main><div class="journee" id="journee" hidden>
+<a href="compte.html" id="j-moi"></a><a href="defis.html" data-ic="cadeau"><div><b>Cadeau du jour</b><small id="j-cadeau"></small></div></a><a href="defis.html" data-ic="cible"><div><b>Missions</b><small id="j-mission"></small></div></a></div>
+<a class="reprendre" id="reprendre" hidden><img alt=""><div><small>Reprendre</small><b></b><span></span></div><em class="bouton plein">Jouer</em></a>
+<div class="familles" id="familles"></div>
+<div class="tete" id="liste"><h2 id="titre-liste">Tous les jeux</h2><div class="puces" id="filtres"></div></div>
+<div class="outils"><input class="chercher" id="chercher" type="search" placeholder="Chercher un jeu" aria-label="Chercher un jeu" autocomplete="off"><select id="tri" aria-label="Ranger les jeux"><option value="famille">Par famille</option><option value="az">De A à Z</option><option value="records">Mes records d’abord</option></select></div>
+<div id="rayons"></div>
+<div class="grille" id="grille" hidden></div><p class="vide" id="aucun" hidden></p>
+<a class="annonce" href="boutique.html"><span id="a-zo"></span><div><b>Les packs sont arrivés</b><small>Fondateur, Cosmos, Féerie et Découverte, à essayer sur ta carte.</small></div><em class="bouton plein">Voir</em></a>
+<section class="carte haut-du-tableau"><div class="tete"><h2>Les plus assidus cette semaine</h2><a class="bouton" href="classements.html">Tous les classements</a></div><div id="podium"></div></section></main>
+<footer class="pied"><span data-logo></span><p>Des petits jeux faits maison.</p><a href="conditions.html">Conditions et confidentialité</a></footer>
+<nav class="onglets" aria-label="Navigation"><a href="index.html" data-ic="jeux" aria-current=page>Jeux</a><a href="defis.html" data-ic="cible">Défis</a><a href="boutique.html" data-ic="sac">Boutique</a><a href="classements.html" data-ic="coupe">Classements</a><a href="compte.html" data-ic="compte">Profil</a></nav>
+<script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="catalogue.js"></script><script src="jeux.js"></script><script src="essai.js"></script><script src="marque.js"></script><script src="commun.js"></script>
+<script>
+(()=>{
+
+const $=i=>document.getElementById(i), ids=Object.keys(JEUX);
+const lire=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+let favoris=lire('playzo_favoris',[]), filtre='tout';
+const plat=t=>t.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
+const src=n=>typeof IMG!=='undefined'?IMG[n]:`img/${n}.webp`;   // l'aperçu embarque les images
+const picto=d=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const FAM={
+  arcade:{nom:'Arcade et adresse',court:'Arcade',c:'#b5371f',ic:picto('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".6"/>')},
+  course:{nom:'Courses et sauts',court:'Courses',c:'#0d6b4a',ic:picto('<path d="M3 17c3-10 9-10 12 0"/><path d="M15 17c1.5-5 4-5 6 0"/><path d="M3 21h18"/>')},
+  puzzle:{nom:'Casse-têtes',court:'Casse-têtes',c:'#5a32b4',ic:picto('<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><circle cx="17" cy="17" r="4"/>')},
+  cartes:{nom:'Cartes',court:'Cartes',c:'#14606e',ic:picto('<rect x="8" y="3" width="12" height="16" rx="2"/><path d="M5 7l-1 .3a2 2 0 0 0-1.3 2.5L6 21l8-2"/>')},
+  societe:{nom:'Société et plateau',court:'Société',c:'#2a3bd6',ic:picto('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9h.01M15 15h.01M15 9h.01M9 15h.01"/>')}};
+const deFamille=f=>ids.filter(k=>JEUX[k].fam===f);
+const RECENTS=['sablefort','coincoin','enretard','gouache','gloup'].filter(k=>JEUX[k]);
+
+/* ---- La vitrine : cinq jeux qui défilent, celui du jour en premier ---- */
+const duJour=ids[jourParis()%ids.length];   // le même pour tout le monde
+const vedettes=[duJour];
+for(const f of Object.keys(FAM)){ const l=deFamille(f).filter(k=>!JEUX[k].paysage&&!vedettes.includes(k)); if(l.length&&vedettes.length<5&&JEUX[duJour].fam!==f) vedettes.push(l[(jourParis()+l.length)%l.length]); }
+let rang=0, minuteur=0, arret=false;
+const scene=$('u-scene'), points=$('u-points'), une=scene.closest('.une');
+scene.replaceChildren(...vedettes.map((k,i)=>{const f=el('button','tel'), img=el('img'); img.src=src(k+'-h'); img.alt=''; if(JEUX[k].paysage) img.style.objectFit='contain';
+  f.type='button'; f.setAttribute('aria-label','Voir '+JEUX[k].nom); f.append(img); f.onclick=()=>i===rang?$('u-jouer').click():aller_a(i); return f}));
+points.replaceChildren(...vedettes.map((k,i)=>{const b=el('button'), img=el('img'); b.type='button'; img.src=src(k); img.alt=''; b.setAttribute('aria-label',JEUX[k].nom); b.append(img,el('i')); b.onclick=()=>aller_a(i); return b}));
+function aller_a(i){
+  rang=(i+vedettes.length)%vedettes.length; const k=vedettes[rang], j=JEUX[k], n=vedettes.length;
+  $('u-jour').textContent=k===duJour?'Le jeu du jour':FAM[j.fam].nom;
+  $('u-nom').textContent=j.nom; $('u-desc').textContent=j.desc; $('u-jouer').href='jouer.html?j='+k;
+  [...scene.children].forEach((t,x)=>{let d=(x-rang+n)%n; if(d>n/2)d-=n; t.dataset.p=Math.abs(d)<2?d:'loin'; t.tabIndex=Math.abs(d)<2?0:-1});
+  [...points.children].forEach((b,x)=>b.setAttribute('aria-current',x===rang));
+  une.closest('body').style.setProperty('--scene',FAM[j.fam].c);
+  const z=une.querySelector('.texte'); z.classList.remove('change'); void z.offsetWidth; z.classList.add('change');
+  clearTimeout(minuteur); if(!arret&&!calme()) minuteur=setTimeout(()=>{ if(!une.isConnected)return; const l=document.getElementById('lecteur'); if(document.hidden||(l&&!l.hidden)){aller_a(rang);return} aller_a(rang+1)},5000);
+  une.classList.toggle('tourne-seul',!arret&&!calme());
+}
+une.onpointerenter=e=>{if(e.pointerType==='mouse'){arret=true;clearTimeout(minuteur);une.classList.remove('tourne-seul')}};
+une.onpointerleave=e=>{if(e.pointerType==='mouse'&&arret){arret=false;aller_a(rang)}};
+let x0=null; scene.onpointerdown=e=>x0=e.clientX; scene.onpointerup=e=>{if(x0!==null&&Math.abs(e.clientX-x0)>35)aller_a(rang+(e.clientX<x0?1:-1)); x0=null};
+$('a-zo').innerHTML=zoSVG('cadeau'); $('u-zo').innerHTML=zoSVG('salut');
+$('u-deco').innerHTML=[[6,18,26,0],[46,8,18,-3],[53,72,34,-6],[33,88,16,-2],[95,14,22,-5],[92,80,28,-1]].map(([x,y,t,d])=>`<i style="left:${x}%;top:${y}%;width:${t}px;animation-delay:${d}s">${ICONES.jeton}</i>`).join('');
+
+/* ---- Les cartes ---- */
+function carte(k){
+  const j=JEUX[k], c=el('article','jeu'), img=el('img'), a=el('a'), f=el('button');
+  img.src=src(k); img.alt=''; img.style.objectPosition=j.pos; img.loading='lazy';
+  a.href='jouer.html?j='+k; a.setAttribute('aria-label','Jouer à '+j.nom);
+  f.type='button'; f.dataset.fav=k; f.innerHTML=ICONES.coeur; f.setAttribute('aria-label','Favori : '+j.nom); f.setAttribute('aria-pressed',favoris.includes(k));
+  f.onclick=()=>{const oui=!favoris.includes(k);favoris=oui?[...favoris,k]:favoris.filter(x=>x!==k);try{localStorage.setItem('playzo_favoris',JSON.stringify(favoris))}catch(e){}
+    document.querySelectorAll(`[data-fav="${k}"]`).forEach(b=>b.setAttribute('aria-pressed',oui)); if(filtre==='fav')montrer()};
+  c.style.setProperty('--c',j.c); c.append(img,el('h3','',j.nom),el('p','',j.genre),a,f);
+  const record=j.lire(); if(record)c.append(el('span','record','Record '+nombre(record))); else if(j.nouveau)c.append(el('span','record neuf','Nouveau'));
+  c.onpointermove=e=>{if(e.pointerType!=='mouse'||calme())return; const r=c.getBoundingClientRect(); c.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*12+'deg'); c.style.setProperty('--rx',(.5-(e.clientY-r.top)/r.height)*10+'deg')};
+  c.onpointerleave=()=>{c.style.removeProperty('--rx');c.style.removeProperty('--ry')};
+  return c;
+}
+
+/* ---- Les rayons : une rangée par famille ---- */
+const voir=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){voir.unobserve(e.target);entree(e.target.querySelectorAll('.jeu'))}}),{threshold:.2});
+function rayon(cle,nom,icone,couleur,liste){
+  const s=el('section','rayon'), t=el('div','rayon-tete'), h=el('h3'), rail=el('div','rail');
+  s.style.setProperty('--f',couleur); const i=el('span','pastille'); i.innerHTML=icone; h.append(i,nom,el('small','',liste.length+' jeux'));
+  const fleche=(sens,texte,d)=>{const b=el('button','fleche');b.type='button';b.setAttribute('aria-label',texte+' : '+nom);b.innerHTML=picto(d);b.onclick=()=>rail.scrollBy({left:sens*rail.clientWidth*.8,behavior:calme()?'auto':'smooth'});return b};
+  const g=fleche(-1,'Précédents','<path d="M15 5l-7 7 7 7"/>'), d=fleche(1,'Suivants','<path d="M9 5l7 7-7 7"/>');
+  t.append(h); if(cle){const tout=el('button','tout','Tout voir'); tout.type='button'; tout.onclick=()=>choisir(cle,true); t.append(tout)} t.append(g,d);
+  rail.append(...liste.map(carte)); const bords=()=>{g.disabled=rail.scrollLeft<8; d.disabled=rail.scrollLeft>rail.scrollWidth-rail.clientWidth-8; const tient=rail.scrollWidth<=rail.clientWidth+8; g.hidden=d.hidden=tient};
+  rail.onscroll=bords; new ResizeObserver(bords).observe(rail);
+  s.append(t,rail); voir.observe(s); return s;
+}
+const etoile=picto('<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.800l-5.4 2.9 1.100-6.100-4.500-4.200 6.100-.8z"/>');
+
+/* ---- La liste ---- */
+const enGrille=new Map();
+function montrer(){
+  const q=plat($('chercher').value.trim()), tri=$('tri').value, rayons=filtre==='tout'&&!q&&tri==='famille';
+  $('rayons').hidden=!rayons; $('grille').hidden=rayons;
+  $('titre-liste').textContent=filtre==='tout'?'Tous les jeux':filtre==='fav'?'Mes favoris':FAM[filtre].nom;
+  if(rayons){ voir.disconnect(); $('rayons').replaceChildren(rayon(null,'Nouveautés',etoile,'#f0533a',RECENTS),...Object.entries(FAM).map(([f,v])=>rayon(f,v.nom,v.ic,v.c,deFamille(f)))); $('aucun').hidden=true; return }
+  let liste=ids.filter(k=>(filtre==='tout'||(filtre==='fav'?favoris.includes(k):JEUX[k].fam===filtre))&&plat(JEUX[k].nom+' '+JEUX[k].genre+' '+FAM[JEUX[k].fam].nom).includes(q));
+  if(tri==='az')liste.sort((a,b)=>JEUX[a].nom.localeCompare(JEUX[b].nom,'fr'));
+  if(tri==='records')liste.sort((a,b)=>!!JEUX[b].lire()-!!JEUX[a].lire());
+  // chaque carte glisse de son ancienne place vers la nouvelle
+  const avant=new Map([...$('grille').children].map(c=>[c,c.getBoundingClientRect()]));
+  const cartes=liste.map(k=>{if(!enGrille.has(k))enGrille.set(k,carte(k)); return enGrille.get(k)});
+  $('grille').replaceChildren(...cartes);
+  if(!calme()) cartes.forEach(c=>{const a=avant.get(c), n=c.getBoundingClientRect();
+    if(a&&a.width) c.animate([{translate:`${a.left-n.left}px ${a.top-n.top}px`},{translate:'0 0'}],{duration:420,easing:'cubic-bezier(.2,.9,.3,1)'});
+    else c.animate([{scale:.7,opacity:0},{scale:1,opacity:1}],{duration:300,easing:'cubic-bezier(.2,.9,.3,1.2)'})});
+  $('aucun').textContent=q?'Aucun jeu à ce nom.':'Aucun favori pour l’instant. Touche le cœur d’un jeu pour le garder ici.';
+  $('aucun').hidden=liste.length>0;
+}
+function choisir(f,defiler){
+  filtre=f; $('filtres').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f===f));
+  document.querySelectorAll('.famille').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f===f)); montrer();
+  if(defiler)$('liste').scrollIntoView({behavior:calme()?'auto':'smooth'});
+}
+$('filtres').replaceChildren(...[['tout','Tous'],...Object.entries(FAM).map(([f,v])=>[f,v.court]),['fav','Favoris']].map(([f,n])=>{const b=el('button','',n);b.type='button';b.dataset.f=f;b.setAttribute('aria-pressed',f===filtre);b.onclick=()=>choisir(f);return b}));
+$('familles').replaceChildren(...Object.entries(FAM).map(([f,v])=>{const b=el('button','famille'), ev=el('span','eventail'), l=deFamille(f);
+  b.type='button'; b.dataset.f=f; b.setAttribute('aria-pressed','false'); b.style.setProperty('--f',v.c);
+  ev.append(...l.slice(0,3).map(k=>{const i=el('img');i.src=src(k);i.alt='';return i}));
+  const t=el('span','nom'); t.innerHTML=v.ic; t.append(v.nom); b.append(ev,t,el('small','',l.length+' jeux')); b.onclick=()=>choisir(filtre===f?'tout':f,filtre!==f); return b}));
+$('chercher').oninput=montrer; $('tri').onchange=montrer;
+function reprendre(){
+  let k=null; try{k=localStorage.getItem('dernier')}catch(e){} const r=$('reprendre'), j=Object.hasOwn(JEUX,k)?JEUX[k]:null; r.hidden=!j; if(!j)return;
+  r.href='jouer.html?j='+k; r.querySelector('img').src=src(k); r.querySelector('b').textContent=j.nom;
+  r.querySelector('span').textContent=j.lire()?'Ton record : '+nombre(j.lire()):j.genre;
+}
+async function journee(){
+  const e=api&&(await api.rpc('mon_etat')).data; $('journee').hidden=!e; if(!e)return;
+  const bas=100*(e.niveau-1)**2, haut=100*e.niveau**2, m=$('j-moi');
+  m.innerHTML=avatarSVG(e.avatar,e.cadre)+'<div><b></b><small></small><div class="jauge"><i></i></div></div>';
+  m.querySelector('b').textContent=`${e.pseudo}, niveau ${e.niveau}`; m.querySelector('small').textContent=`Encore ${haut-e.xp} XP pour le niveau ${e.niveau+1}`;
+  m.querySelector('i').style.width=100*(e.xp-bas)/(haut-bas)+'%';
+  $('j-cadeau').textContent=e.cadeau_dispo?'Il t’attend':'Ouvert. Reviens demain';
+  const jour=e.missions.filter(x=>!x.semaine), pretes=e.missions.filter(x=>!x.prise&&x.fait>=x.cible).length;
+  $('j-mission').textContent=pretes?`${pretes} à encaisser`:`${jour.filter(x=>x.prise).length} sur 3 aujourd’hui`;
+}
+async function assidus(){
+  const r=api?await api.rpc('classement_general',{p_jours:7}):{error:true};
+  $('podium').replaceChildren(r.error?el('p','vide','Le classement n’est pas disponible pour le moment.'):tableau(r.data.slice(0,3),l=>duree(l.secondes)));
+}
+aller_a(0); montrer(); entree($('familles').children); reprendre(); journee(); assidus(); accueillir();
+})();
+</script></body></html>

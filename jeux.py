@@ -1,0 +1,67 @@
+# La liste des jeux, en un seul endroit. python3 jeux.py écrit jeux.js, supabase/jeux.sql et le bloc de schema.sql.
+# AJOUTER UN JEU : dossier jeux/<id>/, images img/<id>.webp et img/<id>-h.webp, une fiche ci-dessous,
+# puis « python3 jeux.py && python3 build.py » et coller supabase/jeux.sql dans Supabase.
+# lire = comment retrouver le record dans le stockage du jeu (JavaScript). plafond = plus grand score accepté.
+# Ranger aussi le jeu dans FAMILLES et mettre son id dans RECENTS pour l'étiquette « Nouveau » ; paysage=True pour une image large en page d'accueil.
+import json, os, re
+JEUX = [
+  dict(id='zephyr', nom='Zéphyr', cat='action', genre='Vol', desc='Bats des ailes et suis la fée à travers la forêt.', unite='troncs', c='#5fe0a8', pos='50%', plafond=10000, lire="() => Math.max(0, ...Object.values(json('pli.v1').best || {}).map(num))"),
+  dict(id='verger', nom='Verger Enchanté', cat='reflexion', genre='Fruits à aligner', desc='Aligne trois fruits et avance le long du parcours.', unite='étoiles', c='#a6e05a', pos='50%', plafond=5000, lire="() => somme(json('maree-haute').stars, x => x)"),
+  dict(id='miettes', nom='Miettes la pâtisserie', cat='reflexion', genre='Fusion', desc='Lâche les douceurs et fusionne les pareilles.', unite='points', c='#ff9ec0', pos='50%', plafond=10000000, lire="() => num(json('miettes.v1').record)"),
+  dict(id='voltige', nom='Voltige', cat='action', genre='Saut en rythme', desc='Saute au bon moment, en musique.', unite='points de parcours', c='#d16bff', pos='35%', plafond=20000, lire="() => somme(json('voltige1').best, x => x.n)", paysage=True),
+  dict(id='vitrail', nom='Vitrail', cat='reflexion', genre='Blocs', desc='Pose les blocs et complète les lignes.', unite='points', c='#9d8cff', pos='50%', plafond=10000000, lire="() => num(localStorage.getItem('vitrail-best'))"),
+  dict(id='glow', nom='Glowyrm.io', cat='action', genre='Serpent, en paysage', desc='Grandis et coince les autres serpents.', unite='points', c='#39f5c0', pos='68%', plafond=1000000, lire="() => num(localStorage.getItem('serpent_best'))", paysage=True),
+  dict(id='zenith', nom='Zénith', cat='action', genre='Ascension', desc='Rebondis de plateforme en plateforme.', unite='points', c='#7db8ff', pos='50%', plafond=1000000, lire="() => num(json('lumibond.v1').record)"),
+  dict(id='lame', nom='Coup de Lame', cat='action', genre='Tranche, en paysage', desc='Tranche les fruits, évite les pièges.', unite='points (Classique)', c='#ff6b6b', pos='50%', plafond=100000, lire="() => num((json('coupdelame').best || {}).classic)", paysage=True),
+  dict(id='n2048', nom='2048', cat='reflexion', genre='Nombres', desc='Glisse et additionne jusqu’à 2048.', unite='points', c='#ffd04d', pos='50%', plafond=10000000, lire="() => num(json('abysses2048').best)"),
+  dict(id='envol', nom='Envol', cat='reflexion', genre='Oiseaux en papier', desc='Libère les oiseaux et découvre le dessin caché.', unite='niveaux réussis', c='#ff6f61', pos='50%', plafond=40, lire="() => num(json('playzo.envol').record)", nouveau=True),
+  dict(id='alambic', nom='Alambic', cat='reflexion', genre='Tir de bulles', desc='Vise et lâche pour réunir trois bulles de même couleur avant que le plafond ne descende trop bas.', unite='points', c='#b45ad8', pos='50%', plafond=200000, lire="() => num(json('playzo.alambic').record)", nouveau=True),
+  dict(id='sirops', nom='Sirops', cat='reflexion', genre='Tri de couleurs', desc='Touche une bouteille, puis celle qui la reçoit, jusqu’à n’avoir qu’un sirop par bouteille.', unite='niveaux réussis', c='#e8536a', pos='50%', plafond=100, lire="() => num(json('playzo.sirops').record)", nouveau=True),
+  dict(id='estran', nom='Estran', cat='reflexion', genre='Mahjong des paires', desc='Touche deux galets libres identiques pour les retirer, et enchaîne les paires pour repousser la mer.', unite='points', c='#2fc4bd', pos='50%', plafond=39000, lire="() => num(json('playzo.estran').record)", nouveau=True),
+  dict(id='lareussite', nom='Solitaire', cat='reflexion', genre='Cartes à ranger', desc='Touche une carte pour la placer, et monte les quatre couleurs de l’As au Roi.', unite='points', c='#e7c67c', pos='50%', plafond=2000, lire="() => num(json('playzo.lareussite').record)", nouveau=True),
+  dict(id='belote', nom='Belote', cat='societe', genre='Cartes, en équipe', desc='Annonce la couleur et fais tes plis avec ton partenaire.', unite='victoires', c='#2fa36b', pos='50%', plafond=5000, lire="() => num(json('playzo.belote').record)", nouveau=True),
+  dict(id='tarot', nom='Tarot', cat='societe', genre='Cartes, à quatre', desc='Enchéris, fais ton écart et tiens ton contrat.', unite='victoires', c='#9d6bd6', pos='50%', plafond=5000, lire="() => num(json('playzo.tarot').record)", nouveau=True),
+  dict(id='rami', nom='Rami', cat='societe', genre='Cartes à combiner', desc='Pose tes suites et tes brelans pour vider ta main.', unite='victoires', c='#e8536a', pos='50%', plafond=5000, lire="() => num(json('playzo.rami').record)", nouveau=True),
+  dict(id='president', nom='Président', cat='societe', genre='Cartes, chacun pour soi', desc='Débarrasse-toi de tes cartes le premier et prends la place du chef.', unite='victoires', c='#ffb020', pos='50%', plafond=5000, lire="() => num(json('playzo.president').record)", nouveau=True),
+  dict(id='yams', nom='Yam’s', cat='societe', genre='Dés', desc='Cinq dés, trois lancers : remplis ta grille au mieux.', unite='points (meilleure grille)', c='#ff7a59', pos='50%', plafond=375, lire="() => num(json('playzo.yams').record)", nouveau=True),
+  dict(id='dames', nom='Dames', cat='societe', genre='Plateau', desc='Prends tous les pions de l’ordinateur.', unite='victoires', c='#c98a4b', pos='50%', plafond=5000, lire="() => num(json('playzo.dames').record)", nouveau=True),
+  dict(id='morpion', nom='Morpion', cat='societe', genre='Plateau', desc='Tiens le match nul : l’ordinateur ne laisse rien passer.', unite='matchs nuls', c='#5aa9ff', pos='50%', plafond=5000, lire="() => num(json('playzo.morpion').record)", nouveau=True),
+  dict(id='alignes', nom='Puissance 4', cat='societe', genre='Plateau', desc='Fais tomber tes jetons et aligne-en quatre.', unite='victoires', c='#4d63ff', pos='50%', plafond=5000, lire="() => num(json('playzo.alignes').record)", nouveau=True),
+  dict(id='petitbac', nom='Petit Bac', cat='societe', genre='Mots', desc='Une lettre, sept catégories : réponds plus vite que les robots.', unite='victoires', c='#35c6a5', pos='50%', plafond=5000, lire="() => num(json('playzo.petitbac').record)", nouveau=True),
+  dict(id='chromo', nom='Uno', cat='societe', genre='Cartes de couleurs', desc='Suis la couleur ou le chiffre et vide ta main avant les autres.', unite='victoires', c='#f0533a', pos='50%', plafond=5000, lire="() => num(json('playzo.chromo').record)", nouveau=True),
+  dict(id='escalier', nom='Skip-Bo', cat='societe', genre='Cartes à empiler', desc='Monte les piles de 1 à 12 et vide la tienne en premier.', unite='victoires', c='#3f8cff', pos='50%', plafond=5000, lire="() => num(json('playzo.escalier').record)", nouveau=True),
+  dict(id='plusbas', nom='Skyjo', cat='societe', genre='Cartes cachées', desc='Retourne, échange et finis avec le plus petit total.', unite='victoires', c='#d6a53c', pos='50%', plafond=5000, lire="() => num(json('playzo.plusbas').record)", nouveau=True),
+  dict(id='troistours', nom='Time’s Up', cat='societe', genre='Devinettes', desc='Devine les personnages en trois manches, contre la montre.', unite='victoires', c='#ff6fa5', pos='50%', plafond=5000, lire="() => num(json('playzo.troistours').record)", nouveau=True),
+  dict(id='gloup', nom='Gloup', cat='action', genre='Trou gourmand', desc='Glisse ton doigt pour guider le trou : avale plus petit que toi, grossis et finis premier en 2 minutes.', unite='points', c='#7cc25a', pos='50%', plafond=25000, lire="() => num(json('playzo.gloup').record)", nouveau=True),
+  dict(id='gouache', nom='Gouache', cat='action', genre='Conquête à la peinture', desc='Glisse le doigt pour sortir de ta couleur, puis reviens : la boucle est à toi. Ne laisse pas couper ta trace.', unite='% de la toile', c='#f4452f', pos='50%', plafond=100, lire="() => num(json('playzo.gouache').record)", nouveau=True),
+  dict(id='enretard', nom='En retard !', cat='action', genre='Course à vélo', desc='Glisse pour changer de voie, sauter ou te baisser, ramasse des lettres et vise les boîtes aux lettres.', unite='mètres', c='#ffc62b', pos='50%', plafond=40000, lire="() => num(json('playzo.enretard').record)", nouveau=True),
+  dict(id='coincoin', nom='Coin-Coin', cat='action', genre='Traversée', desc='Touche pour avancer, glisse pour aller de côté, et récupère les canetons pour multiplier tes points.', unite='cases franchies', c='#ff8a1f', pos='50%', plafond=999, lire="() => num(json('playzo.coin-coin').record)", nouveau=True),
+  dict(id='sablefort', nom='Sable Fort', cat='action', genre='Casse-briques', desc='Glisse le doigt pour renvoyer le ballon et démolir les châteaux de sable, puis attrape les pouvoirs.', unite='points', c='#2aa9c4', pos='50%', plafond=1000000, lire="() => num(json('playzo.sablefort').record)", nouveau=True),
+]
+
+# Les familles : le rangement affiché sur le site (« cat » sert seulement aux missions).
+FAMILLES = {'arcade':'lame glow gloup gouache sablefort', 'course':'zephyr voltige zenith enretard coincoin',
+  'puzzle':'verger miettes vitrail n2048 envol alambic sirops estran',
+  'cartes':'lareussite belote tarot rami president chromo escalier plusbas', 'societe':'yams dames morpion alignes petitbac troistours'}
+RECENTS = ['sablefort', 'coincoin', 'enretard', 'gouache', 'gloup']   # étiquette « Nouveau », du plus récent au moins récent
+for j in JEUX:
+    j['fam'] = next((f for f, l in FAMILLES.items() if j['id'] in l.split()), None)
+    assert j['fam'], 'sans famille : ' + j['id']
+    j['nouveau'] = j['id'] in RECENTS
+
+ids = [j['id'] for j in JEUX]
+assert len(set(ids)) == len(ids), 'identifiant en double'
+for j in JEUX:
+    assert re.fullmatch(r'[a-z0-9_]+', j['id']) and j['cat'] in ('action', 'reflexion', 'societe'), j['id']
+    for f in (f"jeux/{j['id']}/index.html", f"img/{j['id']}.webp", f"img/{j['id']}-h.webp"):
+        assert os.path.exists(f), 'il manque ' + f
+champs = lambda j: ', '.join(f"{k}:{json.dumps(j.get(k, False), ensure_ascii=False)}" for k in ('nom','cat','genre','desc','unite','c','pos','paysage','nouveau','fam'))
+open('jeux.js', 'w').write('// Écrit par jeux.py : ne pas modifier à la main.\nconst JEUX = {\n' +
+    ''.join(f"  {j['id']}: {{ {champs(j)}, lire:{j['lire']} }},\n" for j in JEUX) + '};\n')
+valeurs = ',\n'.join(f" ('{j['id']}',{j['plafond']},'{j['cat']}',{n})" for n, j in enumerate(JEUX))
+bloc = 'insert into public.jeux (id, plafond, cat, ordre) values\n' + valeurs + '\non conflict (id) do update set plafond = excluded.plafond, cat = excluded.cat, ordre = excluded.ordre;\n'
+open('supabase/jeux.sql', 'w').write('-- À coller dans Supabase après avoir ajouté un jeu. Écrit par jeux.py.\n' + bloc)
+s, k = re.subn(r'insert into public\.jeux .*?;\n', lambda m: bloc, open('supabase/schema.sql').read(), flags=re.S)
+assert k == 1
+open('supabase/schema.sql', 'w').write(s)
+print(len(JEUX), 'jeux')

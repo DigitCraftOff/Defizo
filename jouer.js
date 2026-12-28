@@ -1,0 +1,106 @@
+// L'écran de jeu : affiche le jeu, compte le temps réellement joué, envoie les records, fait le bilan.
+function lancerJeu(id, { charger, defi = 0, quitter, autre }) {
+  const jeu = JEUX[id], $ = i => document.getElementById(i), cadre = $('jeu');
+  const minuteries = [], toutesLes = (ms, f) => minuteries.push(setInterval(f, ms));
+  document.title = jeu.nom + ' · Playzo'; $('nom').textContent = jeu.nom;
+  const depart = jeu.lire(), bilan = { secondes:0, xp:0, pieces:0, niveau:null };
+  let dernierGeste = Date.now(), secondes = 0, pseudo = null, aMoi = false, envoye = 0, minuterie, enCours = Promise.resolve();
+
+  // Écran de lancement, le temps que le jeu arrive.
+  const attente = $('attente'); attente.hidden = false;
+  attente.querySelector('img').src = vignetteJeu(id);
+  attente.querySelector('b').textContent = jeu.nom; attente.querySelector('small').textContent = jeu.desc;
+  cadre.addEventListener('load', () => {
+    attente.hidden = true;
+    for (const type of ['pointerdown','pointermove','keydown','touchstart'])
+      cadre.contentWindow.addEventListener(type, () => dernierGeste = Date.now(), { capture:true, passive:true });
+    cadre.focus();
+  }, { once:true });
+  charger(cadre);
+  try { localStorage.setItem('dernier', id); } catch (e) {}
+
+  // Arrivé par le lien d'un ami : le score à battre.
+  let cible = Math.floor(+defi) || 0;
+  const bandeau = $('defi'), dire = t => { bandeau.querySelector('span').textContent = t; bandeau.hidden = false; };
+  bandeau.hidden = true; bandeau.querySelector('button').onclick = () => { bandeau.hidden = true; cadre.focus(); };
+  if (cible > 0) dire(`Défi d’un ami : fais mieux que ${nombre(cible)} ${jeu.unite}.`);
+  toutesLes(2000, () => { if (cible > 0 && jeu.lire() > cible) { cible = 0; dire('Défi réussi ! À toi de le renvoyer.'); tombent(); } });
+  function tombent() { if (calme()) return; const c = confettis(); document.body.append(c); setTimeout(() => c.remove(), 3500); }
+
+  // Plein écran (absent sur certains téléphones).
+  const plein = $('plein'); plein.hidden = !document.documentElement.requestFullscreen;
+  plein.onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}).finally(() => cadre.focus());
+
+  function annoncer(g) {
+    if (!g || !(g.xp || g.pieces)) return;
+    bilan.xp += g.xp; bilan.pieces += g.pieces; bilan.niveau = g.niveau || bilan.niveau;
+    const b = $('gain'); b.textContent = (g.niveau ? `Niveau ${g.niveau} ! ` : '') + [g.xp && `+${g.xp} XP`, g.pieces && `+${g.pieces} jetons`].filter(Boolean).join(' · ');
+    b.hidden = false; if (g.niveau) tombent(); clearTimeout(minuterie); minuterie = setTimeout(() => b.hidden = true, 3500);
+  }
+  async function transmettre() {
+    if (!pseudo) return;
+    const score = jeu.lire(), s = Math.min(60, secondes);
+    const nouveau = score > envoye && (ESSAI || aMoi || score > depart) ? score : 0;
+    if (!nouveau && !s) return;
+    secondes -= s;
+    const { data, error } = await api.rpc('enregistrer', { p_jeu:id, p_score:nouveau, p_secondes:s });
+    if (error) { secondes += s; return; }
+    if (nouveau) envoye = nouveau;
+    annoncer(data); bourse();
+  }
+  const envoyer = () => enCours = enCours.then(transmettre).catch(() => {});   // un envoi à la fois
+
+  const pret = moi().then(r => {
+    pseudo = r.pseudo;
+    if (!ESSAI && sb) { const c = $('compte'); c.hidden = !!pseudo; c.textContent = r.user ? 'Choisir un pseudo' : 'Se connecter'; }
+    // Les records déjà sur l'appareil vont au premier compte connecté, pas aux suivants.
+    if (pseudo) try {
+      if (!localStorage.getItem('playzo_proprietaire')) localStorage.setItem('playzo_proprietaire', r.user.id);
+      aMoi = localStorage.getItem('playzo_proprietaire') === r.user.id;
+    } catch (e) {}
+    return envoyer();
+  });
+  toutesLes(1000, () => { if (!document.hidden && Date.now() - dernierGeste < 45000) { secondes++; bilan.secondes++; } });
+  toutesLes(20000, envoyer);
+  toutesLes(4000, () => { if (jeu.lire() > Math.max(envoye, depart)) envoyer(); });
+  const cache = () => { if (document.hidden) envoyer(); };
+  document.addEventListener('visibilitychange', cache);
+
+  async function classement() {
+    const liste = $('liste'), mien = jeu.lire(); $('legende').textContent = 'Record en ' + jeu.unite;
+    $('defier').hidden = !mien; $('defier').onclick = () => defier(id, mien);
+    if (!api) { liste.replaceChildren(el('p','vide','Les classements en ligne ne sont pas encore branchés. Ton record ici : ' + mien)); return; }
+    liste.replaceChildren(el('p','vide','Chargement…'));
+    await envoyer();
+    const { data, error } = await api.rpc('classement_jeu', { p_jeu:id });
+    liste.replaceChildren(error ? el('p','vide','Impossible de charger le classement.') : tableau(data, l => nombre(l.score)));
+  }
+  const ouvrir = o => { $('panneau').hidden = !o; $('voir').setAttribute('aria-pressed', o); if (o) classement(); else cadre.focus(); };
+  ouvrir(false);
+  $('voir').onclick = () => ouvrir($('panneau').hidden);
+  $('fermer').onclick = () => ouvrir(false);
+
+  function arreter() {
+    minuteries.forEach(clearInterval); clearTimeout(minuterie); document.removeEventListener('visibilitychange', cache);
+    document.querySelector('.fete')?.remove(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  }
+  // En partant : ce que la partie a rapporté, et un autre jeu à essayer.
+  let parti = false;
+  $('sortir-jeu').onclick = async e => {
+    e.preventDefault(); if (parti) return; parti = true;
+    await Promise.race([pret.then(envoyer), new Promise(r => setTimeout(r, 1500))]);
+    const record = jeu.lire() > depart ? jeu.lire() : 0;
+    if (!(bilan.xp || bilan.pieces || record)) { arreter(); quitter(); return; }
+    const autres = Object.keys(JEUX).filter(k => k !== id), suivant = autres.find(k => !JEUX[k].lire()) || autres[Math.floor(Math.random() * autres.length)];
+    const f = el('div', 'fete bilan'), b = el('div', 'boite'); f.setAttribute('role', 'dialog'); f.setAttribute('aria-label', 'Bilan de la partie');
+    b.innerHTML = zoSVG(record ? 'coupe' : 'cadeau'); b.append(el('h2', '', record ? 'Nouveau record !' : 'Belle partie'));
+    const l = el('dl', 'chiffres');
+    for (const [n, v] of [record && [jeu.unite, nombre(record)], bilan.xp && ['XP', '+' + bilan.xp], bilan.pieces && ['Jetons', '+' + bilan.pieces], ['Temps', bilan.secondes < 60 ? bilan.secondes + ' s' : duree(bilan.secondes)]].filter(Boolean)) { const d = el('div'); d.append(el('dt', '', n), el('dd', '', v)); l.append(d); }
+    b.append(l); if (bilan.niveau) b.append(el('p', '', `Tu passes niveau ${bilan.niveau}.`));
+    const encore = el('button', 'plein gros', 'Essayer ' + JEUX[suivant].nom), fin = el('button', '', 'Retour aux jeux');
+    encore.onclick = () => { arreter(); autre(suivant); }; fin.onclick = () => { arreter(); quitter(); };
+    b.append(encore, fin); if (record) { const d = el('button', '', 'Défier un ami'); d.onclick = () => defier(id, record); b.append(d); }
+    f.append(b); document.body.append(f); if (record) tombent(); encore.focus();
+  };
+  return arreter;
+}

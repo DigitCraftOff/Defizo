@@ -5,7 +5,7 @@
 <header class="haut"><div><a class="logo" href="index.html" data-logo aria-label="Playzo, accueil"></a><nav><a href="index.html" data-ic="jeux">Jeux</a><a href="defis.html" data-ic="cible">Défis</a><a href="boutique.html" data-ic="sac" aria-current=page>Boutique</a><a href="classements.html" data-ic="coupe">Classements</a><a href="compte.html" data-ic="compte">Profil</a></nav><div class="bourse" id="bourse"></div></div></header>
 <main class="etroit"><h1>Boutique</h1><p class="sous" id="etat">Chargement…</p><div id="contenu" hidden>
 <section class="joueur" id="joueur" aria-label="Ta carte de joueur"><span id="j-av"></span><div><strong id="j-nom"></strong><span id="j-titre"></span><small id="j-niveau"></small></div></section>
-<div class="essayage" id="essayage" hidden><div><b id="e-nom"></b><small id="e-info"></small></div><button id="e-action"></button></div>
+<div class="essayage" id="essayage" hidden><span id="e-av"></span><div><b id="e-nom"></b><small id="e-info"></small></div><button id="e-action"></button></div>
 <div class="puces" id="onglets-b" role="tablist"></div><p class="note" id="collection"></p>
 <div class="grille-b" id="rayon"></div>
 <p class="note" style="margin-top:20px">Les jetons se gagnent en jouant et ne s’achètent pas. Les articles payés par carte sont décoratifs : ils ne donnent aucun avantage dans les classements.</p></div>
@@ -42,7 +42,7 @@ function carte(){
 function action(o){
   const b=$('e-action'); b.disabled=false; b.className=''; delete b.dataset.sur;
   $('essayage').hidden=!o; if(!o)return;
-  $('e-nom').textContent=o.nom;
+  $('e-av').innerHTML=$('j-av').innerHTML; $('e-nom').textContent=o.nom;
   const info=t=>$('e-info').textContent=t;
   if(o.type!=='recharge'&&aMoi(o)){
     if(o.type==='pack'){info('Tout le pack est à toi.');b.textContent='Obtenu';b.disabled=true}

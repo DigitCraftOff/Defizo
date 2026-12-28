@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>La Cueillette</title>
+<meta name="claude:search" content="La Cueillette est un jeu de réflexion façon démineur dans un sous-bois d'automne. On fouille les feuilles mortes, on marque les champignons vénéneux et on remplit un panier en osier de cèpes et de girolles. Jouable au doigt sur téléphone.">
+<style>
+:root{--encre:#2b1b10;--creme:#f4e8cf;--brun:#5a3a22;--fougere:#4f7a3a;--feuille:#b8742a}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{height:100%;overflow:hidden;background:#241a10;color:var(--creme);font:16px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif}
+#fond{position:fixed;inset:0;width:100%;height:100%;display:block}
+.ecran{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+.cache{display:none!important}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+.btn{background:linear-gradient(#6a9a48,#426a30);color:#fff8e6;border-radius:18px;font-weight:800;font-size:22px;min-height:60px;padding:0 34px;box-shadow:0 5px 0 #28431d,0 10px 18px #0007;width:min(320px,100%)}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #28431d}
+.btn2{background:#f4e8cf;color:var(--encre);box-shadow:0 4px 0 #a98d62;font-size:18px;min-height:50px}
+.btn2:active{box-shadow:0 1px 0 #a98d62}
+.rond{width:48px;height:48px;border-radius:50%;background:#f4e8cfee;color:var(--encre);box-shadow:0 3px 0 #0006;display:grid;place-items:center;flex:none}
+.rond svg{width:24px;height:24px}
+h1{font-family:Georgia,"Iowan Old Style","Times New Roman",serif;font-size:clamp(38px,11.5vw,58px);line-height:1;color:#fbeecd;text-shadow:0 3px 0 #5a3a22,0 8px 22px #000a;text-align:center;letter-spacing:-.5px}
+h1 small{display:block;font-size:.5em;font-style:italic;font-weight:400;color:#e9b765;text-shadow:0 2px 6px #000b}
+</style>
+</head>
+<body>
+<canvas id="fond" aria-hidden="true"></canvas>
+
+<style>
+#accueil{justify-content:space-between;gap:8px}
+#accueil .haut{align-self:stretch;display:flex;justify-content:space-between;align-items:center}
+#zo1{width:56px;height:56px;filter:drop-shadow(0 4px 4px #0008)}
+#panierTitre{flex:1;min-height:0;width:100%;max-width:430px}
+.milieu{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;max-width:380px}
+.grilles{display:flex;gap:8px;width:100%}
+.grilles button{flex:1;border-radius:14px;padding:8px 2px;background:#1c130bcc;border:2px solid #8a6a45;min-height:58px}
+.grilles button b{display:block;font-size:15px}
+.grilles button span{font-size:12px;opacity:.8;display:block}
+.grilles button i{display:block;font-style:normal;font-size:11.5px;font-weight:800;font-variant-numeric:tabular-nums}
+.grilles button i:empty{display:none}
+.grilles button[aria-pressed=true]{background:#f4e8cf;color:var(--encre);border-color:#e9b765}
+.suite{display:flex;gap:8px;width:min(320px,100%)}
+.suite .btn{flex:1;min-width:0;padding:0 8px;font-size:16px;line-height:1.15}
+.suite small{display:block;font-size:11.5px;font-weight:700;opacity:.75}
+.suite small:empty{display:none}
+.info{background:#1c130bcc;border-radius:12px;padding:6px 14px;font-size:14px;text-align:center}
+@media (orientation:landscape) and (max-height:620px){
+#accueil{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;column-gap:14px}
+#accueil .haut{grid-column:1/-1}
+#accueil .gauche{grid-column:1;grid-row:2;min-height:0;height:100%}
+#accueil .milieu{grid-column:2;grid-row:2;align-self:center;justify-self:center;gap:8px}
+#accueil h1{font-size:36px}
+}
+#accueil .gauche{flex:1;display:flex;flex-direction:column;align-items:center;width:100%;min-height:0}
+</style>
+<section class="ecran" id="accueil">
+  <div class="haut"><span id="zo1"></span><button class="rond bSon" aria-label="Son"></button></div>
+  <div class="gauche"><h1><small>La</small>Cueillette</h1><canvas id="panierTitre"></canvas></div>
+  <div class="milieu">
+    <div class="grilles" role="group" aria-label="Choix de la grille"></div>
+    <button class="btn" id="bJouer">Cueillir</button>
+    <div class="suite"><button class="btn btn2" id="bJour"><span>Grille du jour</span><small id="etatJour"></small></button><button class="btn btn2 cache" id="bReprendre">Reprendre</button></div>
+    <div class="info">Record : <b id="recordAccueil">0</b></div>
+  </div>
+</section>
+
+<style>
+#jeu{gap:8px}
+.barre{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:520px;gap:8px}
+.pastille{display:flex;align-items:center;gap:6px;background:#1c130bd9;border-radius:99px;padding:6px 14px;font-weight:800;font-variant-numeric:tabular-nums;min-height:40px}
+.pastille canvas{width:24px;height:24px}
+#cote{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;max-width:520px}
+#zonePanier{position:relative;width:100%;height:clamp(84px,15vh,150px)}
+#panier{position:absolute;inset:0;width:100%;height:100%}
+.score{position:absolute;right:4px;bottom:6px;background:#1c130bd9;border-radius:14px;padding:4px 12px;text-align:right}
+.score b{display:block;font-size:28px;line-height:1.05;font-variant-numeric:tabular-nums;color:#ffd978}
+.score span{font-size:12px;opacity:.85}
+#zoneGrille{flex:1;min-height:0;width:100%;position:relative}
+#grille{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);touch-action:none;border-radius:12px}
+#aide{min-height:38px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:14px;background:#1c130bd9;border-radius:12px;padding:5px 12px;max-width:520px;width:100%}
+.actions{display:flex;gap:8px;width:min(360px,100%);flex:none}
+#bIndice{min-height:54px;padding:0 14px;border-radius:16px;background:#e9b765;color:var(--encre);font-weight:800;box-shadow:0 4px 0 #9a6d2c;flex:none}
+#bIndice small{display:block;font-size:11px;opacity:.75;line-height:1}
+#bMarque{flex:1;min-height:54px;border-radius:16px;background:#f4e8cf;color:var(--encre);font-weight:800;box-shadow:0 4px 0 #a98d62;display:flex;align-items:center;justify-content:center;gap:10px}
+#bMarque canvas{width:30px;height:30px}
+#bMarque[aria-pressed=true]{background:#4f7a3a;color:#fff;box-shadow:0 4px 0 #28431d}
+@media (orientation:portrait) and (max-height:720px){
+#jeu{gap:6px}
+#zonePanier{height:70px}
+#aide:not(.lecon){display:none}
+#aide{font-size:12.5px;min-height:34px;padding:3px 8px}
+#bMarque,#bIndice{min-height:44px}
+.rond{width:44px;height:44px}
+}
+@media (orientation:landscape) and (max-height:360px){
+#jeu{grid-template-columns:232px 1fr!important}
+.barre{gap:4px}
+.barre .rond{width:40px;height:40px}
+.pastille{padding:4px 8px;gap:4px}
+}
+@media (orientation:landscape){
+#jeu{display:grid;grid-template-columns:minmax(220px,34%) 1fr;grid-template-rows:1fr;column-gap:12px}
+#cote{grid-column:1;grid-row:1;height:100%;min-height:0;justify-content:space-between}
+#zonePanier{flex:1;height:auto;min-height:60px}
+#zoneGrille{grid-column:2;grid-row:1;height:100%}
+#aide{font-size:13px}
+}
+</style>
+<section class="ecran cache" id="jeu">
+  <div id="cote">
+    <div class="barre">
+      <button class="rond" id="bPause" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg></button>
+      <div class="pastille" title="Champignons vénéneux restant à marquer"><canvas id="icoVen"></canvas><span id="reste">0</span></div>
+      <div class="pastille"><span id="temps">0:00</span></div>
+      <button class="rond bSon" aria-label="Son"></button>
+    </div>
+    <div id="zonePanier"><canvas id="panier"></canvas><div class="score"><b id="score">0</b><span id="compte">0 cèpe · 0 girolle</span></div></div>
+    <div id="aide" aria-live="polite"></div>
+    <div class="actions"><button id="bMarque" aria-pressed="false"><canvas id="icoFanion"></canvas><span>Marquer</span></button><button id="bIndice" aria-label="Indice, coûte 100 points">Indice <small>−100</small></button></div>
+  </div>
+  <div id="zoneGrille"><canvas id="grille" role="application" aria-label="Grille de fouille"></canvas></div>
+</section>
+
+<style>
+.voile{background:#140d07d9;justify-content:center;z-index:5;overflow:auto}
+.carte{background:#f4e8cf;color:var(--encre);border-radius:24px;padding:18px 20px 22px;width:min(360px,100%);display:flex;flex-direction:column;align-items:center;gap:10px;box-shadow:0 20px 50px #000a;margin:auto;border:3px solid #a9793f}
+.carte h2{font-family:Georgia,serif;font-size:27px;text-align:center;line-height:1.1}
+.carte .btn{font-size:19px;min-height:52px}
+.carte .btn2{background:#e6d3ab}
+#zo2{width:64px;height:64px;flex:none}
+.duo{display:flex;gap:8px;width:min(320px,100%)}
+.duo .btn{flex:1;padding:0 6px;font-size:16px;min-width:0}
+@media (max-height:600px){
+.voile .carte{padding:10px 16px 14px;gap:6px}
+.carte h2{font-size:22px}
+#zo2{width:40px;height:40px}
+td{padding:1px 0;font-size:14px}
+#finScore{font-size:32px}
+#fin .btn{min-height:42px}
+}
+@media (max-height:360px){
+#zo2{display:none}
+}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td{padding:3px 0;border-bottom:1px dashed #a9793f88}
+td+td{text-align:right;font-weight:700}
+#finScore{font-size:44px;font-weight:900;line-height:1;color:#8a4a12}
+@media (orientation:landscape) and (max-height:520px){
+#fin .carte{display:grid;grid-template-columns:1fr 1fr;width:min(640px,100%);column-gap:18px;align-items:center;justify-items:center}
+#fin h2{grid-column:1/-1}
+#zo2{grid-column:1;width:48px;height:48px}
+#fin table{grid-column:1}#finScore{grid-column:1}#finRecord{grid-column:1}
+#bRejouer{grid-column:2;grid-row:2}#bSuivante{grid-column:2;grid-row:3}#fin .duo{grid-column:2;grid-row:4}
+}
+</style>
+<section class="ecran voile cache" id="pause">
+  <div class="carte"><h2>Pause</h2>
+    <button class="btn" id="bContinuer">Continuer</button>
+    <button class="btn btn2" id="bRecommencer">Nouvelle grille</button>
+    <button class="btn btn2" id="bQuitter">Accueil</button>
+  </div>
+</section>
+<section class="ecran voile cache" id="fin">
+  <div class="carte"><h2 id="finTitre"></h2><span id="zo2"></span>
+    <table><tbody id="finTable"></tbody></table>
+    <div id="finScore">0</div><div id="finRecord"></div>
+    <button class="btn" id="bRejouer">Rejouer</button>
+    <button class="btn btn2" id="bSuivante">Grille suivante</button>
+    <div class="duo"><button class="btn btn2" id="bVoir">Voir la grille</button><button class="btn btn2" id="bMenu">Accueil</button></div>
+  </div>
+</section>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const CLE = 'playzo.lacueillette';
+const GRILLES = [
+  {nom:'Clairière', l:7, h:9,  v:8,  prime:300,  temps:120},
+  {nom:'Sous-bois', l:8, h:11, v:15, prime:700,  temps:240},
+  {nom:'Futaie',    l:9, h:13, v:23, prime:1500, temps:360}
+];
+const GIROLLE = 10, CEPE = 25;
+const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function lire(k, d){ try{ const v = JSON.parse(localStorage.getItem(k)); return v ?? d; }catch(e){ return d; } }
+function ecrire(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+function oter(k){ try{ localStorage.removeItem(k); }catch(e){} }
+
+let record = Math.max(0, parseInt(lire(CLE, {}).record) || 0);
+let sonActif = lire(CLE+'.son', true) !== false;
+let choix = Math.min(2, Math.max(0, parseInt(lire(CLE+'.grille', 0)) || 0));
+let appris = lire(CLE+'.appris', false) === true;
+let P = null;            // partie en cours
+let modeMarque = false;
+let ecran = 'accueil';
+
+/* ---------- hasard reproductible pour les dessins ---------- */
+function graine(s){ return () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ s>>>15, 1|s); t ^= t + Math.imul(t ^ t>>>7, 61|t); return ((t ^ t>>>14)>>>0)/4294967296; }; }
+
+/* ---------- dessins ---------- */
+function toile(w, h, d){ const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w*d)); c.height = Math.max(1, Math.round(h*d)); const x = c.getContext('2d'); x.scale(d, d); return [c, x]; }
+function ajuster(c, w, h){ const d = Math.min(2, devicePixelRatio || 1); c.width = Math.round(w*d); c.height = Math.round(h*d); const x = c.getContext('2d'); x.setTransform(d,0,0,d,0,0); return x; }
+function rrect(x, a, b, w, h, r){ x.beginPath(); x.moveTo(a+r,b); x.arcTo(a+w,b,a+w,b+h,r); x.arcTo(a+w,b+h,a,b+h,r); x.arcTo(a,b+h,a,b,r); x.arcTo(a,b,a+w,b,r); x.closePath(); }
+
+function feuille(x, cx, cy, L, ang, c1, c2, lobes){
+  x.save(); x.translate(cx,cy); x.rotate(ang);
+  const g = x.createLinearGradient(-L/2,-L/3,L/2,L/3); g.addColorStop(0,c1); g.addColorStop(1,c2);
+  x.fillStyle = g; x.beginPath();
+  const n = 40;
+  for(let i=0;i<=n;i++){
+    const t = i/n*Math.PI*2, u = Math.cos(t), s = Math.sin(t);
+    const k = lobes ? 1 + .14*Math.sin(t*9)*Math.abs(s) : 1;
+    const px = u*L/2, py = s*L*.3*(1 - .25*u)*k;
+    i ? x.lineTo(px,py) : x.moveTo(px,py);
+  }
+  x.closePath();
+  x.shadowColor = 'rgba(20,8,0,.45)'; x.shadowBlur = L*.12; x.shadowOffsetY = L*.05; x.fill(); x.shadowColor = 'transparent';
+  x.strokeStyle = 'rgba(70,32,8,.55)'; x.lineWidth = Math.max(.6, L*.025);
+  x.beginPath(); x.moveTo(-L*.62,0); x.quadraticCurveTo(0,L*.04,L*.45,0);
+  for(const p of [-.25,-.02,.2]){ x.moveTo(p*L,L*.015); x.lineTo((p+.14)*L,-L*.17); x.moveTo(p*L,L*.015); x.lineTo((p+.14)*L,L*.18); }
+  x.stroke(); x.restore();
+}
+
+const TONS = [['#d69a3a','#9a5a1c'],['#b5562a','#7a2f16'],['#a87b3c','#6e4a22'],['#c77b2b','#8c4318'],['#8f8a3a','#5c6427']];
+function tuileCachee(x, s, v){
+  const h = graine(100+v*17);
+  rrect(x, 1, 1, s-2, s-2, s*.16); x.fillStyle = '#6b4425'; x.fill();
+  x.save(); x.clip();
+  for(let i=0;i<5;i++){ const t = TONS[(i*2+v+Math.floor(h()*2))%TONS.length]; feuille(x, s*(.2+h()*.6), s*(.2+h()*.6), s*(.62+h()*.25), h()*6.28, t[0], t[1], h()<.5); }
+  const t = TONS[v%4]; feuille(x, s*.5, s*.5, s*.82, -.7+v*.9, t[0], t[1], v%2);
+  x.restore();
+  rrect(x, 1.5, 1.5, s-3, s-3, s*.15); x.strokeStyle = 'rgba(255,224,160,.28)'; x.lineWidth = 1.2; x.stroke();
+}
+function tuileOuverte(x, s, v){
+  const h = graine(500+v*31);
+  rrect(x, 1, 1, s-2, s-2, s*.14); x.fillStyle = ['#ecdcb8','#e8d6b0','#efe0bf'][v%3]; x.fill();
+  x.save(); x.clip();
+  for(let i=0;i<26;i++){ x.fillStyle = h()<.3 ? 'rgba(79,122,58,.28)' : 'rgba(110,74,34,.2)'; x.beginPath(); x.arc(h()*s, h()*s, .5+h()*s*.025, 0, 7); x.fill(); }
+  x.restore();
+}
+function cepe(x, cx, cy, s){
+  x.save(); x.translate(cx,cy); x.scale(s/100,s/100);
+  let g = x.createLinearGradient(-20,0,22,0); g.addColorStop(0,'#f6e6c4'); g.addColorStop(1,'#c3a372'); x.fillStyle = g;
+  x.beginPath(); x.moveTo(-14,-6); x.bezierCurveTo(-12,14,-28,22,-20,36); x.bezierCurveTo(-10,46,12,46,20,36); x.bezierCurveTo(28,22,12,14,14,-6); x.fill();
+  g = x.createRadialGradient(-14,-30,4,0,-12,52); g.addColorStop(0,'#c8813f'); g.addColorStop(.6,'#8a4a1f'); g.addColorStop(1,'#5a2c12'); x.fillStyle = g;
+  x.beginPath(); x.moveTo(-42,-4); x.bezierCurveTo(-44,-52,44,-52,42,-4); x.bezierCurveTo(30,8,-30,8,-42,-4); x.fill();
+  x.strokeStyle = '#ead09a'; x.lineWidth = 3.5; x.beginPath(); x.moveTo(-38,-1); x.quadraticCurveTo(0,10,38,-1); x.stroke();
+  x.restore();
+}
+function girolle(x, cx, cy, s){
+  x.save(); x.translate(cx,cy); x.scale(s/100,s/100);
+  let g = x.createLinearGradient(-30,-20,25,30); g.addColorStop(0,'#ffcf4a'); g.addColorStop(1,'#d98a0c'); x.fillStyle = g;
+  x.beginPath(); x.moveTo(-10,40); x.bezierCurveTo(-8,14,-30,2,-42,-20); x.bezierCurveTo(-26,-18,-20,-34,-2,-25); x.bezierCurveTo(14,-38,26,-20,43,-24); x.bezierCurveTo(32,0,10,10,11,40); x.quadraticCurveTo(0,46,-10,40); x.fill();
+  x.strokeStyle = 'rgba(150,82,0,.6)'; x.lineWidth = 2.6;
+  for(const [a,b] of [[-30,-13],[-15,-16],[0,-17],[15,-16],[30,-16]]){ x.beginPath(); x.moveTo(a,b); x.quadraticCurveTo(a*.3,8,a*.12,28); x.stroke(); }
+  x.restore();
+}
+function veneneux(x, cx, cy, s){
+  x.save(); x.translate(cx,cy); x.scale(s/100,s/100);
+  let g = x.createLinearGradient(-14,0,16,0); g.addColorStop(0,'#fffaf0'); g.addColorStop(1,'#cdbf9f'); x.fillStyle = g;
+  x.beginPath(); x.moveTo(-8,-8); x.lineTo(-12,30); x.quadraticCurveTo(-20,42,0,44); x.quadraticCurveTo(20,42,12,30); x.lineTo(8,-8); x.fill();
+  x.beginPath(); x.moveTo(-13,6); x.quadraticCurveTo(0,20,13,6); x.quadraticCurveTo(0,10,-13,6); x.fill();
+  g = x.createRadialGradient(-12,-28,3,0,-12,50); g.addColorStop(0,'#f0573c'); g.addColorStop(1,'#98150f'); x.fillStyle = g;
+  x.beginPath(); x.moveTo(-43,0); x.bezierCurveTo(-36,-56,36,-56,43,0); x.quadraticCurveTo(0,13,-43,0); x.fill();
+  x.fillStyle = '#fff6e4';
+  for(const [a,b,r] of [[-20,-18,6],[4,-30,5],[22,-13,6],[-2,-9,4],[-31,-3,3.5],[34,-1,3]]){ x.beginPath(); x.ellipse(a,b,r,r*.75,0,0,7); x.fill(); }
+  x.restore();
+}
+function fanion(x, cx, cy, s){
+  x.save(); x.translate(cx,cy); x.scale(s/100,s/100);
+  x.fillStyle = 'rgba(20,10,0,.45)'; x.beginPath(); x.ellipse(-6,38,24,8,0,0,7); x.fill();
+  x.strokeStyle = '#fff3d6'; x.lineCap = 'round'; x.lineWidth = 10; x.beginPath(); x.moveTo(-10,37); x.lineTo(-10,-38); x.stroke();
+  x.fillStyle = '#3f8a34'; x.strokeStyle = '#fff3d6'; x.lineWidth = 5; x.lineJoin = 'round';
+  x.beginPath(); x.moveTo(-6,-40); x.lineTo(36,-24); x.lineTo(-6,-4); x.closePath(); x.stroke(); x.fill();
+  x.restore();
+}
+/* panier en osier, contenu : liste de 'c' ou 'g' */
+function panier(x, cx, bas, w, contenu){
+  const hh = w*.38, haut = bas-hh, rx = w/2, ry = w*.1;
+  x.save();
+  x.fillStyle = 'rgba(0,0,0,.4)'; x.beginPath(); x.ellipse(cx, bas, w*.46, w*.055, 0, 0, 7); x.fill();
+  // anse
+  x.lineCap = 'round';
+  for(const [c,e] of [['#5d3a17',.075],['#b98442',.05],['#e2b36a',.014]]){ x.strokeStyle = c; x.lineWidth = w*e; x.beginPath(); x.ellipse(cx, haut, rx*.86, w*.42, 0, Math.PI, 0); x.stroke(); }
+  x.fillStyle = '#3a230f'; x.beginPath(); x.ellipse(cx, haut, rx, ry, 0, 0, 7); x.fill();
+  const h = graine(7);
+  const n = Math.min(contenu.length, 46);
+  for(let i=0;i<n;i++){
+    const rang = Math.floor(i/11), a = (h()-.5)*2;
+    const px = cx + a*rx*(.78 - rang*.11), py = haut + ry*.3 - rang*w*.042 + (h()-.5)*ry*.7;
+    x.save(); x.translate(px,py); x.rotate((h()-.5)*.9);
+    (contenu[i]==='c' ? cepe : girolle)(x, 0, 0, w*.17);
+    x.restore();
+  }
+  // corps tressé
+  const corps = () => { x.beginPath(); x.moveTo(cx-rx, haut); x.ellipse(cx, haut, rx, ry, 0, Math.PI, 0, true); x.bezierCurveTo(cx+rx*.97, haut+hh*.7, cx+rx*.8, bas, cx+rx*.62, bas); x.lineTo(cx-rx*.62, bas); x.bezierCurveTo(cx-rx*.8, bas, cx-rx*.97, haut+hh*.7, cx-rx, haut); x.closePath(); };
+  corps(); x.fillStyle = '#7a4d22'; x.fill(); x.save(); corps(); x.clip();
+  const rg = 6, pas = hh/rg, bw = w/11;
+  for(let j=0;j<=rg;j++) for(let i=-1;i<12;i++){
+    const a = cx-rx + i*bw + (j%2)*bw/2, b = haut + j*pas + ry*Math.max(0, 1-((a+bw/2-cx)/rx)**2)*.8;
+    const g = x.createLinearGradient(0,b,0,b+pas); g.addColorStop(0,'#e0ae66'); g.addColorStop(.55,'#b27c3c'); g.addColorStop(1,'#754819');
+    x.fillStyle = g; rrect(x, a+1, b, bw-2, pas*.92, Math.max(1,pas*.4)); x.fill();
+  }
+  const o = x.createLinearGradient(cx-rx,0,cx+rx,0); o.addColorStop(0,'rgba(30,12,0,.55)'); o.addColorStop(.3,'rgba(30,12,0,0)'); o.addColorStop(.7,'rgba(30,12,0,0)'); o.addColorStop(1,'rgba(30,12,0,.6)');
+  x.fillStyle = o; x.fillRect(cx-rx, haut-ry, w, hh+ry*2);
+  x.restore();
+  for(const [c,e] of [['#5d3a17',.05],['#c99450',.032]]){ x.strokeStyle = c; x.lineWidth = w*e; x.beginPath(); x.ellipse(cx, haut, rx, ry, 0, 0, Math.PI); x.stroke(); }
+  x.restore();
+}
+
+/* ---------- fond : sous-bois flou et feuilles qui tombent ---------- */
+const fond = $('fond'); let fx, decor, FW = 0, FH = 0, tombantes = [];
+function peindreFond(){
+  FW = innerWidth; FH = innerHeight; fx = ajuster(fond, FW, FH);
+  const [c,x] = toile(FW/4, FH/4, 1); decor = c;
+  const W = c.width, H = c.height, h = graine(42);
+  let g = x.createLinearGradient(0,0,0,H); g.addColorStop(0,'#8d7437'); g.addColorStop(.35,'#5d5327'); g.addColorStop(.7,'#3a2c17'); g.addColorStop(1,'#1f150c'); x.fillStyle = g; x.fillRect(0,0,W,H);
+  for(let i=0;i<70;i++){ x.fillStyle = ['rgba(232,172,72,.13)','rgba(120,150,60,.14)','rgba(190,90,35,.12)'][i%3]; x.beginPath(); x.arc(h()*W, h()*H*.6, 4+h()*W*.09, 0, 7); x.fill(); }
+  for(let i=0;i<7;i++){ const a = h()*W, e = W*(.02+h()*.05); x.fillStyle = `rgba(36,22,10,${.25+h()*.3})`; x.beginPath(); x.moveTo(a,0); x.lineTo(a+e,0); x.lineTo(a+e*1.3,H*.85); x.lineTo(a-e*.3,H*.85); x.fill(); }
+  for(let i=0;i<260;i++){ const t = TONS[i%5]; feuille(x, h()*W, H*.78+h()*H*.24, 6+h()*9, h()*6.28, t[1], '#3c220d', false); }
+  const [c2,x2] = toile(W, H, 1); x2.filter = 'blur(2px)'; x2.drawImage(c,0,0); decor = c2;
+  if(!tombantes.length) tombantes = Array.from({length: 9}, (_,i) => ({x:Math.random(), y:Math.random(), v:.025+Math.random()*.03, p:Math.random()*6, t:i%5, s:12+Math.random()*12}));
+  dessinerFond(0, 0);
+}
+function dessinerFond(t, dt){
+  fx.drawImage(decor, 0, 0, FW, FH);
+  if(calme || ecran !== 'accueil') return;
+  for(const f of tombantes){
+    f.y += f.v*dt; if(f.y > 1.05){ f.y = -.05; f.x = Math.random(); }
+    feuille(fx, f.x*FW + Math.sin(t*.9+f.p)*22, f.y*FH, f.s, Math.sin(t*.7+f.p)*1.4, TONS[f.t][0], TONS[f.t][1], f.t%2);
+  }
+}
+
+/* ---------- sons ---------- */
+let ac = null, sortie = null;
+function audio(){
+  if(!sonActif) return null;
+  try{
+    if(!ac){ ac = new (window.AudioContext || window.webkitAudioContext)(); sortie = ac.createGain(); sortie.gain.value = .7; const c = ac.createDynamicsCompressor(); sortie.connect(c); c.connect(ac.destination); }
+    if(ac.state !== 'running') ac.resume();
+  }catch(e){ return null; }
+  return ac;
+}
+function note(f, d, type, vol, quand=0, fin){
+  const a = audio(); if(!a) return;
+  const t = a.currentTime + quand, o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(f,t); if(fin) o.frequency.exponentialRampToValueAtTime(fin, t+d);
+  g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+.008); g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g); g.connect(sortie); o.start(t); o.stop(t+d+.02);
+}
+function bruit(d, vol, freq){
+  const a = audio(); if(!a) return;
+  const n = Math.floor(a.sampleRate*d), b = a.createBuffer(1,n,a.sampleRate), v = b.getChannelData(0);
+  for(let i=0;i<n;i++) v[i] = (Math.random()*2-1) * (1-i/n)**2 * (Math.random()<.5?1:.2);
+  const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+  s.buffer = b; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = .8; g.gain.value = vol;
+  s.connect(f); f.connect(g); g.connect(sortie); s.start();
+}
+const SONS = {
+  fouille(n){ bruit(.16,.55,2600); const k = Math.min(6, Math.ceil(n/3)); for(let i=0;i<k;i++) note([523,587,659,784,880,1047][i], .16, 'triangle', .16, .04+i*.055); },
+  marque(){ note(300,.08,'square',.1); note(200,.1,'triangle',.25,.03); },
+  perdu(){ bruit(.5,.7,500); note(220,.7,'sawtooth',.18,0,70); note(233,.7,'sawtooth',.12,.05,74); },
+  gagne(){ [523,659,784,1047,784,1047,1319].forEach((f,i)=>note(f,.35,'triangle',.22,i*.11)); },
+  clic(){ note(660,.06,'triangle',.15); }
+};
+const ICO_SON = on => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>${on?'<path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12"/>':'<path d="M17 9l5 6M22 9l-5 6"/>'}</svg>`;
+function majSon(){ document.querySelectorAll('.bSon').forEach(b => { b.innerHTML = ICO_SON(sonActif); b.setAttribute('aria-label', sonActif?'Couper le son':'Remettre le son'); }); }
+function vibrer(m){ try{ if(!calme && navigator.vibrate) navigator.vibrate(m); }catch(e){} }
+
+/* ---------- logique du démineur ---------- */
+function voisins(i, l, h){ const c = i%l, r = i/l|0, v = []; for(let dr=-1;dr<=1;dr++) for(let dc=-1;dc<=1;dc++){ const a = c+dc, b = r+dr; if((dr||dc) && a>=0 && a<l && b>=0 && b<h) v.push(b*l+a); } return v; }
+
+/* vrai si la grille se résout entièrement par déduction depuis la case de départ */
+function resoluble(mines, nb, V, depart, total){
+  const n = mines.length, ouv = new Uint8Array(n), sur = new Uint8Array(n); let ouvertes = 0, trouvees = 0;
+  const ouvrir = i => { const pile = [i]; while(pile.length){ const j = pile.pop(); if(ouv[j]) continue; ouv[j] = 1; ouvertes++; if(!nb[j]) pile.push(...V[j]); } };
+  const miner = i => { if(!sur[i]){ sur[i] = 1; trouvees++; } };
+  ouvrir(depart);
+  while(ouvertes < n-total){
+    let avance = false; const cont = [];
+    for(let i=0;i<n;i++){
+      if(!ouv[i] || !nb[i]) continue;
+      let k = nb[i]; const u = [];
+      for(const j of V[i]){ if(sur[j]) k--; else if(!ouv[j]) u.push(j); }
+      if(!u.length) continue;
+      if(k===0){ u.forEach(ouvrir); avance = true; }
+      else if(k===u.length){ u.forEach(miner); avance = true; }
+      else cont.push({u,k});
+    }
+    if(avance) continue;
+    for(const a of cont){ for(const b of cont){
+      if(a===b || a.u.length>=b.u.length || !a.u.every(j=>b.u.includes(j))) continue;
+      const d = b.u.filter(j=>!a.u.includes(j)), k = b.k-a.k;
+      if(k===0){ d.forEach(ouvrir); avance = true; } else if(k===d.length){ d.forEach(miner); avance = true; }
+      if(avance) break;
+    } if(avance) break; }
+    if(avance) continue;
+    const reste = []; for(let i=0;i<n;i++) if(!ouv[i] && !sur[i]) reste.push(i);
+    if(total===trouvees && reste.length){ reste.forEach(ouvrir); continue; }
+    if(reste.length && total-trouvees===reste.length){ reste.forEach(miner); continue; }
+    return false;
+  }
+  return true;
+}
+function semer(g, depart, alea = Math.random){
+  const n = g.l*g.h, V = Array.from({length:n}, (_,i)=>voisins(i,g.l,g.h));
+  const interdit = new Set([depart, ...V[depart]]);
+  const libres = []; for(let i=0;i<n;i++) if(!interdit.has(i)) libres.push(i);
+  let mines, nb;
+  for(let essai=0; essai<3000; essai++){
+    mines = new Array(n).fill(0); nb = new Array(n).fill(0);
+    for(let k=0;k<g.v;k++){ const r = k + Math.floor(alea()*(libres.length-k)); [libres[k],libres[r]] = [libres[r],libres[k]]; mines[libres[k]] = 1; }
+    for(let i=0;i<n;i++) nb[i] = V[i].reduce((s,j)=>s+mines[j], 0);
+    if(resoluble(mines, nb, V, depart, g.v)) break;
+  }
+  return {mines, nb};
+}
+
+/* ---------- grille du jour ---------- */
+const nomJour = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const veille = j => { const [a,m,q] = j.split('-').map(Number); return nomJour(new Date(a, m-1, q-1, 12)); };
+function carnet(){ const c = lire(CLE+'.jour', {}); return c && typeof c==='object' ? c : {}; }
+/* la série reste en vie si la dernière réussite date d'aujourd'hui ou d'hier */
+function serie(){ const c = carnet(), a = nomJour(new Date()); return c.gagneLe===a || c.gagneLe===veille(a) ? +c.serie||0 : 0; }
+function grilleDuJour(jour){
+  const g = GRILLES[1], alea = graine([...jour].reduce((h,c)=>(Math.imul(h,31)+c.charCodeAt(0))|0, 7));
+  const depart = (2+Math.floor(alea()*(g.h-4)))*g.l + 2+Math.floor(alea()*(g.l-4));
+  return {depart, ...semer(g, depart, alea)};
+}
+function lancerJour(){
+  const jour = nomJour(new Date()), s = partieSauvee();
+  if(s && s.jour===jour){ reprendre(s); return; }
+  nouvelle(1);
+  const {depart, mines, nb} = grilleDuJour(jour);
+  Object.assign(P, {mines, nb, jour, entrainement: carnet().date===jour});
+  fouiller([depart]); aider();
+}
+function noterJour(gagne){
+  const c = carnet();
+  const n = {date:P.jour, score:P.score, gagne, serie:+c.serie||0, gagneLe:c.gagneLe};
+  if(gagne){ n.serie = c.gagneLe===veille(P.jour) ? n.serie+1 : 1; n.gagneLe = P.jour; }
+  ecrire(CLE+'.jour', n);
+}
+
+/* ---------- partie ---------- */
+function nouvelle(k){
+  const g = GRILLES[k], n = g.l*g.h;
+  P = {k, l:g.l, h:g.h, v:g.v, mines:null, nb:null, etat:new Array(n).fill(0), panier:[], score:0, temps:0, fini:false, boum:-1, indices:0, malus:0};
+  modeMarque = false; anim = []; vols = []; lueur = null;
+  oter(CLE+'.partie');
+  montrer('jeu');
+}
+const duree = s => `${s/60|0}:${String(Math.floor(s)%60).padStart(2,'0')}`;
+function bilan(){ const b = lire(CLE+'.grilles', {}); return b && typeof b==='object' ? b : {}; }
+function noter(k, score, temps){
+  const b = bilan(), m = b[k] || {}, mieuxTemps = temps!==null && !(m.t <= temps);
+  const premier = !Number.isFinite(m.t);
+  b[k] = {s:Math.max(score, m.s||0)}; const t = mieuxTemps ? temps : m.t; if(Number.isFinite(t)) b[k].t = t;
+  ecrire(CLE+'.grilles', b);
+  return mieuxTemps && !premier;
+}
+const sauver = () => { if(P && P.mines && !P.fini) ecrire(CLE+'.partie', P); };
+function partieSauvee(){
+  const s = lire(CLE+'.partie', null); if(!s) return null;
+  const g = GRILLES[s.k]; if(!g) return null;
+  const n = g.l*g.h, ok = a => Array.isArray(a) && a.length===n;
+  return ok(s.mines) && ok(s.nb) && ok(s.etat) && Array.isArray(s.panier) && Number.isFinite(s.score) && Number.isFinite(s.temps) && s.l===g.l && s.h===g.h ? s : null;
+}
+function ouvrir(depart){
+  const pile = [[depart,0]], faites = [];
+  while(pile.length){
+    const [i,d] = pile.shift();
+    if(P.etat[i]) continue;
+    P.etat[i] = 1;
+    const type = P.nb[i]>=2 ? 'c' : 'g';
+    P.panier.push(type); P.score += type==='c' ? CEPE : GIROLLE;
+    faites.push({i,d,type});
+    if(!P.nb[i]) for(const j of voisins(i,P.l,P.h)) if(!P.etat[j]) pile.push([j,d+1]);
+  }
+  return faites;
+}
+function fouiller(liste){
+  let faites = [], boum = -1;
+  for(const i of liste){
+    if(P.etat[i]) continue;
+    if(P.mines[i]){ boum = i; break; }
+    faites = faites.concat(ouvrir(i));
+  }
+  const t0 = performance.now();
+  faites.forEach((f,n) => {
+    anim.push({i:f.i, t:t0 + (calme?0:Math.min(f.d*45,400))});
+    if(!calme && n < 14) vols.push({i:f.i, type:f.type, t:t0+n*45});
+  });
+  if(boum>=0) return terminer(false, boum);
+  if(faites.length){ SONS.fouille(faites.length); vibrer(10); }
+  const ouvertes = P.etat.reduce((s,e)=>s+(e===1), 0);
+  if(ouvertes === P.l*P.h-P.v) return terminer(true);
+  sauver(); majBarre(); reveiller();
+}
+function toucher(i, marquer){
+  if(!P || P.fini) return;
+  const e = P.etat[i];
+  if(!P.mines){
+    if(marquer){ dire('Fouille d’abord une case : le premier toucher est toujours sûr.', true); return; }
+    Object.assign(P, semer(GRILLES[P.k], i));
+    fouiller([i]); aider(); return;
+  }
+  if(e===1){
+    if(!P.nb[i]) return;
+    const v = voisins(i,P.l,P.h), f = v.filter(j=>P.etat[j]===2).length, fermees = v.filter(j=>P.etat[j]===0);
+    if(f === P.nb[i] && fermees.length){ lueur = null; fouiller(fermees); aider(); return; }
+    eclairer([i], v.filter(j=>P.etat[j]!==1), 1400);
+    dire(`${P.nb[i]} vénéneux parmi les cases entourées · ${f} marqué${f>1?'s':''}`, true);
+    return;
+  }
+  if(marquer){
+    P.etat[i] = e===2 ? 0 : 2; SONS.marque(); vibrer(25);
+    if(P.etat[i]===2 && !appris){ appris = true; ecrire(CLE+'.appris', true); dire('Bien ! Touche un chiffre entouré d’assez de fanions pour fouiller autour.'); }
+    sauver(); majBarre(); reveiller(); return;
+  }
+  if(e===2){ dire('Case marquée : appui long pour retirer le fanion.', true); return; }
+  fouiller([i]); aider();
+}
+function terminer(gagne, boum=-1){
+  P.fini = true; oter(CLE+'.partie');
+  const g = GRILLES[P.k];
+  let prime = 0, bonus = 0;
+  if(gagne){
+    prime = g.prime; bonus = Math.max(0, g.temps - Math.floor(P.temps))*2; P.score += prime+bonus;
+    P.etat = P.etat.map((e,i)=>P.mines[i]?2:e); SONS.gagne(); vibrer([30,40,30]);
+  } else {
+    P.boum = boum; SONS.perdu(); vibrer(180);
+  }
+  const chrono = P.jour ? false : noter(P.k, P.score, gagne ? Math.floor(P.temps) : null);
+  if(P.jour && !P.entrainement) noterJour(gagne);
+  lueur = null;
+  const neuf = !P.entrainement && P.score > record;
+  if(neuf){ record = P.score; ecrire(CLE, {record}); }
+  majBarre(); reveiller();
+  dire(gagne ? 'Tout le sous-bois est fouillé !' : 'Un champignon vénéneux…');
+  const partie = P;
+  setTimeout(() => {
+    if(P!==partie || ecran!=='jeu') return;
+    const c = P.panier.filter(t=>t==='c').length, gi = P.panier.length-c;
+    $('finTitre').textContent = gagne ? 'Panier plein !' : 'Champignon vénéneux !';
+    const lignes = [[`Cèpes × ${c}`, c*CEPE], [`Girolles × ${gi}`, gi*GIROLLE]];
+    if(gagne) lignes.push([`${P.jour ? 'Grille du jour' : g.nom} terminée`, prime], ['Rapidité', bonus]);
+    if(P.indices) lignes.push([`Indices × ${P.indices}`, '−'+P.malus]);
+    $('finTable').innerHTML = lignes.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('');
+    $('finScore').textContent = P.score;
+    $('finRecord').textContent = (neuf ? 'Nouveau record !' : `Record : ${record}`) + (chrono ? ` · Meilleur temps : ${duree(P.temps)}` : '');
+    if(P.jour) $('finRecord').textContent = P.entrainement ? 'Entraînement : ne compte pas' : (neuf ? 'Nouveau record ! · ' : '') + (gagne ? `Série : ${serie()} jour${serie()>1?'s':''}` : 'Série interrompue');
+    $('bRejouer').textContent = P.jour ? 'S’entraîner sur cette grille' : 'Rejouer';
+    $('bSuivante').classList.toggle('cache', !(gagne && P.k<2 && !P.jour));
+    $('fin').classList.remove('cache');
+  }, calme ? 500 : 1400);
+}
+
+/* ---------- lumière et indice ---------- */
+let lueur = null, finLueur = 0;
+function eclairer(sources, cibles, ms, type){
+  lueur = {sources, cibles, type, t:performance.now(), fin:performance.now()+ms};
+  clearTimeout(finLueur); finLueur = setTimeout(reveiller, ms+30); reveiller();
+}
+/* première case que la logique permet de trancher, avec les chiffres qui la prouvent */
+function deduire(){
+  const n = P.l*P.h, V = Array.from({length:n}, (_,i)=>voisins(i,P.l,P.h)), mine = new Map();
+  const faux = P.etat.findIndex((e,i)=>e===2 && !P.mines[i]);
+  if(faux>=0) return {i:faux, sources:[], type:'faux'};
+  let repli = null;
+  const sure = (j, src) => ({i:j, sources:src, type:'sure'});
+  const miner = (j, src) => { mine.set(j, src); if(!repli && P.etat[j]!==2) repli = {i:j, sources:src, type:'venin'}; };
+  for(let tour=0; tour<n; tour++){
+    let avance = false; const cont = [];
+    for(let i=0;i<n;i++){
+      if(P.etat[i]!==1 || !P.nb[i]) continue;
+      let k = P.nb[i]; const u = [];
+      for(const j of V[i]){ if(mine.has(j)) k--; else if(P.etat[j]!==1) u.push(j); }
+      if(!u.length) continue;
+      if(k===0) return sure(u[0], [i]);
+      if(k===u.length){ u.forEach(j=>miner(j,[i])); avance = true; }
+      else cont.push({u,k,i});
+    }
+    if(repli) return repli;
+    if(avance) continue;
+    for(const a of cont){ if(avance) break; for(const b of cont){
+      if(a===b || a.u.length>=b.u.length || !a.u.every(j=>b.u.includes(j))) continue;
+      const d = b.u.filter(j=>!a.u.includes(j)), k = b.k-a.k;
+      if(k===0) return sure(d[0], [a.i,b.i]);
+      if(d.length && k===d.length){ d.forEach(j=>miner(j,[a.i,b.i])); avance = true; break; }
+    } }
+    if(repli) return repli;
+    if(avance) continue;
+    const reste = []; for(let j=0;j<n;j++) if(P.etat[j]!==1 && !mine.has(j)) reste.push(j);
+    if(reste.length && mine.size===P.v) return sure(reste[0], []);
+    if(reste.length && P.v-mine.size===reste.length){ reste.forEach(j=>miner(j,[])); }
+    break;
+  }
+  return repli;
+}
+function indice(){
+  if(!P || P.fini) return;
+  if(!P.mines){ dire('Pas besoin d’indice : le premier toucher est toujours sûr.', true); return; }
+  const deja = lueur && lueur.type && performance.now() < lueur.fin;
+  const d = deduire(); if(!d) return;
+  if(!deja){ const cout = Math.min(100, P.score); P.score -= cout; P.malus += cout; P.indices++; SONS.clic(); sauver(); majBarre(); }
+  eclairer(d.sources, [d.i], 6000, d.type);
+  dire(d.type==='faux' ? 'Ce fanion est mal placé : appui long pour le retirer.'
+    : d.type==='sure' ? (d.sources.length ? 'La case dorée est sûre : les chiffres encadrés le prouvent.' : 'La case dorée est sûre : tous les vénéneux sont déjà trouvés.')
+    : (d.sources.length ? 'La case rouge est vénéneuse : marque-la. Regarde les chiffres encadrés.' : 'La case rouge est vénéneuse : marque-la.'), true);
+}
+
+/* ---------- aide ---------- */
+function dire(t, lecon){ $('aide').textContent = t; $('aide').classList.toggle('lecon', !!lecon || (!appris && !!P && P.k===0)); if(P && ecran==='jeu') mesurer(); }
+function aider(){
+  if(!P || P.fini) return;
+  if(P.jour && P.etat.filter(e=>e===2).length===0 && P.temps<8) dire(P.entrainement ? 'Entraînement sur la grille du jour.' : 'Grille du jour : la même pour tous, une première clairière est ouverte.', true);
+  else if(!P.mines) dire('Touche une feuille : le premier toucher est toujours sûr.');
+  else if(!appris && P.k===0){
+    const ouv = P.etat.filter(e=>e===1).length;
+    dire(ouv < 20 ? 'Un chiffre compte les champignons vénéneux autour de lui (8 cases).' : 'Sûr d’un vénéneux ? Appui long pour le marquer.');
+  } else dire('Toucher : fouiller · Appui long : marquer');
+}
+
+/* ---------- grille à l'écran ---------- */
+const cg = $('grille'); let gx, S = 40, tourne = false, GW = 0, GH = 0, sprites = [], anim = [], vols = [], boucleG = 0, appui = null;
+const COULEURS = ['','#2f5d8a','#3d6b27','#a5351c','#5b3a86','#7a3b10','#14645f','#2b1b10','#2b1b10'];
+function mesurer(){
+  if(!P) return;
+  const z = $('zoneGrille'), w = z.clientWidth, h = z.clientHeight;
+  if(!w || !h) return;
+  const taille = (c,l) => Math.floor(Math.min((w-8)/c, (h-8)/l, 62));
+  tourne = taille(P.h,P.l) > taille(P.l,P.h);
+  const col = tourne?P.h:P.l, lig = tourne?P.l:P.h;
+  const avantS = S, avantT = GW;
+  S = taille(col,lig);
+  GW = col*S+8; GH = lig*S+8;
+  if(S===avantS && GW===avantT && gx && sprites.c && cg.style.height===GH+'px'){ reveiller(); return; }
+  cg.style.width = GW+'px'; cg.style.height = GH+'px'; gx = ajuster(cg, GW, GH);
+  const d = Math.min(2, devicePixelRatio||1);
+  sprites = { c:[0,1,2,3].map(v=>{ const [c,x] = toile(S,S,d); tuileCachee(x,S,v); return c; }),
+              o:[0,1,2].map(v=>{ const [c,x] = toile(S,S,d); tuileOuverte(x,S,v); return c; }) };
+  reveiller();
+}
+function place(i){ const c = i%P.l, r = i/P.l|0; return tourne ? [4+r*S, 4+c*S] : [4+c*S, 4+r*S]; }
+function caseA(e){
+  const b = cg.getBoundingClientRect(), a = Math.floor((e.clientX-b.left-4)/S), z = Math.floor((e.clientY-b.top-4)/S);
+  const c = tourne?z:a, r = tourne?a:z;
+  return c>=0 && c<P.l && r>=0 && r<P.h ? r*P.l+c : -1;
+}
+function dessinerGrille(t){
+  gx.clearRect(0,0,GW,GH);
+  rrect(gx,0,0,GW,GH,12); gx.fillStyle = '#2a1a0d'; gx.fill();
+  let enCours = false;
+  const departs = new Map(anim.map(a=>[a.i,a.t]));
+  for(let i=0;i<P.l*P.h;i++){
+    const [x,y] = place(i), e = P.etat[i];
+    const venin = P.fini && P.mines && P.mines[i] && e!==2;
+    if(e===1 || venin){
+      gx.drawImage(sprites.o[(i*7)%3], x, y, S, S);
+      if(venin){
+        if(i===P.boum){ gx.fillStyle = 'rgba(190,40,20,.4)'; rrect(gx,x+1,y+1,S-2,S-2,S*.14); gx.fill(); }
+        veneneux(gx, x+S/2, y+S*.52, S*.84);
+      } else if(P.nb[i]){
+        gx.fillStyle = COULEURS[P.nb[i]]; gx.font = `900 ${Math.round(S*.62)}px Georgia,serif`; gx.textAlign = 'center'; gx.textBaseline = 'middle';
+        gx.fillText(P.nb[i], x+S/2, y+S*.54);
+      }
+      const d = departs.get(i);
+      if(d !== undefined){   // la feuille s'envole
+        const k = (t-d)/260;
+        if(k<1){ enCours = true; const q = Math.max(0,k); gx.save(); gx.globalAlpha = 1-q; gx.translate(x+S/2+q*S*.3, y+S/2-q*S*.5); gx.rotate(q*.9); gx.scale(1-q*.4,1-q*.4); gx.drawImage(sprites.c[(i*5+(i/P.l|0))%4], -S/2, -S/2, S, S); gx.restore(); }
+      }
+    } else {
+      gx.drawImage(sprites.c[(i*5+(i/P.l|0))%4], x, y, S, S);
+      if(e===2){
+        if(P.fini && P.mines && !P.mines[i]){ veneneux(gx,x+S/2,y+S*.52,S*.6); gx.strokeStyle = '#fff'; gx.lineWidth = 3; gx.beginPath(); gx.moveTo(x+8,y+8); gx.lineTo(x+S-8,y+S-8); gx.moveTo(x+S-8,y+8); gx.lineTo(x+8,y+S-8); gx.stroke(); }
+        else fanion(gx, x+S*.52, y+S*.5, S*.8);
+      }
+      if(appui && appui.i===i){ gx.fillStyle = 'rgba(255,240,200,.3)'; rrect(gx,x+1,y+1,S-2,S-2,S*.16); gx.fill(); }
+    }
+  }
+  anim = anim.filter(a => t-a.t < 260);
+  if(lueur){
+    if(performance.now() >= lueur.fin) lueur = null;
+    else {
+      enCours = enCours || !calme;
+      const a = calme ? 1 : .72 + .28*Math.sin((t-lueur.t)/150);
+      const cadre = (i, c, e, voile) => { const [x,y] = place(i); rrect(gx,x+2,y+2,S-4,S-4,S*.16); if(voile){ gx.fillStyle = voile; gx.fill(); } gx.strokeStyle = c; gx.lineWidth = e; gx.stroke(); };
+      gx.save();
+      lueur.sources.forEach(i=>cadre(i, '#1d6fb8', Math.max(2.5,S*.09)));
+      gx.globalAlpha = a;
+      const rouge = lueur.type==='venin' || lueur.type==='faux';
+      lueur.cibles.forEach(i=>cadre(i, rouge?'#ff4a32':'#ffd23f', Math.max(2.5,S*.1), rouge?'rgba(255,74,50,.28)':'rgba(255,210,63,.3)'));
+      gx.restore();
+    }
+  }
+  return enCours;
+}
+/* vols de champignons vers le panier : calque au-dessus de tout */
+const [calque, cx2] = toile(1,1,1);
+calque.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3'; document.body.appendChild(calque);
+function dessinerVols(t){
+  const d = Math.min(2, devicePixelRatio||1);
+  if(calque.width !== Math.round(innerWidth*d) || calque.height !== Math.round(innerHeight*d)){ calque.width = Math.round(innerWidth*d); calque.height = Math.round(innerHeight*d); }
+  cx2.setTransform(d,0,0,d,0,0); cx2.clearRect(0,0,innerWidth,innerHeight);
+  if(!vols.length || ecran!=='jeu') { vols = []; return false; }
+  const bg = cg.getBoundingClientRect(), bp = $('zonePanier').getBoundingClientRect();
+  vols = vols.filter(v => t-v.t < 550);
+  for(const v of vols){
+    const k = (t-v.t)/550; if(k<0) continue;
+    const q = k*k*(3-2*k), [x,y] = place(v.i);
+    const x0 = bg.left+x+S/2, y0 = bg.top+y+S/2, x1 = bp.left+bp.width*.4, y1 = bp.top+bp.height*.65;
+    (v.type==='c'?cepe:girolle)(cx2, x0+(x1-x0)*q, y0+(y1-y0)*q - Math.sin(q*Math.PI)*60, 30-8*q);
+  }
+  return vols.length > 0;
+}
+function reveiller(){ if(!boucleG && gx) boucleG = requestAnimationFrame(rendre); }
+function rendre(t){
+  boucleG = 0;
+  if(!P || ecran!=='jeu'){ dessinerVols(t); return; }
+  const a = dessinerGrille(t), b = dessinerVols(t);
+  if(a||b) reveiller();
+}
+
+cg.addEventListener('pointerdown', e => {
+  e.preventDefault(); audio();
+  if(appui){ clearTimeout(appui.min); appui = null; reveiller(); return; }   // deux doigts : rien
+  const i = caseA(e); if(i<0 || !P || P.fini) return;
+  if(e.button===2){ toucher(i,true); return; }
+  if(e.button>0) return;
+  appui = {i, id:e.pointerId, x:e.clientX, y:e.clientY, long:false};
+  appui.min = setTimeout(() => { if(!appui) return; appui.long = true; const j = appui.i; toucher(j,true); reveiller(); }, 380);
+  reveiller();
+});
+addEventListener('pointermove', e => { if(appui && e.pointerId===appui.id && Math.hypot(e.clientX-appui.x, e.clientY-appui.y) > 14){ clearTimeout(appui.min); appui = null; reveiller(); } });
+addEventListener('pointerup', e => {
+  if(!appui || e.pointerId!==appui.id) return;
+  clearTimeout(appui.min); const a = appui; appui = null;
+  if(!a.long) toucher(a.i, modeMarque);
+  reveiller();
+});
+addEventListener('pointercancel', () => { if(appui){ clearTimeout(appui.min); appui = null; reveiller(); } });
+addEventListener('contextmenu', e => e.preventDefault());
+
+/* ---------- barre, panier ---------- */
+let dernierPanier = '';
+function majBarre(){
+  if(!P) return;
+  $('reste').textContent = P.v - P.etat.filter(e=>e===2).length;
+  $('score').textContent = P.score;
+  const c = P.panier.filter(t=>t==='c').length, g = P.panier.length-c;
+  $('compte').textContent = `${c} cèpe${c>1?'s':''} · ${g} girolle${g>1?'s':''}`;
+  $('bMarque').setAttribute('aria-pressed', modeMarque);
+  $('bMarque').querySelector('span').textContent = P.fini ? 'Résultats' : 'Marquer';
+  $('icoFanion').classList.toggle('cache', P.fini); $('bIndice').classList.toggle('cache', P.fini);
+  majTemps(); dessinerPanier();
+}
+function majTemps(){ const t = duree(P.temps); if($('temps').textContent!==t) $('temps').textContent = t; }
+function dessinerPanier(){
+  const z = $('zonePanier'), w = z.clientWidth, h = z.clientHeight; if(!w||!h) return;
+  const x = ajuster($('panier'), w, h);
+  const libre = w - document.querySelector('.score').offsetWidth - 8, lw = Math.min(libre*.92, h*1.45);
+  // le panier se remplit à la mesure de la grille
+  const total = P.l*P.h-P.v, n = Math.min(46, Math.ceil(P.panier.length/total*46));
+  const contenu = []; for(let i=0;i<n;i++) contenu.push(P.panier[Math.floor(i*P.panier.length/n)]);
+  panier(x, libre/2, h-6, lw, contenu);
+}
+
+/* ---------- écrans ---------- */
+function montrer(nom){
+  ecran = nom;
+  $('accueil').classList.toggle('cache', nom!=='accueil');
+  $('jeu').classList.toggle('cache', nom!=='jeu');
+  $('pause').classList.add('cache'); $('fin').classList.add('cache');
+  appui = null;
+  if(nom==='accueil'){ majAccueil(); dessinerVols(performance.now()); }
+  else { dessinerFond(0,0); mesurer(); majBarre(); aider(); reveiller(); }
+}
+function majAccueil(){
+  $('recordAccueil').textContent = record;
+  document.querySelectorAll('.grilles button').forEach((b,i)=>{
+    b.setAttribute('aria-pressed', i===choix);
+    const m = bilan()[i] || {};
+    b.querySelector('i').textContent = m.s ? `★ ${m.s}${Number.isFinite(m.t) ? ' · '+duree(m.t) : ''}` : '';
+  });
+  $('bReprendre').classList.toggle('cache', !partieSauvee());
+  const c0 = carnet(), aujourdhui = nomJour(new Date()), n = serie();
+  $('etatJour').textContent = c0.date===aujourdhui ? `${c0.gagne?'✓':'✗'} ${c0.score}${n?` · série ${n}`:''}` : n ? `série ${n}` : '';
+  const c = $('panierTitre'), w = c.clientWidth, h = c.clientHeight;
+  if(w && h){
+    const x = ajuster(c,w,h), lw = Math.min(w*.8, h*1.12);
+    const tas = Array.from({length:34}, (_,i)=> i%3===1?'c':'g');
+    const bas = h - Math.max(8, (h-lw*.82)/2);
+    panier(x, w/2, bas, lw, tas);
+    cepe(x, w/2-lw*.55, bas-lw*.09, lw*.2); girolle(x, w/2+lw*.55, bas-lw*.06, lw*.17); veneneux(x, w/2+lw*.43, bas-lw*.02, lw*.11);
+  }
+}
+const ZO = `<svg viewBox="0 0 100 100" width="100%" height="100%" role="img" aria-label="Zo"><circle cx="50" cy="50" r="45" fill="#ffc62b" stroke="#12153a" stroke-width="6"/><circle cx="50" cy="50" r="35" fill="none" stroke="#12153a" stroke-width="2.5" stroke-dasharray="5 6" opacity=".6"/><ellipse cx="38" cy="43" rx="5" ry="7" fill="#12153a"/><ellipse cx="62" cy="43" rx="5" ry="7" fill="#12153a"/><path d="M36 61q14 14 28 0" fill="none" stroke="#12153a" stroke-width="5" stroke-linecap="round"/><ellipse cx="27" cy="58" rx="6" ry="4" fill="#ff7f8f"/><ellipse cx="73" cy="58" rx="6" ry="4" fill="#ff7f8f"/></svg>`;
+$('zo1').innerHTML = ZO; $('zo2').innerHTML = ZO;
+GRILLES.forEach((g,i) => {
+  const b = document.createElement('button');
+  b.innerHTML = `<b>${g.nom}</b><span>${g.v} vénéneux</span><i></i>`;
+  b.onclick = () => { choix = i; ecrire(CLE+'.grille', i); SONS.clic(); majAccueil(); };
+  document.querySelector('.grilles').appendChild(b);
+});
+$('bJouer').onclick = () => { SONS.clic(); nouvelle(choix); };
+function reprendre(s){ P = s; P.indices = +P.indices||0; P.malus = +P.malus||0; modeMarque = false; anim = []; vols = []; lueur = null; montrer('jeu'); }
+$('bReprendre').onclick = () => { const s = partieSauvee(); if(!s) return majAccueil(); SONS.clic(); reprendre(s); };
+$('bJour').onclick = () => { SONS.clic(); lancerJour(); };
+function rejouer(){ if(!P.jour) return nouvelle(P.k); oter(CLE+'.partie'); lancerJour(); }
+function pauser(){ if(ecran==='jeu' && P && !P.fini){ sauver(); appui = null; $('bRecommencer').textContent = P.jour ? 'Recommencer la grille du jour' : 'Nouvelle grille'; $('pause').classList.remove('cache'); } }
+$('bPause').onclick = () => { if(P && P.fini) montrer('accueil'); else pauser(); };
+$('bContinuer').onclick = () => $('pause').classList.add('cache');
+$('bRecommencer').onclick = rejouer;
+$('bQuitter').onclick = () => { sauver(); montrer('accueil'); };
+$('bRejouer').onclick = rejouer;
+$('bSuivante').onclick = () => { choix = P.k+1; ecrire(CLE+'.grille', choix); nouvelle(choix); };
+$('bMenu').onclick = () => montrer('accueil');
+$('bIndice').onclick = indice;
+$('bVoir').onclick = () => { $('fin').classList.add('cache'); dire(P.boum>=0 ? 'La case rouge est celle que tu as fouillée.' : 'Voilà tous les vénéneux, marqués d’un fanion.', true); };
+$('bMarque').onclick = () => { if(P && P.fini){ $('fin').classList.remove('cache'); return; } modeMarque = !modeMarque; SONS.clic(); $('bMarque').setAttribute('aria-pressed', modeMarque); dire(modeMarque ? 'Mode marquage : chaque toucher pose ou retire un fanion.' : 'Toucher : fouiller · Appui long : marquer'); };
+document.querySelectorAll('.bSon').forEach(b => b.onclick = () => { sonActif = !sonActif; ecrire(CLE+'.son', sonActif); majSon(); SONS.clic(); });
+document.addEventListener('visibilitychange', () => { if(document.hidden) pauser(); });
+
+function ico(id, f, s){ const c = $(id), x = ajuster(c, s, s); f(x, s/2, s/2, s); }
+ico('icoVen', veneneux, 24); ico('icoFanion', fanion, 30);
+
+let avant = 0, dernierFond = 0;
+function horloge(t){
+  const dt = Math.min(.25, (t-avant)/1000 || 0); avant = t;
+  if(ecran==='jeu' && P && P.mines && !P.fini && $('pause').classList.contains('cache') && !document.hidden){ P.temps += dt; majTemps(); }
+  if(ecran==='accueil' && !calme && t-dernierFond > 33){ dessinerFond(t/1000, Math.min(.1,(t-dernierFond)/1000)); dernierFond = t; }
+  requestAnimationFrame(horloge);
+}
+function redimensionner(){ peindreFond(); if(ecran==='accueil') majAccueil(); else { mesurer(); majBarre(); } }
+addEventListener('resize', redimensionner);
+addEventListener('pagehide', sauver);
+majSon(); peindreFond(); majAccueil(); requestAnimationFrame(horloge);
+</script>
+</body>
+</html>

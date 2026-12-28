@@ -316,10 +316,10 @@ body:has(.une) .haut nav a[aria-current],body:has(.une) .bourse span{background:
 .points i{position:absolute;left:0;bottom:0;height:5px;width:100%;background:var(--soleil);transform:scaleX(0);transform-origin:left}
 .tourne-seul .points button[aria-current=true] i{animation:avance 5s linear both}
 @keyframes avance{to{transform:scaleX(1)}}
-.scene{position:relative;height:410px;align-self:end;touch-action:pan-y}
-.scene .tel{position:absolute;left:50%;bottom:-40px;width:210px;height:430px;margin-left:-105px;padding:0;border:8px solid var(--encre);border-radius:34px;overflow:hidden;background:var(--encre);box-shadow:0 18px 40px #0005;transition:transform .65s cubic-bezier(.3,.9,.3,1),opacity .5s,filter .5s}
-.scene .tel:active:not(:disabled){box-shadow:0 18px 40px #0005}
-.scene .tel img{width:100%;height:100%;object-fit:cover;object-position:top;display:block;pointer-events:none}
+.podiums{position:relative;height:410px;align-self:end;touch-action:pan-y}
+.podiums .tel{position:absolute;left:50%;bottom:-40px;width:210px;height:430px;margin-left:-105px;padding:0;border:8px solid var(--encre);border-radius:34px;overflow:hidden;background:var(--encre);box-shadow:0 18px 40px #0005;transition:transform .65s cubic-bezier(.3,.9,.3,1),opacity .5s,filter .5s}
+.podiums .tel:active:not(:disabled){box-shadow:0 18px 40px #0005}
+.podiums .tel img{width:100%;height:100%;object-fit:cover;object-position:top;display:block;pointer-events:none}
 .tel[data-p="0"]{transform:none;z-index:3}
 .tel[data-p="1"]{transform:translate(122px,28px) rotate(9deg) scale(.84)!important;z-index:2;filter:brightness(.75)}
 .tel[data-p="-1"]{transform:translate(-122px,28px) rotate(-9deg) scale(.84)!important;z-index:2;filter:brightness(.75)}
@@ -344,7 +344,7 @@ body:has(.une) .haut nav a[aria-current],body:has(.une) .bourse span{background:
 .rayon{margin:0 0 26px}
 .rayon-tete{display:flex;align-items:center;gap:8px}.rayon-tete h3{display:flex;align-items:center;gap:10px;font-size:21px;margin-right:auto;min-width:0}
 .rayon-tete h3 small{font-size:13px;font-weight:500;color:var(--doux);white-space:nowrap}
-.pastille{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:11px;background:var(--f);color:#fff}
+.insigne{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:11px;background:var(--f);color:#fff}
 .rayon-tete button{box-shadow:none;border-color:var(--bord);font-size:13px;padding:6px 11px;flex:none}
 .rayon-tete .fleche{width:36px;height:36px;padding:0}.fleche:disabled{opacity:.35;cursor:default}
 .rail{display:grid;grid-auto-flow:column;grid-auto-columns:204px;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;padding:12px 2px 6px;scrollbar-width:none}
@@ -357,8 +357,8 @@ body:has(.une) .haut nav a[aria-current],body:has(.une) .bourse span{background:
   .une .zone{padding:8px 0 14px;order:2}.une .texte{min-height:128px;text-align:center}.une .texte p{margin-left:auto;margin-right:auto}
   .une h1{font-size:34px}.une p{margin:6px auto 0}.une .jour{margin:0}
   .actions{justify-content:center;margin-top:12px}.points{justify-content:center;margin-top:14px;gap:8px}.points button{width:52px;height:40px}
-  .scene{height:262px;order:1;overflow:hidden;margin:0 -16px}
-  .scene .tel{width:128px;height:266px;margin-left:-64px;bottom:-14px;border-width:5px;border-radius:22px}
+  .podiums{height:262px;order:1;overflow:hidden;margin:0 -16px}
+  .podiums .tel{width:128px;height:266px;margin-left:-64px;bottom:-14px;border-width:5px;border-radius:22px}
   .tel[data-p="1"]{transform:translate(98px,18px) rotate(9deg) scale(.82)!important}
   .tel[data-p="-1"]{transform:translate(-98px,18px) rotate(-9deg) scale(.82)!important}
   .familles{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:14px -16px 24px;padding:6px 16px 10px;scrollbar-width:none}
@@ -370,3 +370,12 @@ body:has(.une) .haut nav a[aria-current],body:has(.une) .bourse span{background:
 
 @media(max-width:760px){.une .deco{display:none}}
 @media(max-width:360px){.haut>div{gap:8px;padding:10px 10px}.logo{width:90px}.bourse{gap:5px}.bourse span{padding:6px 8px}}
+
+/* Rien ne reste collé par-dessus la page : la carte de joueur défile avec le reste */
+.joueur{position:relative;top:auto;z-index:auto}
+#e-av{width:46px;height:46px;flex:none;border-radius:50%;background:#fff;padding:2px}
+.essayage>div{margin-right:auto;min-width:0}.essayage{justify-content:flex-start}
+html{scroll-padding-bottom:90px}
+
+#hasard{flex:none;white-space:nowrap}
+@media(max-width:560px){.outils{flex-wrap:wrap}.outils .chercher{flex-basis:100%}.outils select{flex:1;max-width:none}}

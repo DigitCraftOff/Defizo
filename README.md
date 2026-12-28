@@ -1,6 +1,6 @@
 # Playzo
 
-Plateforme de jeux : 32 jeux, comptes par e-mail, classement par jeu et classement général.
+Plateforme de jeux : 37 jeux, comptes par e-mail, classement par jeu et classement général.
 Site statique, deux petites fonctions pour le paiement (`api/`) + Supabase pour les comptes et la base.
 
 ## Essayer en local

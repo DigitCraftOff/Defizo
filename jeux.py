@@ -37,13 +37,18 @@ JEUX = [
   dict(id='enretard', nom='En retard !', cat='action', genre='Course à vélo', desc='Glisse pour changer de voie, sauter ou te baisser, ramasse des lettres et vise les boîtes aux lettres.', unite='mètres', c='#ffc62b', pos='50%', plafond=40000, lire="() => num(json('playzo.enretard').record)", nouveau=True),
   dict(id='coincoin', nom='Coin-Coin', cat='action', genre='Traversée', desc='Touche pour avancer, glisse pour aller de côté, et récupère les canetons pour multiplier tes points.', unite='cases franchies', c='#ff8a1f', pos='50%', plafond=999, lire="() => num(json('playzo.coin-coin').record)", nouveau=True),
   dict(id='sablefort', nom='Sable Fort', cat='action', genre='Casse-briques', desc='Glisse le doigt pour renvoyer le ballon et démolir les châteaux de sable, puis attrape les pouvoirs.', unite='points', c='#2aa9c4', pos='50%', plafond=1000000, lire="() => num(json('playzo.sablefort').record)", nouveau=True),
+  dict(id='letroquet', nom='Le Troquet', cat='action', genre='Billard', desc='Glisse pour viser, tire la queue vers le bas puis lâche : rentre tes billes, puis la noire.', unite='victoires', c='#2a77b0', pos='50%', plafond=10000, lire="() => num(json('playzo.letroquet').record)"),
+  dict(id='grandgalop', nom='Grand Galop', cat='reflexion', genre='Petits chevaux', desc='Touche le dé, puis un cheval qui brille, et ramène toute ton écurie au manège.', unite='victoires', c='#c8372d', pos='50%', plafond=9999, lire="() => num(json('playzo.grandgalop').record)"),
+  dict(id='deneige', nom='Déneige', cat='reflexion', genre='Chasse-neige', desc='Glisse le doigt : le chasse-neige file jusqu’au mur. Dégage toutes les rues.', unite='niveaux réussis', c='#3a5bb8', pos='50%', plafond=100, lire="() => num(json('playzo.deneige').record)"),
+  dict(id='lacueillette', nom='La Cueillette', cat='reflexion', genre='Démineur aux champignons', desc='Cueille les feuilles, lis les chiffres et marque les champignons vénéneux d’un appui long.', unite='points', c='#d98a1f', pos='50%', plafond=4570, lire="() => num(json('playzo.lacueillette').record)"),
+  dict(id='jardindesneuf', nom='Jardin des Neuf', cat='reflexion', genre='Sudoku', desc='Remplis lignes, colonnes et carrés avec les chiffres de 1 à 9 et fais fleurir le jardin.', unite='points', c='#6e8f45', pos='50%', plafond=5000000, lire="() => num(json('playzo.jardindesneuf').record)"),
 ]
 
 # Les familles : le rangement affiché sur le site (« cat » sert seulement aux missions).
-FAMILLES = {'arcade':'lame glow gloup gouache sablefort', 'course':'zephyr voltige zenith enretard coincoin',
-  'puzzle':'verger miettes vitrail n2048 envol alambic sirops estran',
-  'cartes':'lareussite belote tarot rami president chromo escalier plusbas', 'societe':'yams dames morpion alignes petitbac troistours'}
-RECENTS = ['sablefort', 'coincoin', 'enretard', 'gouache', 'gloup']   # étiquette « Nouveau », du plus récent au moins récent
+FAMILLES = {'arcade':'lame glow gloup gouache sablefort letroquet', 'course':'zephyr voltige zenith enretard coincoin',
+  'puzzle':'verger miettes vitrail n2048 envol alambic sirops estran deneige lacueillette jardindesneuf',
+  'cartes':'lareussite belote tarot rami president chromo escalier plusbas', 'societe':'grandgalop yams dames morpion alignes petitbac troistours'}
+RECENTS = ['letroquet', 'grandgalop', 'jardindesneuf', 'deneige', 'lacueillette']   # étiquette « Nouveau », du plus récent au moins récent
 for j in JEUX:
     j['fam'] = next((f for f, l in FAMILLES.items() if j['id'] in l.split()), None)
     assert j['fam'], 'sans famille : ' + j['id']

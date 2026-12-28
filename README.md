@@ -1,6 +1,6 @@
 # Playzo
 
-Plateforme de jeux : 37 jeux, comptes par e-mail, classement par jeu et classement général.
+Plateforme de jeux : 37 jeux, comptes (Google, Discord, Apple, e-mail), classement par jeu et classement général.
 Site statique, deux petites fonctions pour le paiement (`api/`) + Supabase pour les comptes et la base.
 
 ## Essayer en local
@@ -14,11 +14,7 @@ Sans configuration : mode essai. XP, éclairs, boutique et classements fonctionn
 3. **Vercel** : importer le dossier (ou `npx vercel --prod`). Framework : « Other », aucune commande de build.
 4. **Supabase > Authentication > URL Configuration** : Site URL = l'adresse du site ;
    ajouter `https://ton-site/compte.html` aux Redirect URLs.
-5. **E-mails (obligatoire pour le public)** : l'envoi fourni par Supabase n'écrit qu'aux membres
-   de ton équipe, avec un quota très faible. Il faut un nom de domaine et un SMTP personnalisé
-   (Brevo, Resend…) : Authentication > Emails > SMTP Settings. Désactiver le suivi des liens.
-6. Modèle d'e-mail « Magic Link » et « Confirm signup » : ajouter `Code : {{ .Token }}`
-   à côté du lien (utile quand la messagerie consomme le lien avant toi).
+5. Connexion Google, Discord, Apple et e-mail : voir `CONNEXION.md`.
 
 ## Ce que comptent les classements
 - Par jeu : le record du jeu, lu sur l'appareil après la partie.

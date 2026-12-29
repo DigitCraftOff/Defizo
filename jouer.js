@@ -79,7 +79,17 @@ function lancerJeu(id, { charger, defi = 0, quitter, autre }) {
   toutesLes(4000, () => { if (jeu.lire() > Math.max(envoye, depart)) envoyer(); });
   // Tournoi de la semaine : le jeu annonce le score de la partie, record ou pas.
   let aInscrire = 0, inscrit = 0, attenteT;
+  // Bataille de clans : si ce jeu est une manche en cours, chaque partie compte.
+  let manche = false;
+  pret.then(async () => { if (!pseudo || !sb) return; const { data } = await sb.rpc('batailles_clan'); const e = data?.en_cours; manche = !!(e && e.peut_jouer && e.manches.some(m => m.jeu === id)); if (manche && !cible) dire('Bataille de clans : cette partie compte pour ton clan.'); });
+  async function pourLeClan(v) {
+    await pret; if (!manche) return;
+    await envoyer();   // le temps de jeu d’abord : la base vérifie que le score est possible
+    const { data } = await sb.rpc('jouer_bataille', { p_jeu:id, p_score:v });
+    if (data) { const b = $('gain'); b.textContent = `Bataille de clans : ${nombre(v)} pour ton clan !`; b.hidden = false; clearTimeout(minuterie); minuterie = setTimeout(() => b.hidden = true, 3500); }
+  }
   window.playzoPartie = s => {
+    if (s > 0) pourLeClan(Math.floor(+s)).catch(() => {});
     aInscrire = Math.max(aInscrire, Math.floor(+s) || 0); clearTimeout(attenteT);
     attenteT = setTimeout(async () => {
       if (id !== jeuDuTournoi() || aInscrire <= inscrit || !sb) return;

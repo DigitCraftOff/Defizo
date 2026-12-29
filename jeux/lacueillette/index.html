@@ -739,6 +739,7 @@ function terminer(gagne, boum=-1){
   if(P.jour && !P.entrainement) noterJour(gagne);
   lueur = null;
   const distinctions = distinguer(gagne);
+  if(!P.entrainement) try{parent.playzoPartie&&parent.playzoPartie(P.score)}catch(e){}
   const neuf = !P.entrainement && P.score > record;
   if(neuf){ record = P.score; ecrire(CLE, {record}); }
   majBarre(); reveiller();

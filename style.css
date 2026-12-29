@@ -633,3 +633,6 @@ a[href="clan.html"]{position:relative}.onglets a .pastille{position:absolute;top
 #k-fiche{width:min(360px,calc(100vw - 32px));border:3px solid var(--encre);border-radius:22px;padding:18px;color:var(--encre)}#k-fiche h2{margin:0 0 4px;overflow-wrap:anywhere}
 .fil{height:min(46vh,460px)}
 .liste-amis button.ligne .portrait+.qui,.liste-amis a.ligne .qui{min-width:0}
+
+.duel-clans{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;text-align:center;margin:6px 0 12px}.duel-clans>div{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;overflow-wrap:anywhere}.duel-clans strong{font-size:34px;white-space:nowrap}
+.manche{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 0;border-top:2px solid var(--fond)}.manche img{width:56px;height:56px;object-fit:cover;border-radius:12px;flex:none}.manche .qui{flex:1 1 150px;min-width:0;display:flex;flex-direction:column;gap:4px;overflow-wrap:anywhere}.manche small{color:var(--doux)}.manche>.bouton{margin-left:auto}

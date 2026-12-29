@@ -316,7 +316,7 @@ function venteOuverte() { const c = window.PLAYZO || {}; return !!(sb && c.paiem
 /* ---------- Clans et discussions ---------- */
 var nonLus = { clan:0, demandes:0, amis:{} };
 function pastilleClan() {
-  const n = (nonLus.clan || 0) + (nonLus.demandes || 0);
+  const n = (nonLus.clan || 0) + (nonLus.demandes || 0) + (nonLus.defis || 0);
   document.querySelectorAll('a[href="clan.html"]').forEach(a => { let e = a.querySelector('em'); if (!e) a.append(e = el('em', 'pastille')); e.textContent = n > 99 ? '99+' : n || ''; });
   const l = document.getElementById('k-nl'); if (l) l.textContent = location.hash && location.hash !== '#discussion' ? nonLus.clan || '' : '';
 }

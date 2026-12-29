@@ -39,7 +39,7 @@ function barreXP(x){const bas=100*(x.niveau-1)**2, haut=100*x.niveau**2, j=el('d
   j.setAttribute('role','img'); j.setAttribute('aria-label',`${nombre(haut-x.xp)} XP avant le niveau ${x.niveau+1}`); return j}
 function portraitPied(a){const f=el('span','portrait'); f.innerHTML=persoSVG(a.avatar,a.perso); return f}
 function ligne(a,sous,...actions){const d=el('div','ligne'+(a.en_ligne?' la':'')), t=el('div','qui'), c=el('div','actions');
-  t.append(el('b','',a.pseudo),el('small','',sous)); c.append(...actions); d.append(portraitPied(a),t,c); return d}
+  t.append(nomme(el('b','',a.pseudo),a.pseudo),el('small','',sous)); c.append(...actions); d.append(portraitPied(a),t,c); return d}
 
 function onglet(o){
   if(!document.querySelector(`[data-vue="${o}"]`))o='liste';
@@ -81,7 +81,7 @@ function classer(erreur){
   if(critere==='duel'){
     $('c-liste').replaceChildren(...vue.filter(a=>!a.moi).sort((a,b)=>(b.devant+b.derriere)-(a.devant+a.derriere)).map(a=>{
       const d=el('button','duel'), n=a.devant+a.derriere, haut=el('div','score'), j=el('div','balance'), i=el('i'); d.type='button'; d.onclick=()=>ouvrir(a);
-      haut.append(el('b','',a.pseudo),el('b','chiffres-duel',`${a.devant} à ${a.derriere}`));
+      haut.append(nomme(el('b','',a.pseudo),a.pseudo),el('b','chiffres-duel',`${a.devant} à ${a.derriere}`));
       const etat=el('small','',n?(a.devant>a.derriere?'Tu mènes':a.devant<a.derriere?'Devant toi':'Égalité'):'Aucun jeu en commun');
       i.style.width=(n?100*a.devant/n:50)+'%'; j.append(i); if(!n)j.classList.add('vide-duel'); d.append(portraitPied(a),haut,j,etat); return d}));
     return;
@@ -115,7 +115,7 @@ function filleuls({data,error}){
   $('pr-bilan').textContent=data.length?`${ok} validé${s(ok)}, ${nombre(jetons)} jetons gagnés grâce à eux.`:'Personne pour l’instant. Ton premier filleul apparaîtra ici avec sa progression.';
   $('pr-filleuls').replaceChildren(...data.map(f=>{
     const c=el('article','filleul'+(f.en_ligne?' la':'')), t=el('div','qui'), etapes=el('ol','etapes'), bas=el('div','actions');
-    t.append(el('b','',f.pseudo),el('small','',f.ami?enLigneDepuis(f):'Sa demande d’ami attend ta réponse'),el('span','niv',`Niveau ${f.niveau}`),barreXP(f),
+    t.append(nomme(el('b','',f.pseudo),f.pseudo),el('small','',f.ami?enLigneDepuis(f):'Sa demande d’ami attend ta réponse'),el('span','niv',`Niveau ${f.niveau}`),barreXP(f),
       el('small','',`${duree(f.total)} de jeu, ${duree(f.semaine)} cette semaine, ${f.jeux} jeu${f.jeux>1?'x':''}`));
     for(const [nom,fait] of [['Inscrit',true],[f.valide?'10 min':`${Math.min(9,Math.floor(f.total/60))} / 10 min`,f.valide],['Niv. 5',f.valide&&f.niveau>=5],['Niv. 10',f.valide&&f.niveau>=10]])etapes.append(el('li',fait?'fait':'',nom));
     if(f.ami){if(f.en_ligne)bas.append(bouton('Jouer','plein',()=>proposer(f))); bas.append(bouton('Fiche','',()=>ouvrir(f)))}
@@ -132,7 +132,7 @@ async function ajouter(nom){const {data,error}=await sb.rpc('ajouter_ami',{p_pse
   if(error){$('a-info').textContent=phrase(error);return}
   $('a-pseudo').value=''; await charger(); $('a-info').textContent=liste.find(a=>a.pseudo===data)?.mutuel?data+' fait partie de tes amis.':'Demande envoyée à '+data+'.'; presence()}
 async function retirer(nom){await sb.rpc('retirer_ami',{p_pseudo:nom}); $('a-info').textContent=''; fiche.close(); charger()}
-function tete(a){const h=el('div','d-tete'), t=el('h2','',a.pseudo); t.id='fa-nom'; h.append(t,bouton('Fermer','',()=>fiche.close())); return h}
+function tete(a){const h=el('div','d-tete'), t=nomme(el('h2','',a.pseudo),a.pseudo); t.id='fa-nom'; h.append(t,bouton('Fermer','',()=>fiche.close())); return h}
 function proposer(a){
   const jeux=el('div','choix-duel');
   jeux.append(...[...DUELS,...DIRECTS].map(j=>bouton(JEUX[j].nom,'gros',async()=>{const code=codeSalon(), {error}=await sb.rpc('inviter',{p_pseudo:a.pseudo,p_jeu:j,p_code:code});

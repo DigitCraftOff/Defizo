@@ -298,7 +298,7 @@ async function tournoi(){
   const t=r.data, p=t.precedent;
   $('to-prix').hidden=!p||p.reclame; if(p)$('to-resultat').textContent=`La semaine dernière, tu as fini ${p.rang===1?'1er':p.rang+'e'} à ${JEUX[p.jeu]?.nom||p.jeu}.`;
   const roi=t.classement[0]; $('to-roi').hidden=!roi;
-  if(roi){const f=el('span'), d=el('div'); f.innerHTML=persoSVG(roi.avatar,roi.perso); d.append(el('small','','En tête cette semaine'),el('b','',roi.pseudo),el('small','',nombre(roi.score)+' '+j.unite)); $('to-roi').replaceChildren(f,d)}
+  if(roi){const f=el('span'), d=el('div'); f.innerHTML=persoSVG(roi.avatar,roi.perso); d.append(el('small','','En tête cette semaine'),nomme(el('b','',roi.pseudo),roi.pseudo),el('small','',nombre(roi.score)+' '+j.unite)); $('to-roi').replaceChildren(f,d)}
   $('to-liste').replaceChildren(tableau(t.classement,l=>nombre(l.score)));
 }
 $('to-prendre').onclick=async()=>{const b=$('to-prendre'); b.disabled=true; const {data,error}=await sb.rpc('reclamer_tournoi');
@@ -345,7 +345,7 @@ function carte(){
   for(const o of lot) if(PERSO.includes(o.type)){ habits[o.type]=o.valeur; v.avatar=sur(o,v.avatar); } else if(o.type in v) v[o.type]=o.valeur;
   $('joueur').className='joueur garde-robe fond-'+(v.fond||'bleu');
   $('j-av').innerHTML=persoSVG(v.avatar,habits)+avatarSVG(v.avatar,v.cadre,habits);
-  $('j-nom').textContent=E.pseudo; $('j-nom').style.color=v.couleur||''; $('j-nom').classList.toggle('colore',!!v.couleur);
+  $('j-nom').textContent=E.pseudo; nomme($('j-nom'),E.pseudo); $('j-nom').style.color=v.couleur||''; $('j-nom').classList.toggle('colore',!!v.couleur);
   $('j-titre').textContent=v.titre||''; $('j-niveau').textContent=`Niveau ${E.niveau}, ${rangDe(E.niveau)}`;
   const cle=JSON.stringify([v,habits]); if(essaye&&cle!==essaye&&!calme()){const c=$('joueur');void c.offsetWidth;c.classList.add('change')} essaye=cle;
 }
@@ -440,6 +440,7 @@ async function montrer(){
   // pas encore de compte : le vestiaire se visite quand même, tout sous cadenas sauf la tenue choisie
   invite_=!e; if(!e&&VESTIAIRE){ const d=CATALOGUE.find(o=>o.id===lireDepart()); e={pseudo:'Ton Zo',avatar:'zo',perso:d?{tenue:d.valeur}:{},possede:['a_zo',...(d?[d.id]:[])],boutique:CATALOGUE,niveau:1,pieces:0}; }
   if(!e){$('contenu').hidden=true;$('etat').innerHTML='Connecte-toi et choisis un pseudo dans <a href="compte.html">Compte</a> pour ouvrir ta boutique.';return}
+  e.boutique=e.boutique.filter(o=>o.cents!==-3||e.possede.includes(o.id));   // les objets d’un seul joueur restent invisibles aux autres
   E=e; $('contenu').hidden=false;
   if(VESTIAIRE)$('etat').innerHTML=invite_?'<a href="compte.html">Crée ton compte</a> pour débloquer et porter tout ça.':'Touche un article pour le porter. Un cadenas t’emmène à la boutique.';
   else $('etat').textContent=retour==='ok'?'Merci ! Ton achat arrive dans ta collection (quelques secondes).':retour==='annule'?'Paiement annulé, rien n’a été débité.':'Touche un article pour l’essayer sur ton personnage.';
@@ -585,7 +586,7 @@ function barreXP(x){const bas=100*(x.niveau-1)**2, haut=100*x.niveau**2, j=el('d
   j.setAttribute('role','img'); j.setAttribute('aria-label',`${nombre(haut-x.xp)} XP avant le niveau ${x.niveau+1}`); return j}
 function portraitPied(a){const f=el('span','portrait'); f.innerHTML=persoSVG(a.avatar,a.perso); return f}
 function ligne(a,sous,...actions){const d=el('div','ligne'+(a.en_ligne?' la':'')), t=el('div','qui'), c=el('div','actions');
-  t.append(el('b','',a.pseudo),el('small','',sous)); c.append(...actions); d.append(portraitPied(a),t,c); return d}
+  t.append(nomme(el('b','',a.pseudo),a.pseudo),el('small','',sous)); c.append(...actions); d.append(portraitPied(a),t,c); return d}
 
 function onglet(o){
   if(!document.querySelector(`[data-vue="${o}"]`))o='liste';
@@ -627,7 +628,7 @@ function classer(erreur){
   if(critere==='duel'){
     $('c-liste').replaceChildren(...vue.filter(a=>!a.moi).sort((a,b)=>(b.devant+b.derriere)-(a.devant+a.derriere)).map(a=>{
       const d=el('button','duel'), n=a.devant+a.derriere, haut=el('div','score'), j=el('div','balance'), i=el('i'); d.type='button'; d.onclick=()=>ouvrir(a);
-      haut.append(el('b','',a.pseudo),el('b','chiffres-duel',`${a.devant} à ${a.derriere}`));
+      haut.append(nomme(el('b','',a.pseudo),a.pseudo),el('b','chiffres-duel',`${a.devant} à ${a.derriere}`));
       const etat=el('small','',n?(a.devant>a.derriere?'Tu mènes':a.devant<a.derriere?'Devant toi':'Égalité'):'Aucun jeu en commun');
       i.style.width=(n?100*a.devant/n:50)+'%'; j.append(i); if(!n)j.classList.add('vide-duel'); d.append(portraitPied(a),haut,j,etat); return d}));
     return;
@@ -661,7 +662,7 @@ function filleuls({data,error}){
   $('pr-bilan').textContent=data.length?`${ok} validé${s(ok)}, ${nombre(jetons)} jetons gagnés grâce à eux.`:'Personne pour l’instant. Ton premier filleul apparaîtra ici avec sa progression.';
   $('pr-filleuls').replaceChildren(...data.map(f=>{
     const c=el('article','filleul'+(f.en_ligne?' la':'')), t=el('div','qui'), etapes=el('ol','etapes'), bas=el('div','actions');
-    t.append(el('b','',f.pseudo),el('small','',f.ami?enLigneDepuis(f):'Sa demande d’ami attend ta réponse'),el('span','niv',`Niveau ${f.niveau}`),barreXP(f),
+    t.append(nomme(el('b','',f.pseudo),f.pseudo),el('small','',f.ami?enLigneDepuis(f):'Sa demande d’ami attend ta réponse'),el('span','niv',`Niveau ${f.niveau}`),barreXP(f),
       el('small','',`${duree(f.total)} de jeu, ${duree(f.semaine)} cette semaine, ${f.jeux} jeu${f.jeux>1?'x':''}`));
     for(const [nom,fait] of [['Inscrit',true],[f.valide?'10 min':`${Math.min(9,Math.floor(f.total/60))} / 10 min`,f.valide],['Niv. 5',f.valide&&f.niveau>=5],['Niv. 10',f.valide&&f.niveau>=10]])etapes.append(el('li',fait?'fait':'',nom));
     if(f.ami){if(f.en_ligne)bas.append(bouton('Jouer','plein',()=>proposer(f))); bas.append(bouton('Fiche','',()=>ouvrir(f)))}
@@ -678,7 +679,7 @@ async function ajouter(nom){const {data,error}=await sb.rpc('ajouter_ami',{p_pse
   if(error){$('a-info').textContent=phrase(error);return}
   $('a-pseudo').value=''; await charger(); $('a-info').textContent=liste.find(a=>a.pseudo===data)?.mutuel?data+' fait partie de tes amis.':'Demande envoyée à '+data+'.'; presence()}
 async function retirer(nom){await sb.rpc('retirer_ami',{p_pseudo:nom}); $('a-info').textContent=''; fiche.close(); charger()}
-function tete(a){const h=el('div','d-tete'), t=el('h2','',a.pseudo); t.id='fa-nom'; h.append(t,bouton('Fermer','',()=>fiche.close())); return h}
+function tete(a){const h=el('div','d-tete'), t=nomme(el('h2','',a.pseudo),a.pseudo); t.id='fa-nom'; h.append(t,bouton('Fermer','',()=>fiche.close())); return h}
 function proposer(a){
   const jeux=el('div','choix-duel');
   jeux.append(...[...DUELS,...DIRECTS].map(j=>bouton(JEUX[j].nom,'gros',async()=>{const code=codeSalon(), {error}=await sb.rpc('inviter',{p_pseudo:a.pseudo,p_jeu:j,p_code:code});
@@ -792,7 +793,7 @@ async function profil(){
   $('rang').textContent=`Tu es ${rangDe(e.niveau)}, niveau ${e.niveau}. Chaque niveau rapporte 100 jetons.`;
   const suivants=e.boutique.filter(o=>!o.prix&&!o.cents&&o.niveau>e.niveau).sort((a,b)=>a.niveau-b.niveau).slice(0,8);
   $('chemin').replaceChildren(...suivants.map(o=>{const c=el('div'),v=el('span','apercu');v.innerHTML=vignette(o);c.append(v,el('b','',o.nom),el('small','','Niveau '+o.niveau));return c}));
-  $('j-nom').textContent=e.pseudo; $('j-nom').style.color=e.couleur||''; $('j-nom').classList.toggle('colore',!!e.couleur);
+  $('j-nom').textContent=e.pseudo; nomme($('j-nom'),e.pseudo); $('j-nom').style.color=e.couleur||''; $('j-nom').classList.toggle('colore',!!e.couleur);
   $('j-titre').textContent=e.titre||''; $('j-niveau').textContent=`Niveau ${e.niveau}, ${rangDe(e.niveau)}`;
   const bas=100*(e.niveau-1)**2, haut=100*e.niveau**2; $('j-xp').style.width=100*(e.xp-bas)/(haut-bas)+'%'; $('j-reste').textContent=`${nombre(haut-e.xp)} XP avant le niveau ${e.niveau+1}`;
   $('chiffres').replaceChildren(...[['Temps de jeu',duree(s.secondes)],['Jeux essayés',s.jeux],['Jours joués',s.jours],['Série de cadeaux',e.serie]].map(([n,v])=>{const d=el('div');d.append(el('dt','',n),el('dd','',v));return d}));
@@ -1134,7 +1135,7 @@ addEventListener('hashchange',()=>{if(clan)onglet(location.hash.slice(1))});
 
 function membre(m){
   const d=el('button','ligne'+(m.en_ligne?' la':'')), f=el('span','portrait'), t=el('span','qui'); d.type='button'; f.innerHTML=persoSVG(m.avatar,m.perso);
-  t.append(el('b','',m.pseudo+(m.moi?' (toi)':'')),el('small','',`${titreDe(m)}, niv. ${m.niveau}, ${enLigneDepuis(m).toLowerCase()}`));
+  t.append(nomme(el('b','',m.pseudo+(m.moi?' (toi)':'')),m.pseudo),el('small','',`${titreDe(m)}, niv. ${m.niveau}, ${enLigneDepuis(m).toLowerCase()}`));
   const p=el('span','pts'); p.append(el('b','',nombre(m.semaine)),el('small','',`${nombre(m.points)} en tout`)); d.append(f,t,p); d.onclick=()=>gerer(m); return d;
 }
 function gerer(m){
@@ -1148,7 +1149,7 @@ function gerer(m){
     bouton('Donner la place de chef','',()=>faire('chef',`Donner la place de chef à ${m.pseudo} ?`)))}
   if(clan.role==='chef'||(clan.role==='adjoint'&&m.role==='membre'))l.push(bouton('Exclure du clan','',()=>faire('exclure',`Exclure ${m.pseudo} ?`)));
   l.push(bouton('Bloquer ce joueur','',async()=>{fiche.close(); if(await bloquerJoueur(m.pseudo)){chat?.arreter(); chat=null; charger()}}));
-  fiche.replaceChildren(el('h2','',m.pseudo),el('p','note',titreDe(m)),...l,bouton('Fermer','',()=>fiche.close())); fiche.showModal();
+  fiche.replaceChildren(nomme(el('h2','',m.pseudo),m.pseudo),el('p','note',titreDe(m)),...l,bouton('Fermer','',()=>fiche.close())); fiche.showModal();
 }
 function resume(c){
   const enLigne=c.membres.filter(m=>m.en_ligne||m.moi).length, but=(PALIERS.find(p=>c.semaine<p[0])||PALIERS[2])[0];
@@ -1172,7 +1173,7 @@ function peindre(){
   $('k-inviter').onclick=inviter;
   $('k-demandes').hidden=!c.demandes.length; $('k-nd').textContent=c.demandes.length||'';
   $('k-dl').replaceChildren(...c.demandes.map(x=>{const d=el('div','ligne'), f=el('span','portrait'), q=el('div','qui'), a=el('div','actions'); f.innerHTML=persoSVG(x.avatar,x.perso);
-    q.append(el('b','',x.pseudo),el('small','','Niveau '+x.niveau));
+    q.append(nomme(el('b','',x.pseudo),x.pseudo),el('small','','Niveau '+x.niveau));
     const rep=v=>async()=>{const r=await appeler('gerer_membre',{p_pseudo:x.pseudo,p_action:v}); if(r.ok)charger()};
     a.append(bouton('Accepter','plein',rep('accepter')),bouton('Refuser','',rep('refuser'))); d.append(f,q,a); return d}));
   $('k-reglages').hidden=c.role!=='chef';
@@ -1250,7 +1251,7 @@ async function inviter(){
   else if(!data?.length){note.textContent='Tu n’as pas encore d’ami à inviter.'; const a=el('a','bouton plein','Ajouter des amis'); a.href='amis.html'; liste.append(a)}
   else liste.append(...data.map(x=>{const li=el('div','invit'), b=bouton({libre:'Inviter',invite:'Invité',membre:'Dans le clan',ailleurs:'Inviter'}[x.etat],x.etat==='libre'||x.etat==='ailleurs'?'plein':'',async()=>{
       b.disabled=true; const r=await sb.rpc('inviter_clan',{p_pseudo:x.pseudo}); if(r.error){note.textContent=phrase(r.error); b.disabled=false}else{b.textContent='Invité'; b.className=''; note.textContent=`Invitation envoyée à ${x.pseudo}.`}});
-    b.disabled=x.etat==='invite'||x.etat==='membre'; const t=el('div','qui'); t.append(el('b','',x.pseudo)); if(x.etat==='ailleurs')t.append(el('small','','Déjà dans un autre clan')); li.append(t,b); return li}));
+    b.disabled=x.etat==='invite'||x.etat==='membre'; const t=el('div','qui'); t.append(nomme(el('b','',x.pseudo),x.pseudo)); if(x.etat==='ailleurs')t.append(el('small','','Déjà dans un autre clan')); li.append(t,b); return li}));
   fiche.replaceChildren(titre,liste,note,bouton('Fermer','',()=>fiche.close())); if(!fiche.open)fiche.showModal();
 }
 async function charger(){

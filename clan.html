@@ -95,7 +95,7 @@ addEventListener('hashchange',()=>{if(clan)onglet(location.hash.slice(1))});
 
 function membre(m){
   const d=el('button','ligne'+(m.en_ligne?' la':'')), f=el('span','portrait'), t=el('span','qui'); d.type='button'; f.innerHTML=persoSVG(m.avatar,m.perso);
-  t.append(el('b','',m.pseudo+(m.moi?' (toi)':'')),el('small','',`${titreDe(m)}, niv. ${m.niveau}, ${enLigneDepuis(m).toLowerCase()}`));
+  t.append(nomme(el('b','',m.pseudo+(m.moi?' (toi)':'')),m.pseudo),el('small','',`${titreDe(m)}, niv. ${m.niveau}, ${enLigneDepuis(m).toLowerCase()}`));
   const p=el('span','pts'); p.append(el('b','',nombre(m.semaine)),el('small','',`${nombre(m.points)} en tout`)); d.append(f,t,p); d.onclick=()=>gerer(m); return d;
 }
 function gerer(m){
@@ -109,7 +109,7 @@ function gerer(m){
     bouton('Donner la place de chef','',()=>faire('chef',`Donner la place de chef à ${m.pseudo} ?`)))}
   if(clan.role==='chef'||(clan.role==='adjoint'&&m.role==='membre'))l.push(bouton('Exclure du clan','',()=>faire('exclure',`Exclure ${m.pseudo} ?`)));
   l.push(bouton('Bloquer ce joueur','',async()=>{fiche.close(); if(await bloquerJoueur(m.pseudo)){chat?.arreter(); chat=null; charger()}}));
-  fiche.replaceChildren(el('h2','',m.pseudo),el('p','note',titreDe(m)),...l,bouton('Fermer','',()=>fiche.close())); fiche.showModal();
+  fiche.replaceChildren(nomme(el('h2','',m.pseudo),m.pseudo),el('p','note',titreDe(m)),...l,bouton('Fermer','',()=>fiche.close())); fiche.showModal();
 }
 function resume(c){
   const enLigne=c.membres.filter(m=>m.en_ligne||m.moi).length, but=(PALIERS.find(p=>c.semaine<p[0])||PALIERS[2])[0];
@@ -133,7 +133,7 @@ function peindre(){
   $('k-inviter').onclick=inviter;
   $('k-demandes').hidden=!c.demandes.length; $('k-nd').textContent=c.demandes.length||'';
   $('k-dl').replaceChildren(...c.demandes.map(x=>{const d=el('div','ligne'), f=el('span','portrait'), q=el('div','qui'), a=el('div','actions'); f.innerHTML=persoSVG(x.avatar,x.perso);
-    q.append(el('b','',x.pseudo),el('small','','Niveau '+x.niveau));
+    q.append(nomme(el('b','',x.pseudo),x.pseudo),el('small','','Niveau '+x.niveau));
     const rep=v=>async()=>{const r=await appeler('gerer_membre',{p_pseudo:x.pseudo,p_action:v}); if(r.ok)charger()};
     a.append(bouton('Accepter','plein',rep('accepter')),bouton('Refuser','',rep('refuser'))); d.append(f,q,a); return d}));
   $('k-reglages').hidden=c.role!=='chef';
@@ -211,7 +211,7 @@ async function inviter(){
   else if(!data?.length){note.textContent='Tu n’as pas encore d’ami à inviter.'; const a=el('a','bouton plein','Ajouter des amis'); a.href='amis.html'; liste.append(a)}
   else liste.append(...data.map(x=>{const li=el('div','invit'), b=bouton({libre:'Inviter',invite:'Invité',membre:'Dans le clan',ailleurs:'Inviter'}[x.etat],x.etat==='libre'||x.etat==='ailleurs'?'plein':'',async()=>{
       b.disabled=true; const r=await sb.rpc('inviter_clan',{p_pseudo:x.pseudo}); if(r.error){note.textContent=phrase(r.error); b.disabled=false}else{b.textContent='Invité'; b.className=''; note.textContent=`Invitation envoyée à ${x.pseudo}.`}});
-    b.disabled=x.etat==='invite'||x.etat==='membre'; const t=el('div','qui'); t.append(el('b','',x.pseudo)); if(x.etat==='ailleurs')t.append(el('small','','Déjà dans un autre clan')); li.append(t,b); return li}));
+    b.disabled=x.etat==='invite'||x.etat==='membre'; const t=el('div','qui'); t.append(nomme(el('b','',x.pseudo),x.pseudo)); if(x.etat==='ailleurs')t.append(el('small','','Déjà dans un autre clan')); li.append(t,b); return li}));
   fiche.replaceChildren(titre,liste,note,bouton('Fermer','',()=>fiche.close())); if(!fiche.open)fiche.showModal();
 }
 async function charger(){

@@ -48,7 +48,7 @@ function carte(){
   for(const o of lot) if(PERSO.includes(o.type)){ habits[o.type]=o.valeur; v.avatar=sur(o,v.avatar); } else if(o.type in v) v[o.type]=o.valeur;
   $('joueur').className='joueur garde-robe fond-'+(v.fond||'bleu');
   $('j-av').innerHTML=persoSVG(v.avatar,habits)+avatarSVG(v.avatar,v.cadre,habits);
-  $('j-nom').textContent=E.pseudo; $('j-nom').style.color=v.couleur||''; $('j-nom').classList.toggle('colore',!!v.couleur);
+  $('j-nom').textContent=E.pseudo; nomme($('j-nom'),E.pseudo); $('j-nom').style.color=v.couleur||''; $('j-nom').classList.toggle('colore',!!v.couleur);
   $('j-titre').textContent=v.titre||''; $('j-niveau').textContent=`Niveau ${E.niveau}, ${rangDe(E.niveau)}`;
   const cle=JSON.stringify([v,habits]); if(essaye&&cle!==essaye&&!calme()){const c=$('joueur');void c.offsetWidth;c.classList.add('change')} essaye=cle;
 }
@@ -143,6 +143,7 @@ async function montrer(){
   // pas encore de compte : le vestiaire se visite quand même, tout sous cadenas sauf la tenue choisie
   invite_=!e; if(!e&&VESTIAIRE){ const d=CATALOGUE.find(o=>o.id===lireDepart()); e={pseudo:'Ton Zo',avatar:'zo',perso:d?{tenue:d.valeur}:{},possede:['a_zo',...(d?[d.id]:[])],boutique:CATALOGUE,niveau:1,pieces:0}; }
   if(!e){$('contenu').hidden=true;$('etat').innerHTML='Connecte-toi et choisis un pseudo dans <a href="compte.html">Compte</a> pour ouvrir ta boutique.';return}
+  e.boutique=e.boutique.filter(o=>o.cents!==-3||e.possede.includes(o.id));   // les objets d’un seul joueur restent invisibles aux autres
   E=e; $('contenu').hidden=false;
   if(VESTIAIRE)$('etat').innerHTML=invite_?'<a href="compte.html">Crée ton compte</a> pour débloquer et porter tout ça.':'Touche un article pour le porter. Un cadenas t’emmène à la boutique.';
   else $('etat').textContent=retour==='ok'?'Merci ! Ton achat arrive dans ta collection (quelques secondes).':retour==='annule'?'Paiement annulé, rien n’a été débité.':'Touche un article pour l’essayer sur ton personnage.';

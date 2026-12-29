@@ -483,6 +483,56 @@ Object.assign(COSTUMES, {
     tete:() => P('M30 20Q10 6 14-18q4 18 24 22zM70 20q20-14 16-38-4 18-24 22z', '#4b2f7a') + `<g class="eclat"><path d="M34 30l14 4-2 6q-8 2-12-10zM66 30l-14 4 2 6q8 2 12-10z" fill="#ff3fa4"/></g>`,
     devant:() => eclats(AUTOUR, (x, y, i) => `<circle cx="${x}" cy="${y}" r="${i % 2 ? 4 : 6}" fill="#8566f2" opacity=".75"/>` + rond(x, y, 1.8, '#fff')) },
 });
+// ---------- La tenue du Créateur : un seul joueur la possède ----------
+const ROUGE = '#e3172f', NOIR = '#1c1830', OR = '#ffc62b';
+const piece = (x, y, r) => C_(x, y, r, OR) + trait(`M${x - r * .28} ${y - r * .45}l${r * .75} ${r * .45}-${r * .75} ${r * .45}z`, ENCRE, Math.max(1.4, r * .2));   // un jeton frappé du triangle « jouer »
+// Un dégradé à son nom propre : plusieurs dessins peuvent cohabiter sur la même page.
+const teinte = (...c) => { const id = 'cr' + (++numero); return { def:`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${c.map((v, i) => `<stop offset="${i / (c.length - 1)}" stop-color="${v}"/>`).join('')}</linearGradient>`, f:`url(#${id})` }; };
+const teintes = () => ({ or:teinte('#fff3b0', '#ffc62b', '#c98a00'), rouge:teinte('#ff5468', '#e3172f', '#8f0a1e'), noir:teinte('#453d6b', '#1c1830', '#0e0b1c'), blanc:teinte('#ffffff', '#e4e7f7') });
+const defs = t => `<defs>${Object.values(t).map(x => x.def).join('')}</defs>`;
+const lueur = (d, l = 2, o = .7) => `<path d="${d}" fill="none" stroke="#fff" stroke-width="${l}" stroke-linecap="round" opacity="${o}"/>`;
+const eclair4 = (x, y, r, f) => `<path d="M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}z" fill="${f}" stroke="${ENCRE}" stroke-width="1.200"/>`;
+const ENSEIGNES = {
+  coeur:   f => `<path d="M0 6C-11-2-6-10 0-4C6-10 11-2 0 6z" fill="${f}"/>`,
+  pique:   f => `<path d="M0-8C11 0 8 8 1 4l3 5h-8l3-5C-8 8-11 0 0-8z" fill="${f}"/>`,
+  carreau: f => `<path d="M0-8Q3-3 6 0Q3 3 0 8Q-3 3-6 0Q-3-3 0-8z" fill="${f}"/>`,
+  trefle:  f => `<g fill="${f}"><circle cy="-4" r="3.600"/><circle cx="-4" cy="2" r="3.600"/><circle cx="4" cy="2" r="3.600"/><path d="M-1 1h2l2 8h-6z"/></g>`,
+};
+const enseigne = (n, x, y, s, f) => `<g transform="translate(${x} ${y}) scale(${s})">${ENSEIGNES[n](f)}</g>`;
+Object.assign(COSTUMES, {
+  createur: { leg:1, boite:'-24 -34 148 156', m:'#d3132b', j:NOIR, p:OR, corps:[OR, '#e0a200'],
+    dos:() => {
+      const t = teintes();
+      // une plume de l'aile : une carte à jouer bordée d'or, posée en éventail
+      const carte = ([a, long, signe]) => `<g transform="translate(36 70) rotate(${a})"><rect x="-10" y="${-long}" width="20" height="${long - 14}" rx="5" fill="${t.blanc.f}" stroke="${ENCRE}" stroke-width="2.500"/><rect x="-7" y="${3 - long}" width="14" height="${long - 20}" rx="3" fill="none" stroke="#d9a200" stroke-width="1.200"/>${enseigne(signe, 0, 13 - long, .8, signe === 'coeur' || signe === 'carreau' ? ROUGE : NOIR)}</g>`;
+      const aile = [[-108, 58, 'carreau'], [-86, 68, 'trefle'], [-64, 76, 'coeur'], [-42, 72, 'pique']].map(carte).join('');
+      return defs(t) + `<circle cx="50" cy="52" r="66" fill="${OR}" opacity=".13"/><circle cx="50" cy="52" r="50" fill="${OR}" opacity=".18"/>` + grandesAiles(aile)
+        + P('M34 58Q8 80-4 120q14-7 22 1 10-9 20 0 6-8 12 0 6-8 12 0 10-9 20 0 8-8 22-1Q92 80 66 58z', t.noir.f) + trait('M-3 119q13-6 21 1 10-9 20 0 6-8 12 0 6-8 12 0 10-9 20 0 8-8 21-1', OR, 2.2)
+        + P('M38 62Q22 84 16 111q10-4 17 2 8-8 17 0 9-8 17 0 7-6 17-2-6-27-22-49z', t.rouge.f) + lueur('M33 74Q26 88 23 103', 2.5, .45);
+    },
+    torse:() => { const t = teintes(); return defs(t) + P(TORSE, t.rouge.f)
+      + P('M50 62l-9 32h18z', t.noir.f) + trait('M43 61l-6 33M57 61l6 33', OR, 2.6) + lueur('M36 66q-3 10-3 20')
+      + P('M30 56q20 15 40 0l4 9q-24 19-48 0z', t.blanc.f) + [[36,66,-20],[44,70,-8],[56,70,8],[64,66,20]].map(([x, y, a]) => `<path d="M${x} ${y - 2.5}l1.800 5h-3.600z" fill="${NOIR}" transform="rotate(${a} ${x} ${y})"/>`).join('')
+      + C_(50, 80, 8.500, t.or.f) + `<path d="M47 76l8 4-8 4z" fill="${NOIR}"/>` + lueur('M44 78q2-4 7-4', 1.6, .9); },
+    tete:() => { const t = teintes(); return defs(t) + `<g class="leve">${P('M27 7L23-15q9 9 14 9Q42-14 50-22q8 8 13 16 5 0 14-9L73 7q-23-7-46 0z', t.or.f)}${P('M27 6q23-8 46 0l-1 8q-22-7-44 0z', t.rouge.f)}${C_(23, -17, 3.4, t.blanc.f)}${C_(77, -17, 3.4, t.blanc.f)}${C_(50, -24, 3.8, t.blanc.f)}${P('M50-11l6.500 7.500-6.500 8.500-6.500-8.500z', t.rouge.f)}${lueur('M47-4l3-4', 1.6, .95)}${C_(36, 1, 2.6, '#8fe3ff')}${C_(64, 1, 2.6, '#8fe3ff')}${lueur('M28-7l3 9', 1.8)}</g>`; },
+    devant:() => eclats([[-14, 24], [112, 40], [-6, 96], [106, 98]], (x, y, i) => eclair4(x, y, i % 2 ? 7 : 10, i % 2 ? '#fff' : OR)) },
+});
+// La Manette royale : une manette d'or géante qui crache des flammes, avec le nom sur sa bannière.
+MONTURES.createur = { y:0, jambes:'debout', vole:1, face:1,
+  d: () => { const t = teintes(); return defs(t) + `<ellipse cx="50" cy="180" rx="50" ry="5" fill="${NOIR}" opacity=".12"/>` + ['', 'translate(100 0) scale(-1 1)'].map(m => `<g transform="${m}"><g class="eclat"><path d="M-14 134Q-34 130-48 144q13-3 17 0-13 5-12 16 11-12 29-8z" fill="${t.rouge.f}" stroke="${ENCRE}" stroke-width="2" stroke-linejoin="round"/><path d="M-15 140q-13 0-21 9 12-3 21 2z" fill="${t.or.f}"/></g></g>`).join(''); },
+  c: () => { const t = teintes(); return defs(t)
+    + P('M14 119h72q27 0 35 21 9 26-5 33-14 6-31-17H15Q-2 179-16 173q-14-7-5-33 8-21 35-21z', t.or.f) + lueur('M-12 137q7-12 24-13h44', 3, .85)
+    + P('M-6 135h7v-7h8v7h7v8h-7v7H1v-7h-7z', t.noir.f)
+    + [[97,130,'#2fe6ff'],[107,139,ROUGE],[87,139,'#2fbf7a'],[97,148,'#8566f2']].map(([x, y, f]) => C_(x, y, 4.6, f) + rond(x - 1.4, y - 1.4, 1.2, '#fff')).join('')
+    + [20, 80].map(x => C_(x, 136, 7, t.noir.f) + rond(x, 134.500, 3.200, '#6d66a0')).join('') + trait('M42 128h16', '#c98a00', 3); },
+  f: () => { const t = teintes(); return defs(t)
+    + P('M14 147l-14 3 7 9-7 10 18-3zM86 147l14 3-7 9 7 10-18-3z', '#8f0a1e') + P('M12 143q38-7 76 0v22q-38-7-76 0z', t.rouge.f) + trait('M17 147q33-5 66 0M17 162q33-5 66 0', OR, 1.4)
+    + `<text x="50" y="160" text-anchor="middle" font-family="Gabarito, sans-serif" font-weight="800" font-size="13.500" letter-spacing="2" fill="#fff" stroke="${ENCRE}" stroke-width="2.600" paint-order="stroke">KIYATAA</text>`; } };
+CADRAGES.createur = '-52 108 204 76';
+// L'aura : les quatre couleurs du jeu de cartes et des jetons, en orbite autour.
+AURAS.createur = () => [[-20,6,'coeur'],[118,12,'pique'],[-32,58,'jeton'],[130,66,'carreau'],[-24,108,'trefle'],[122,112,'jeton']].map(([x, y, n]) => n === 'jeton' ? piece(x, y, 8) : C_(x, y, 9.500, '#fff') + enseigne(n, x, y, .85, n === 'coeur' || n === 'carreau' ? ROUGE : NOIR));
+CADRES.createur = () => anneau(NOIR) + anneau(ROUGE, 'stroke-dasharray="39.500 6.060"') + `<circle cx="32" cy="34" r="31.500" fill="none" stroke="${OR}" stroke-width="1.600"/><circle cx="32" cy="34" r="26.500" fill="none" stroke="${OR}" stroke-width="1.600"/>` + anneau('#fff', 'stroke-dasharray="14 168" stroke-linecap="round" class="tourne"') + `<path d="M20 9l-3-12 8 6 7-10 7 10 8-6-3 12z" fill="${OR}" stroke="${ENCRE}" stroke-width="2" stroke-linejoin="round"/>` + rond(32, 3, 2, ROUGE) + C_(8, 52, 6.500, '#fff') + enseigne('coeur', 8, 52, .6, ROUGE) + C_(56, 52, 6.500, '#fff') + enseigne('pique', 56, 52, .6, NOIR);
+
 // La tête des habits et des chapeaux (centre 50 38, rayon 23) agrandie à la taille du jeton (centre 50 49, rayon 31).
 const surJeton = d => d ? `<g transform="translate(50 49) scale(1.35) translate(-50 -38)">${d}</g>` : '';
 function jeton(corps, p, poil, parts) {
@@ -642,7 +692,7 @@ function persoSVG(avatar, perso = {}, vue = 'plein') {
   const ami = de(PETITS, p.compagnon)?.() || '';
   const place = !monture ? '' : assis ? 'translate(84 40)' : 'translate(-24 16)';
   const entier = vue === 'plein';
-  const boite = entier && (monture || aura || p.dos || costume?.leg) ? VUES.grand : creature?.jeton ? (vue === 'plein' && !p.chapeau && !costume ? VUES.plein : VUES_JETON[vue] || VUES.plein) : VUES[vue] || VUES.plein;
+  const boite = vue === 'costume' && costume?.boite ? costume.boite : entier && (monture || aura || p.dos || costume?.leg) ? VUES.grand : creature?.jeton ? (vue === 'plein' && !p.chapeau && !costume ? VUES.plein : VUES_JETON[vue] || VUES.plein) : VUES[vue] || VUES.plein;
   const effet = aura ? aura() : [];
   const fond = p.aura === 'arcenciel' ? effet.join('') : '';
   const devant = fond ? '' : effet.map((s, i) => `<g class="eclat" style="animation-delay:${-i * .37}s">${s}</g>`).join('');

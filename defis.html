@@ -67,7 +67,7 @@ async function tournoi(){
   const t=r.data, p=t.precedent;
   $('to-prix').hidden=!p||p.reclame; if(p)$('to-resultat').textContent=`La semaine dernière, tu as fini ${p.rang===1?'1er':p.rang+'e'} à ${JEUX[p.jeu]?.nom||p.jeu}.`;
   const roi=t.classement[0]; $('to-roi').hidden=!roi;
-  if(roi){const f=el('span'), d=el('div'); f.innerHTML=persoSVG(roi.avatar,roi.perso); d.append(el('small','','En tête cette semaine'),el('b','',roi.pseudo),el('small','',nombre(roi.score)+' '+j.unite)); $('to-roi').replaceChildren(f,d)}
+  if(roi){const f=el('span'), d=el('div'); f.innerHTML=persoSVG(roi.avatar,roi.perso); d.append(el('small','','En tête cette semaine'),nomme(el('b','',roi.pseudo),roi.pseudo),el('small','',nombre(roi.score)+' '+j.unite)); $('to-roi').replaceChildren(f,d)}
   $('to-liste').replaceChildren(tableau(t.classement,l=>nombre(l.score)));
 }
 $('to-prendre').onclick=async()=>{const b=$('to-prendre'); b.disabled=true; const {data,error}=await sb.rpc('reclamer_tournoi');

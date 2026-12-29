@@ -121,6 +121,7 @@ main{max-width:1080px;margin:0 auto;padding:24px 16px 64px}
 .fond-confettis{background:radial-gradient(circle,#ffc62b 4px,transparent 5px) 0 0/53px 47px,radial-gradient(circle,#f0533a 3px,transparent 4px) 19px 23px/41px 59px,radial-gradient(circle,#4fd6a5 3px,transparent 4px) 31px 7px/67px 43px,#4a2fb0}
 .fond-tomate{background:repeating-linear-gradient(115deg,#d83a22 0 22px,#c22f19 22px 44px)}
 .fond-aurore{background:linear-gradient(115deg,#12153a 20%,#146b73 45%,#35c48a 55%,#6b48e0 75%,#2a1d6b)}
+.fond-createur{background:radial-gradient(circle,#ffc62b 4px,transparent 5px) 0 0/58px 52px,repeating-conic-gradient(from 0deg at 50% 115%,#c8102e 0 7deg,#1c1830 0 14deg)}
 .fond-or{background:repeating-linear-gradient(120deg,#b98500 0 26px,#d9a200 26px 34px,#f5cd4a 34px 40px,#d9a200 40px 48px)}
 
 /* Boutique */
@@ -809,3 +810,14 @@ body.avec-bulle .pied{padding-bottom:84px}
 #bulle-chat{transition:translate .25s,opacity .25s}
 #bulle-chat.cachee{translate:90px 0;opacity:0;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.affiche #f-img{animation:none}#bulle-chat{transition:none}}
+
+/* Tenue du Créateur */
+.perso .rayons{transform-box:fill-box;transform-origin:center;animation:tourne 22s linear infinite}
+.perso .leve{animation:leve 2.4s ease-in-out infinite}
+@keyframes leve{50%{transform:translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){.perso .rayons,.perso .leve{animation:none!important}}
+/* Noms à part : rouge couronné pour le créateur, jaune pour qui a le pass du mois */
+.rang-createur,.rang-pass{display:inline-block;justify-self:start;align-self:flex-start;width:fit-content;max-width:100%;padding:0 .45em;border-radius:.5em;font-weight:800!important;line-height:1.4}
+.rang-createur{color:#d60f27!important;background:#fff!important;box-shadow:0 0 0 2px #d60f27,0 0 10px #e3172f66}
+.rang-createur::before{content:"";display:inline-block;width:1.1em;height:.85em;margin-right:.25em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 18'%3E%3Cpath d='M2 16L1 3l6 5 5-7 5 7 6-5-1 13z' fill='%23ffc62b' stroke='%2312153a' stroke-width='1.800' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+.rang-pass{color:#ffd21f!important;background:#12153a!important}

@@ -62,7 +62,7 @@ async function profil(){
   $('rang').textContent=`Tu es ${rangDe(e.niveau)}, niveau ${e.niveau}. Chaque niveau rapporte 100 jetons.`;
   const suivants=e.boutique.filter(o=>!o.prix&&!o.cents&&o.niveau>e.niveau).sort((a,b)=>a.niveau-b.niveau).slice(0,8);
   $('chemin').replaceChildren(...suivants.map(o=>{const c=el('div'),v=el('span','apercu');v.innerHTML=vignette(o);c.append(v,el('b','',o.nom),el('small','','Niveau '+o.niveau));return c}));
-  $('j-nom').textContent=e.pseudo; $('j-nom').style.color=e.couleur||''; $('j-nom').classList.toggle('colore',!!e.couleur);
+  $('j-nom').textContent=e.pseudo; nomme($('j-nom'),e.pseudo); $('j-nom').style.color=e.couleur||''; $('j-nom').classList.toggle('colore',!!e.couleur);
   $('j-titre').textContent=e.titre||''; $('j-niveau').textContent=`Niveau ${e.niveau}, ${rangDe(e.niveau)}`;
   const bas=100*(e.niveau-1)**2, haut=100*e.niveau**2; $('j-xp').style.width=100*(e.xp-bas)/(haut-bas)+'%'; $('j-reste').textContent=`${nombre(haut-e.xp)} XP avant le niveau ${e.niveau+1}`;
   $('chiffres').replaceChildren(...[['Temps de jeu',duree(s.secondes)],['Jeux essayés',s.jeux],['Jours joués',s.jours],['Série de cadeaux',e.serie]].map(([n,v])=>{const d=el('div');d.append(el('dt','',n),el('dd','',v));return d}));

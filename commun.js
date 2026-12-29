@@ -86,13 +86,25 @@ function tamponner(id) {
 // texte venu des autres joueurs : toujours en textContent
 function el(balise, classe, texte) { const e = document.createElement(balise); if (classe) e.className = classe; if (texte != null) e.textContent = texte; return e; }
 function duree(s) { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? `${h} h ${String(m).padStart(2,'0')}` : `${m} min`; }
+// Qui a un nom à part (le créateur en rouge, le pass du mois en jaune). Gardé sur l'appareil pour s'afficher sans attendre.
+let statuts_ = null, statutsDemandes_ = false;
+function teinter(e) {
+  statuts_ = statuts_ || garde('playzo_statuts', {});
+  const n = e.dataset.nom, createur = !!statuts_.createur?.includes(n);
+  e.classList.toggle('rang-createur', createur); e.classList.toggle('rang-pass', !createur && !!statuts_.pass?.includes(n));
+}
+function nomme(e, pseudo) {
+  e.dataset.nom = String(pseudo || '').toLowerCase(); teinter(e);
+  if (!statutsDemandes_ && sb) { statutsDemandes_ = true; sb.rpc('statuts').then(({ data }) => { if (data?.createur) { range('playzo_statuts', data); statuts_ = data; document.querySelectorAll('[data-nom]').forEach(teinter); } }, () => {}); }
+  return e;
+}
 function portrait(cle, cadre, perso) { const s = el('span', 'avatar'); s.innerHTML = avatarSVG(cle, cadre, perso); return s; }   // dessins maison, jamais du texte reçu
 function tableau(lignes, valeur, detail) {
   if (!lignes.length) { const v = el('div', 'rien'); v.innerHTML = zoSVG('coupe'); v.append(el('p', 'vide', 'Personne pour l’instant. La première place est libre.')); return v; }
   const liste = el('ol', 'rangs');
   for (const l of lignes) {
     const li = el('li', l.moi ? 'moi' : '');
-    const nom = el('span', 'nom', l.pseudo);
+    const nom = nomme(el('span', 'nom', l.pseudo), l.pseudo);
     if (/^#[0-9a-f]{6}$/i.test(l.couleur || '')) nom.style.color = l.couleur;
     const qui = el('span', 'qui'); qui.append(nom, el('small', '', 'Niv. ' + l.niveau + (l.titre ? ' · ' + l.titre : '')));
     li.append(el('span', 'rang r' + l.rang, l.rang), portrait(l.avatar, l.cadre, l.perso), qui);
@@ -306,7 +318,7 @@ function podium(lignes, valeur, detail, ecart) {
   const bloc = el('div'), p = el('div', 'podium');
   for (const i of [1, 0, 2]) {
     const l = lignes[i], m = el('div', 'marche m' + (i + 1) + (l ? l.moi ? ' moi' : '' : ' libre'));
-    if (l) { const n = el('b', '', l.pseudo); if (/^#[0-9a-f]{6}$/i.test(l.couleur || '')) n.style.color = l.couleur; const perso = el('span', 'en-pied'); perso.innerHTML = persoSVG(l.avatar, l.perso); m.append(perso, n, el('small', '', valeur(l))); }
+    if (l) { const n = nomme(el('b', '', l.pseudo), l.pseudo); if (/^#[0-9a-f]{6}$/i.test(l.couleur || '')) n.style.color = l.couleur; const perso = el('span', 'en-pied'); perso.innerHTML = persoSVG(l.avatar, l.perso); m.append(perso, n, el('small', '', valeur(l))); }
     else m.append(el('span', 'trou', '?'), el('small', '', 'À prendre'));
     m.append(el('span', 'socle', l ? l.rang : i + 1)); p.append(m);
   }
@@ -542,7 +554,7 @@ function discussion(boite, ami, accueil) {
   function bulle(m) {
     if (m.systeme) return el('p', 'fil-info', `${m.pseudo} ${m.texte}`);
     const d = el(m.texte == null ? 'div' : 'button', 'bulle' + (m.moi ? ' moi' : '') + (m.texte == null ? ' efface' : ''));
-    d.append(el('small', '', `${m.moi ? 'Toi' : m.pseudo}, ${heure(m.quand)}`), el('span', '', m.texte ?? 'Message effacé'));
+    const qui = el('small'); qui.append(nomme(el('span', '', m.moi ? 'Toi' : m.pseudo), m.pseudo), `, ${heure(m.quand)}`); d.append(qui, el('span', '', m.texte ?? 'Message effacé'));
     if (m.texte != null) { d.type = 'button'; d.onclick = () => options(m); }
     return d;
   }

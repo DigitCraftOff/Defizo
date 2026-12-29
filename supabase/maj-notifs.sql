@@ -107,7 +107,7 @@ create trigger notif_ami after insert on public.amis for each row execute functi
 create or replace function public.n_invitation() returns trigger language plpgsql security definer set search_path = public as $$
 begin
   perform notifier(new.pour, 'amis', 'invit:' || new.de, pseudo_de(new.de) || ' t’invite à jouer', 'La partie t’attend.',
-    'duel.html?j=' || new.jeu || '&code=' || new.code);
+    case when new.jeu = 'glow' then 'jouer.html?j=glow&salon=' || new.code else 'duel.html?j=' || new.jeu || '&code=' || new.code end);
   return new;
 end $$;
 drop trigger if exists notif_invitation on public.invitations;

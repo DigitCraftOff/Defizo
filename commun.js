@@ -38,6 +38,8 @@ async function synchroniser() {
 // Le tournoi : un jeu par semaine, à partir du lundi (même liste que la base).
 const TOURNOI = ['enretard','coincoin','gouache','gloup','alambic','estran','sablefort','lacueillette'];
 const DUELS = ['morpion', 'alignes', 'dames'];   // les jeux à deux (duel.html)
+const DIRECTS = ['glow'];                        // les arènes en direct (jouer.html)
+const lienSalon = (jeu, code) => DIRECTS.includes(jeu) ? 'jouer.html?' + new URLSearchParams({ j:jeu, salon:code }) : 'duel.html?' + new URLSearchParams({ j:jeu, code });
 const jeuDuTournoi = () => TOURNOI[Math.floor((jourParis() + 3) / 7) % TOURNOI.length];
 // Le rang qui accompagne le niveau.
 const RANGS = [[1,'Débutant'],[3,'Habitué'],[5,'Joueur confirmé'],[8,'As de la salle'],[10,'Expert'],[15,'Maître'],[20,'Légende']];
@@ -394,12 +396,12 @@ function pastilleAmis() {
   a.querySelector('em').textContent = n || ''; a.setAttribute('aria-label', n ? `Amis, ${demandes} demande${demandes > 1 ? 's' : ''}, ${msg} message${msg > 1 ? 's' : ''} non lu${msg > 1 ? 's' : ''}` : 'Amis');
 }
 function proposerPartie(i) {
-  if (document.getElementById('invite') || !JEUX[i.jeu] || !/^[A-Z0-9]{5}$/.test(i.code) || location.search.includes('code=' + i.code)) return;
+  if (document.getElementById('invite') || !JEUX[i.jeu] || !/^[A-Z0-9]{5}$/.test(i.code) || location.search.includes('code=' + i.code) || location.search.includes('salon=' + i.code)) return;
   document.getElementById('annonce')?.remove();
   const b = el('div', 'invite'); b.id = 'invite'; b.setAttribute('role', 'alertdialog');
   const oui = el('button', 'plein', 'Jouer'), non = el('button', '', 'Plus tard'); oui.type = non.type = 'button';
   const fini = () => sb.rpc('effacer_invitation', { p_pseudo:i.pseudo });
-  oui.onclick = async () => { await fini(); location.href = 'duel.html?' + new URLSearchParams({ j:i.jeu, code:i.code }); };
+  oui.onclick = async () => { await fini(); location.href = lienSalon(i.jeu, i.code); };
   non.onclick = async () => { b.remove(); await fini(); };
   b.append(el('p', '', `${i.pseudo} t’invite à une partie de ${JEUX[i.jeu].nom}.`), oui, non); document.body.append(b);
 }
@@ -445,7 +447,7 @@ function pastilleCloche(n) {
   e.textContent = n > 99 ? '99+' : n || ''; a.setAttribute('aria-label', n ? `Notifications, ${n} non lue${n > 1 ? 's' : ''}` : 'Notifications');
 }
 function annoncer(x) {
-  if (x.lien.startsWith('duel.html')) return;   // les invitations ont leur propre bandeau
+  if (x.lien.startsWith('duel.html') || x.lien.includes('salon=')) return;   // les invitations ont leur propre bandeau
   if (/(jouer|duel|notifications)\.html$/.test(location.pathname) || document.querySelector('.fete, .invite, dialog[open]')) return;
   if (x.genre === 'messages' && /(clan|amis)\.html$/.test(location.pathname)) return;
   const b = el('div', 'invite'); b.id = 'annonce'; b.setAttribute('role', 'status');

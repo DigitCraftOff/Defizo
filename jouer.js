@@ -4,12 +4,47 @@ function choisirMode(id, solo) {
   document.getElementById('nom').textContent = JEUX[id].nom; document.getElementById('attente').hidden = true;
   const s = el('button', 'plein gros', 'Solo'); s.onclick = () => { f.remove(); document.getElementById('attente').hidden = false; solo(); };
   const lien = (texte, mode, classe = 'bouton gros') => { const a = el('a', classe, texte); a.href = mode; return a; };
-  b.append(el('h2', '', JEUX[id].nom), el('p', '', 'Comment veux-tu jouer ?'), s, lien('Avec un ami (code)', 'duel.html?j=' + id), lien('En ligne', 'duel.html?mode=ligne&j=' + id), lien('Retour aux jeux', 'index.html', 'bouton'));
+  b.append(el('h2', '', JEUX[id].nom), el('p', '', 'Comment veux-tu jouer ?'), s);
+  if (DIRECTS.includes(id)) {
+    // Arène en direct : publique, ou privée avec un code.
+    const code = el('form', 'code-form'), saisie = el('input'), ok = el('button', '', 'Rejoindre');
+    saisie.maxLength = 5; saisie.placeholder = 'Code d’un ami'; saisie.autocomplete = 'off'; saisie.autocapitalize = 'characters'; saisie.setAttribute('aria-label', 'Code du salon');
+    code.append(saisie, ok); code.onsubmit = e => { e.preventDefault(); const c = saisie.value.trim().toUpperCase(); if (/^[A-Z0-9]{5}$/.test(c)) location.href = lienSalon(id, c); else saisie.focus(); };
+    b.append(lien('En direct avec tout le monde', 'jouer.html?direct=1&j=' + id), lien('Salon privé entre amis', lienSalon(id, codeSalon())), code);
+  } else b.append(lien('Avec un ami (code)', 'duel.html?j=' + id), lien('En ligne', 'duel.html?mode=ligne&j=' + id));
+  b.append(lien('Retour aux jeux', 'index.html', 'bouton'));
   f.append(b); document.body.append(f); s.focus();
 }
 
+// Le jeu en direct : on donne au jeu de quoi parler aux autres, puis on ajoute son module.
+function brancherDirect(id, cadre, code, pret) {
+  cadre.addEventListener('load', async () => {
+    const pseudo = await Promise.race([pret, new Promise(r => setTimeout(r, 2500))]);
+    const w = cadre.contentWindow;
+    w.PLAYZO_DIRECT = {
+      sb, code, pseudo: pseudo || null,
+      lien: code ? new URL(lienSalon(id, code), location.href).href : location.href,
+      amis: async () => { if (!pseudo) return []; const { data } = await sb.rpc('mes_amis'); return data || []; },
+      inviter: async p => !(await sb.rpc('inviter', { p_pseudo:p, p_jeu:id, p_code:code })).error,
+    };
+    const script = w.document.createElement('script'); script.src = '../../' + id + '-direct.js'; w.document.body.append(script);
+  }, { once:true });
+}
+// En solo, le bouton « en ligne » du jeu mène à l’arène en direct.
+function boutonDirect(id, cadre) {
+  cadre.addEventListener('load', () => {
+    const w = cadre.contentWindow, brancher = () => {
+      const b = w.document.getElementById('online'); if (!b) return;
+      b.hidden = false; b.className = ''; b.textContent = '🌐 Jouer en direct';
+      b.onclick = () => location.href = 'jouer.html?direct=1&j=' + id;
+      const code = w.document.getElementById('roomcode'); if (code) code.hidden = true;
+    };
+    w.setOnlineBtn = brancher; brancher();
+  }, { once:true });
+}
+
 // L'écran de jeu : affiche le jeu, compte le temps réellement joué, envoie les records, fait le bilan.
-function lancerJeu(id, { charger, defi = 0, quitter, autre }) {
+function lancerJeu(id, { charger, defi = 0, quitter, autre, direct = null }) {
   const jeu = JEUX[id], $ = i => document.getElementById(i), cadre = $('jeu');
   const minuteries = [], toutesLes = (ms, f) => minuteries.push(setInterval(f, ms));
   document.title = jeu.nom + ' · Playzo'; $('nom').textContent = jeu.nom;
@@ -26,7 +61,6 @@ function lancerJeu(id, { charger, defi = 0, quitter, autre }) {
       cadre.contentWindow.addEventListener(type, () => dernierGeste = Date.now(), { capture:true, passive:true });
     cadre.focus();
   }, { once:true });
-  charger(cadre);
   try { localStorage.setItem('dernier', id); } catch (e) {}
 
   // Arrivé par le lien d'un ami : le score à battre.
@@ -74,6 +108,10 @@ function lancerJeu(id, { charger, defi = 0, quitter, autre }) {
     } catch (e) {}
     return envoyer();
   });
+  if (DIRECTS.includes(id) && sb) {
+    if (direct) brancherDirect(id, cadre, direct.code, pret.then(() => pseudo)); else boutonDirect(id, cadre);
+  }
+  charger(cadre);
   toutesLes(1000, () => { if (!document.hidden && Date.now() - dernierGeste < 45000) { secondes++; if (++bilan.secondes === 60) marquer(); } });
   toutesLes(20000, envoyer);
   toutesLes(4000, () => { if (jeu.lire() > Math.max(envoye, depart)) envoyer(); });

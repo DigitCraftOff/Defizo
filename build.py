@@ -648,9 +648,9 @@ async function retirer(nom){await sb.rpc('retirer_ami',{p_pseudo:nom}); $('a-inf
 function tete(a){const h=el('div','d-tete'), t=el('h2','',a.pseudo); t.id='fa-nom'; h.append(t,bouton('Fermer','',()=>fiche.close())); return h}
 function proposer(a){
   const jeux=el('div','choix-duel');
-  jeux.append(...DUELS.map(j=>bouton(JEUX[j].nom,'gros',async()=>{const code=codeSalon(), {error}=await sb.rpc('inviter',{p_pseudo:a.pseudo,p_jeu:j,p_code:code});
+  jeux.append(...[...DUELS,...DIRECTS].map(j=>bouton(JEUX[j].nom,'gros',async()=>{const code=codeSalon(), {error}=await sb.rpc('inviter',{p_pseudo:a.pseudo,p_jeu:j,p_code:code});
     if(error){$('a-info').textContent=phrase(error);fiche.close();return}
-    try{sessionStorage.setItem('duel_hote_'+code,'1')}catch(e){} location.href='duel.html?'+new URLSearchParams({j,code})})));
+    try{sessionStorage.setItem('duel_hote_'+code,'1')}catch(e){} location.href=lienSalon(j,code)})));
   fiche.replaceChildren(tete(a),el('p','','À quoi voulez-vous jouer ?'),jeux); if(!fiche.open)fiche.showModal();
 }
 async function ouvrir(a){
@@ -1247,7 +1247,13 @@ STYLE_JEU='''.barre-jeu{display:flex;align-items:center;gap:10px;padding:8px 10p
 .attente{position:absolute;inset:0;background:var(--bleu);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;z-index:2}.attente[hidden]{display:none}
 .attente img{width:min(280px,80%);aspect-ratio:4/3;object-fit:cover;border-radius:18px;border:3px solid var(--encre)}.attente b{font-size:28px}
 .bilan .boite{max-height:calc(100dvh - 32px);overflow-y:auto}.bilan .zo{width:96px}.bilan .chiffres{width:100%;grid-template-columns:1fr 1fr;margin:4px 0}.bilan .chiffres div{background:var(--fond)}
-@media(max-width:420px){.barre-jeu #voir{font-size:0}.barre-jeu #voir svg{width:20px;height:20px}}'''
+@media(max-width:420px){.barre-jeu #voir{font-size:0}.barre-jeu #voir svg{width:20px;height:20px}}
+/* paysage : la barre passe sur le côté, le jeu prend toute la hauteur */
+@media (orientation:landscape) and (max-height:520px){body.lecteur{flex-direction:row;background:#000;padding-right:env(safe-area-inset-right)}
+.barre-jeu{flex-direction:column;padding:8px 6px 8px max(6px,env(safe-area-inset-left));gap:10px;flex:none}.barre-jeu h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.barre-jeu button,.barre-jeu a{width:42px;height:42px;padding:0;display:flex;align-items:center;justify-content:center}.barre-jeu #voir{font-size:0;margin-top:auto}.barre-jeu #voir svg{width:20px;height:20px}
+.barre-jeu #compte{display:none}#defi{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:5;width:max-content;max-width:70vw;border-radius:14px;border:2px solid var(--encre);font-size:13px}
+#gain{top:8px}}'''
 LECTEUR='''<header class="barre-jeu"><a class="bouton" id="sortir-jeu" href="index.html" aria-label="Retour aux jeux" data-ic="retour"></a><h1 id="nom"></h1><a class="bouton" id="compte" href="compte.html" hidden></a><button id="plein" aria-label="Plein écran" hidden>⛶</button><button id="voir" aria-pressed="false" aria-label="Classement" data-ic="coupe">Classement</button></header>
 <div id="defi" role="status" hidden><span></span><button type="button">OK</button></div><div id="gain" role="status" hidden></div>
 <div class="scene-jeu"><iframe id="jeu" title="Jeu" allow="fullscreen; autoplay; accelerometer; gyroscope; web-share"></iframe><div class="attente" id="attente"><img alt=""><b></b><small></small></div></div>
@@ -1261,8 +1267,9 @@ open('jouer.html','w').write(f'''{tete("Jouer · Playzo")}
 const Q=new URLSearchParams(location.search), id=Q.get('j');
 if(!Object.hasOwn(JEUX,id)) location.replace('index.html');
 else {{
-  const jouer=()=>lancerJeu(id,{{charger:c=>c.src=`jeux/${{id}}/index.html`,defi:Q.get('defi'),quitter:()=>location.href='index.html',autre:k=>location.href='jouer.html?j='+k}});
-  if(!DUELS.includes(id)||Q.has('solo')||Q.has('defi')) jouer(); else choisirMode(id,()=>{{history.replaceState(null,'','jouer.html?j='+id+'&solo=1'); jouer()}});
+  const salon=(Q.get('salon')||'').toUpperCase(), direct=DIRECTS.includes(id)&&(Q.has('direct')||/^[A-Z0-9]{{5}}$/.test(salon))?{{code:/^[A-Z0-9]{{5}}$/.test(salon)?salon:null}}:null;
+  const jouer=()=>lancerJeu(id,{{direct,charger:c=>c.src=`jeux/${{id}}/index.html`,defi:Q.get('defi'),quitter:()=>location.href='index.html',autre:k=>location.href='jouer.html?j='+k}});
+  if(direct||!(DUELS.includes(id)||DIRECTS.includes(id))||Q.has('solo')||Q.has('defi')) jouer(); else choisirMode(id,()=>{{history.replaceState(null,'','jouer.html?j='+id+'&solo=1'); jouer()}});
 }}
 </script></body></html>''')
 

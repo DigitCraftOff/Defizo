@@ -756,3 +756,21 @@ html.coque .onglets{position:static;flex:none;transform:none}
 .tu-jeux{display:flex;align-items:center;gap:8px}.tu-jeux img{width:31%;min-width:0;border-radius:14px;border:3px solid var(--encre);aspect-ratio:4/3;object-fit:cover}
 .tu-points{display:flex;gap:8px}.tu-points i{width:9px;height:9px;border-radius:6px;background:var(--bord)}.tu-points i.ici{width:24px;background:var(--bleu)}
 .carte-score{display:block;max-width:100%;max-height:46dvh;border-radius:18px}
+/* Téléphone tenu en paysage : peu de hauteur, des bords arrondis et une encoche sur les côtés. */
+@media (orientation:landscape) and (max-height:520px){
+  .haut>div{padding:6px max(12px,env(safe-area-inset-left)) 6px max(12px,env(safe-area-inset-right))}
+  main{padding:14px max(16px,env(safe-area-inset-right)) 32px max(16px,env(safe-area-inset-left))}
+  .une>div,.une.paysage>div{grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:16px;padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
+  .une .zone{padding:10px 0;order:0;text-align:left}.une .texte{min-height:0;text-align:left}.une .texte p{margin:4px 0 0;font-size:15px}.une h1{font-size:34px}.une .jour{margin:0}
+  .une .actions{justify-content:flex-start;margin-top:10px}.une #u-zo{display:none}.une .points{justify-content:flex-start;margin-top:12px;gap:6px}.une .points button{width:46px;height:34px}
+  .podiums{height:236px;order:0;margin:0;overflow:hidden;align-self:end}.podiums .tel{width:112px;height:230px;margin-left:-56px;bottom:-6px;border-width:5px;border-radius:20px}
+  .essayage{bottom:8px}
+  h1{font-size:34px}
+}
+/* Choix du mode de jeu, téléphone couché : deux colonnes, rien ne dépasse. */
+@media (orientation:landscape) and (max-height:520px){
+  .fete.guide{overflow:auto}
+  .fete.guide .boite:has(.code-form){display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center;width:min(620px,94vw);max-height:94dvh;overflow:auto;margin:auto;padding:14px}
+  .fete.guide .boite:has(.code-form)>*{margin:0;width:100%;box-sizing:border-box}
+  .fete.guide .boite:has(.code-form)>h2,.fete.guide .boite:has(.code-form)>p{grid-column:1/-1}
+}

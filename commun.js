@@ -549,7 +549,7 @@ function discussion(boite, ami, accueil) {
   async function lire() {
     const { data, error } = await (ami === false ? sb.rpc('lire_general') : sb.rpc('lire_messages', { p_ami:ami })); if (fini) return;
     if (error) { dire(error); return; }
-    const vus = data.filter(m => !bloques.has(m.pseudo));
+    const vus = (data || []).filter(m => !bloques.has(m.pseudo));
     const sceau = JSON.stringify(vus.map(m => [m.id, m.texte == null])); if (sceau === vu) return;
     const bas = vu === null || fil.scrollHeight - fil.scrollTop - fil.clientHeight < 60; vu = sceau;
     fil.replaceChildren(...vus.map(bulle)); if (!vus.length) fil.append(el('p', 'vide', accueil));

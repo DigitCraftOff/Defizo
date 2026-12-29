@@ -5,8 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Glowyrm.io</title>
 <meta name="claude:search" content="Jeu de serpent en 2D façon slither.io, dans un lagon sombre peuplé de serpents bioluminescents, en solo contre des bots : on dirige son serpent à la souris ou au doigt, on mange des billes lumineuses pour grandir, on accélère avec le boost, on ramasse des bonus (aimant, bouclier, double score) et on fait percuter les autres serpents contre son corps. Skins, niveaux de difficulté, classement et minicarte.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:'Baloo 2';font-style:normal;font-weight:500;font-display:swap;src:url(../../polices/jeux/baloo-2-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Baloo 2';font-style:normal;font-weight:700;font-display:swap;src:url(../../polices/jeux/baloo-2-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Baloo 2';font-style:normal;font-weight:800;font-display:swap;src:url(../../polices/jeux/baloo-2-latin-800-normal.woff2) format('woff2')}
+</style>
 <style>
   :root{color-scheme:dark;--cy:#5fe3ff;--mg:#ff5fd2;--lm:#7dffb0;--am:#ffc65f;--bg:#04101f}
   html,body{margin:0;height:100%;overflow:hidden;background:#04101f;font-family:'Baloo 2',system-ui,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -1969,15 +1972,7 @@ function setOnlineBtn() {
   const rc = $('roomcode'); if (rc) rc.hidden = !serverOk;
   const rb = $('ranked'); if (rb) { rb.hidden = false; rb.classList.remove('soon'); if (serverOk) rb.textContent = MYRANK && MYRANK.rpGames ? `🏆 Parties classées · ${MYRANK.rank.label} · ${MYRANK.rank.rp} RP` : '🏆 Parties classées · débute ta saison'; else { const l = lrGet(); rb.textContent = l.games ? `🏆 Classé solo · ${rankOf(l.rp).label} · ${l.rp} RP` : '🏆 Classé solo · débute ta saison'; } }
 }
-async function pingServer() {
-  try {
-    const ac = new AbortController(); setTimeout(() => ac.abort(), 2500);
-    const r = await fetch('/api/health', { signal: ac.signal, cache: 'no-store' });
-    if (!(r.headers.get('content-type') || '').includes('json')) throw 0;
-    serverInfo = await r.json(); serverOk = !!serverInfo.ok;
-  } catch (e) { serverOk = false; }
-  setOnlineBtn(); if (serverOk) { loadWallet(); loadRank(); } return serverOk;
-}
+async function pingServer() { serverOk = false; setOnlineBtn(); return false; } // Playzo : pas de serveur propre au jeu, le direct passe par glow-direct.js
 
 /* ---- sauvegarde cloud ---- */
 const SAVE_KEYS = ['serpent_meta', 'serpent_xp', 'serpent_best', 'serpent_skin', 'serpent_name', 'serpent_diff', 'serpent_m', 'serpent_o_amb'];

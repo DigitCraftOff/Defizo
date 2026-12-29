@@ -8,7 +8,7 @@
 <section class="carte s-moi"><div class="ligne"><h2 id="s-palier"></h2><span class="note" id="s-points"></span></div><div class="s-barre"><i id="s-jauge"></i></div><p id="s-reste"></p><button type="button" class="plein" id="s-prendre" hidden></button></section>
 <section class="s-offre" id="s-offre"><h2 id="s-titre-pass"></h2><div class="s-gros"><p><b id="s-jetons"></b><span>jetons à gagner</span></p><p><b id="s-nb"></b><span>récompenses exclusives</span></p></div><ul id="s-exclus"></ul><button type="button" class="plein gros" id="s-acheter"></button><p class="s-petit" id="s-info" role="status"></p></section>
 <p class="s-actif" id="s-actif" hidden>Ton pass est actif : chaque palier te donne deux récompenses.</p>
-<section class="carte"><h2>Comment ça marche</h2><ol class="s-regles"><li><b>Joue</b> à n’importe quel jeu : 1 point d’XP gagné = 1 point de saison.</li><li><b>Monte</b> jusqu’à 50 paliers, un tous les <span id="s-pas">200</span> points.</li><li><b>Récupère</b> tes récompenses avant la fin : ce que tu prends reste à toi.</li><li><b>Chaque mois</b>, un nouveau pass commence et les paliers repartent de zéro.</li></ol></section>
+<section class="carte"><h2>Comment ça marche</h2><ol class="s-regles"><li><b>Joue</b> à n’importe quel jeu : 1 point d’XP gagné = 1 point de saison.</li><li><b>Monte</b> jusqu’à 50 paliers, de 200 points pour les premiers à 600 pour les derniers.</li><li><b>Récupère</b> tes récompenses avant la fin : ce que tu prends reste à toi.</li><li><b>Chaque mois</b>, un nouveau pass commence et les paliers repartent de zéro.</li></ol></section>
 <div class="puces s-pages" id="s-pages" aria-label="Paliers"></div><div class="s-entete" aria-hidden="true"><span></span><b>Gratuit</b><b class="or">Avec le pass</b></div>
 <ol class="paliers" id="s-paliers"></ol></div></main>
 <footer class="pied"><span data-logo></span><p>Des petits jeux faits maison.</p><a href="conditions.html">Conditions et confidentialité</a> <a href="cgv.html">Conditions de vente</a> <button type="button" class="lien" data-probleme>Signaler un problème</button></footer>
@@ -26,7 +26,8 @@ function dessin(r){
   const s=el('span','gain'+(r.objet&&r.type==='titre'?' titre':''));
   if(!r.objet)s.innerHTML=ICONES.jeton; else if(r.type==='titre')s.textContent='Aa'; else s.innerHTML=r.type==='cadre'?avatarSVG('zo',r.valeur):persoSVG('zo',{[r.type]:r.valeur}); return s;
 }
-const atteints=()=>Math.min(MAX,Math.floor(S.points/S.pas));
+const seuil=n=>n?S.paliers.find(r=>r.palier===n).seuil:0;
+const atteints=()=>new Set(S.paliers.filter(r=>r.seuil<=S.points).map(r=>r.palier)).size;
 const libre=r=>!r.pris&&r.palier<=atteints()&&(r.voie==='libre'||S.pass);
 async function prendre(liste){
   if(occupe)return; occupe=true; const eu=[]; let jetons=0;
@@ -54,15 +55,16 @@ async function charger(){
   const {data,error}=await sb.rpc('ma_saison');
   if(error||!data){$('s-etat').textContent=error?'La saison n’est pas encore disponible.':'Aucune saison en cours. La prochaine arrive.'; $('s-tout').hidden=true; return}
   S=data; $('s-tout').hidden=false;
-  $('s-nom').textContent=S.nom; $('s-titre-pass').textContent='Pass '+S.nom; $('s-pas').textContent=S.pas;
+  $('s-nom').textContent=S.nom; $('s-titre-pass').textContent='Pass '+S.nom;
   if(S.c1)$('s-hero').style.setProperty('--c1',S.c1), $('s-hero').style.setProperty('--c2',S.c2);
   if(!$('s-zo').firstChild)$('s-zo').innerHTML=persoSVG('zo',S.tenue||{});
   $('s-etat').textContent=`Encore ${S.jours} jour${S.jours>1?'s':''}, jusqu’au ${new Date(S.fin+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}.`;
-  const n=atteints(), manque=S.pas-S.points%S.pas;
+  const n=atteints(), manque=n<MAX?seuil(n+1)-S.points:0;
   $('s-palier').textContent=`Palier ${n} sur ${MAX}`; $('s-points').textContent=`${nombre(S.points)} points`;
-  $('s-jauge').style.width=Math.min(100,100*S.points/(MAX*S.pas))+'%';
-  const jour=Math.ceil((MAX*S.pas-S.points)/S.jours/10);
-  $('s-reste').textContent=!moiOk?'Connecte-toi pour compter tes points.':n===MAX?'Tu as fini la saison, bravo.':`Encore ${manque} points pour le palier ${n+1}. Pour finir la saison : environ ${jour} min de jeu par jour, deux fois moins tant que tu as des éclairs.`;
+  $('s-jauge').style.width=Math.min(100,100*S.points/seuil(MAX))+'%';
+  // Minutes par jour : environ 300 points de missions et bonus, 20 points la minute avec éclairs (50 min), 10 ensuite.
+  const reste=Math.max(0,(seuil(MAX)-S.points)/S.jours-300), jour=Math.max(5,5*Math.ceil((reste<=1000?reste/20:50+(reste-1000)/10)/5));
+  $('s-reste').textContent=!moiOk?'Connecte-toi pour compter tes points.':n===MAX?'Tu as fini la saison, bravo.':`Encore ${manque} points pour le palier ${n+1}. ${jour>120?'Il reste peu de temps pour finir : prends ce que tu peux.':`Pour finir la saison : environ ${jour} min de jeu par jour, avec tes missions.`}`;
   const prets=moiOk?S.paliers.filter(libre):[];
   $('s-prendre').hidden=!prets.length; $('s-prendre').textContent=prets.length>1?`Tout récupérer (${prets.length})`:'Récupérer ma récompense'; $('s-prendre').onclick=()=>prendre(prets);
   const P=S.paliers.filter(r=>r.voie==='pass'), ex=P.filter(r=>r.objet);

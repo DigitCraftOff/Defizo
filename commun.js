@@ -533,17 +533,14 @@ async function banniereSaison() {
   if (!zone || !sb) return;
   const { data:s } = await sb.rpc('ma_saison').then(r => r, () => ({}));
   if (!s) return;
-  const pass = s.paliers.filter(r => r.voie === 'pass'), n = Math.min(50, Math.floor(s.points / s.pas));
+  const n = new Set(s.paliers.filter(r => r.seuil <= s.points).map(r => r.palier)).size;
   const a = el('a', 'ban-saison'); a.href = 'saison.html';
   if (s.c1) { a.style.setProperty('--c1', s.c1); a.style.setProperty('--c2', s.c2); }
-  const haut = el('div', 'bs-haut'), texte = el('div'), zo = el('span', 'bs-zo'); zo.setAttribute('aria-hidden', 'true'); zo.innerHTML = persoSVG('zo', s.tenue || {});
-  texte.append(el('small', '', `Encore ${s.jours} jour${s.jours > 1 ? 's' : ''}`), el('strong', '', `Pass ${s.nom}`), el('p', '', `50 paliers, ${nombre(pass.reduce((t, r) => t + r.jetons, 0))} jetons et des tenues exclusives`));
-  haut.append(texte, zo);
-  const lots = el('div', 'bs-lots'); lots.setAttribute('aria-hidden', 'true');
-  for (const r of pass.filter(r => r.objet && r.type !== 'titre' && r.type !== 'cadre')) { const i = el('span'); i.innerHTML = persoSVG('zo', { [r.type]:r.valeur }); lots.append(i); }
-  a.append(haut, lots);
-  if (s.points) { const j = el('div', 'bs-jauge'), i = el('i'); i.style.width = Math.min(100, 2 * s.points / s.pas) + '%'; j.append(i); a.append(el('span', 'bs-palier', `Ton palier : ${n} sur 50`), j); }
-  a.append(el('em', '', s.pass ? 'Voir mes récompenses' : 'Découvrir le pass'));
+  const zo = el('span', 'bs-zo'); zo.setAttribute('aria-hidden', 'true'); zo.innerHTML = persoSVG('zo', s.tenue || {});
+  const texte = el('span', 'bs-texte'), jauge = el('span', 'bs-jauge'), i = el('i');
+  i.style.width = Math.min(100, 2 * n) + '%'; jauge.append(i);
+  texte.append(el('strong', '', `Pass ${s.nom}`), el('small', '', `${s.points ? `Palier ${n} sur 50` : '50 paliers à gagner'}, encore ${s.jours} jour${s.jours > 1 ? 's' : ''}`), jauge);
+  a.append(zo, texte, el('em', '', 'Voir'));
   zone.replaceChildren(a);
 }
 addEventListener('DOMContentLoaded', () => banniereSaison());

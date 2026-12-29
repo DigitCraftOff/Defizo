@@ -665,3 +665,34 @@ body:has(.une) .cloche{background:#00000038}
 .onglets{view-transition-name:barre-bas;transform:translateZ(0)}
 @media(display-mode:standalone){html{height:100%}}
 @media(max-width:760px){input,select,textarea,.outils select{font-size:max(16px,1em)}}
+/* Alignement des boutons et des rubriques. */
+.ligne-ami,#f-ami,#f-signal,.ecrire{align-items:stretch}
+.ligne-ami input,#f-ami input,#f-signal input,.ecrire input{margin:0}
+.ligne-ami button,#f-ami button,#f-signal button,.ecrire button{flex:none;margin:0 0 4px}
+.carte>h2+.liste-amis,.carte>h2+.liste-clans{margin-top:10px}
+.carte>.tete+.note{margin-top:8px}
+.liste-amis .actions{gap:8px}
+@media(max-width:600px){
+  .liste-amis div.ligne:has(>.actions){flex-wrap:wrap}
+  .liste-amis div.ligne>.actions{width:100%;display:flex;flex-wrap:nowrap;justify-content:stretch;padding-bottom:4px}
+  .liste-amis div.ligne>.actions>*{flex:1 1 0;min-width:0;justify-content:center;text-align:center;padding-left:6px;padding-right:6px}
+  .invit .boutons{width:100%;margin:0;padding-bottom:4px}.invit .boutons>*{flex:1}
+  .liste-inviter .invit .boutons{width:auto}
+}
+.puces.onglets-amis{grid-template-columns:repeat(4,minmax(0,auto));justify-content:stretch}
+.puces.onglets-amis button,.puces.onglets-clan button{justify-content:center;text-align:center}
+.puces.onglets-clan button{flex:1 0 auto}
+#critere{gap:6px}#critere button{flex:1 1 auto;justify-content:center;padding-left:8px;padding-right:8px}
+#ensembles button,#onglets-b button{flex:1 0 auto;justify-content:center}
+.carte>h2+form,.carte>h2+.ligne,.carte>h2+div.liste-amis{margin-top:10px}
+.choix .teinte{width:auto;height:auto;aspect-ratio:1;padding:0;min-width:0}
+.choix:has(>.teinte){display:grid;grid-template-columns:repeat(8,minmax(0,40px));gap:6px}
+.carte button:not(.fav):not(.teinte),.carte a.bouton{min-height:36px}
+/* Fenêtre « Inviter des amis » : les boutons restaient à 100 % de large et sortaient du cadre. */
+#k-fiche .liste-inviter .invit button{width:auto;min-width:104px;margin:0 0 4px auto}
+#k-fiche .liste-inviter .bouton{display:flex;justify-content:center}
+.un-clan:has(>.blason):has(>button){flex-wrap:wrap}
+.un-clan>.qui+button{margin-left:auto}.un-clan>button+button{margin-left:0}
+.liste-inviter{overflow-x:hidden}.liste-inviter .invit .qui{min-width:0;overflow-wrap:anywhere}
+.choix:has(>.teinte){grid-template-columns:repeat(4,40px)}
+.article .prix{white-space:nowrap;justify-content:center}@media(max-width:370px){.article{padding-left:4px;padding-right:4px}.article .prix{padding:3px 7px;font-size:12px;gap:3px}.article .prix .ic{width:13px;height:13px}}

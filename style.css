@@ -696,3 +696,11 @@ body:has(.une) .cloche{background:#00000038}
 .liste-inviter{overflow-x:hidden}.liste-inviter .invit .qui{min-width:0;overflow-wrap:anywhere}
 .choix:has(>.teinte){grid-template-columns:repeat(4,40px)}
 .article .prix{white-space:nowrap;justify-content:center}@media(max-width:370px){.article{padding-left:4px;padding-right:4px}.article .prix{padding:3px 7px;font-size:12px;gap:3px}.article .prix .ic{width:13px;height:13px}}
+/* La dernière carte ne doit plus finir sous la barre du bas (iPhone compris). */
+@media(max-width:760px){body{padding-bottom:calc(100px + env(safe-area-inset-bottom))}.onglets{z-index:20}}
+.fil{height:auto;min-height:150px;max-height:min(46vh,460px)}
+.tuiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.tuiles .tuile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;margin:0;padding:12px;min-width:0;background:var(--blanc)}
+.tuiles .tuile small{font-size:13px;color:var(--doux);font-weight:600}
+#k-resume>.plein{width:100%;justify-content:center;margin:0 0 12px}
+.rangs{margin:10px 0}.rangs dt{font-weight:800;margin-top:8px}.rangs dd{margin:0;color:var(--doux);font-size:14px}

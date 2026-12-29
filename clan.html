@@ -18,10 +18,11 @@
 <header class="tete-clan" id="k-tete"></header>
 <nav class="puces onglets-clan" id="k-onglets" aria-label="Rubriques du clan"><button type="button" data-o="discussion">Discussion<em id="k-nl"></em></button><button type="button" data-o="bataille">Bataille<em id="k-nb"></em></button><button type="button" data-o="membres">Membres<em id="k-nd"></em></button><button type="button" data-o="objectif">Objectif</button><button type="button" data-o="recompenses">Récompenses<em id="k-nr"></em></button><button type="button" data-o="records">Records</button><button type="button" data-o="clans">Clans</button></nav>
 <p class="note" id="k-info" role="status"></p>
-<div data-vue="discussion"><section class="carte" id="k-chat"></section></div>
+<div data-vue="discussion"><div id="k-resume"></div><section class="carte" id="k-chat"></section></div>
 <div data-vue="bataille" hidden><div id="k-bataille"></div></div>
 <div data-vue="membres" hidden><section class="carte" id="k-demandes" hidden><h2>Ils veulent entrer</h2><div class="liste-amis" id="k-dl"></div></section>
 <section class="carte"><div class="tete"><h2 id="k-mt"></h2><button type="button" class="plein" id="k-inviter">Inviter des amis</button></div><p class="note">Classés sur les points de la semaine. Touche un membre pour le gérer ou l’ajouter en ami.</p><div class="liste-amis" id="k-membres"></div></section>
+<section class="carte"><h2>Les rangs du clan</h2><dl class="rangs" id="k-rangs"></dl><p class="note" id="k-places"></p></section>
 <section class="carte" id="k-reglages" hidden><h2>Réglages du clan</h2><form id="k-modif"><label>Description<input id="m-desc" maxlength="140" autocomplete="off"></label><div id="m-blason"></div><label class="case"><input type="checkbox" id="m-ouvert"><span>Ouvert à tous</span></label><button class="plein">Enregistrer</button></form></section>
 <button type="button" id="k-quitter">Quitter le clan</button></div>
 <div data-vue="objectif" hidden><section class="carte"><h2>Le coffre de la semaine</h2><p id="k-semaine"></p><div class="jauge grosse"><i id="k-jauge"></i></div><ul class="coffres" id="k-coffres"></ul><p class="note" id="k-moi"></p></section>
@@ -39,10 +40,14 @@
 
 const $=i=>document.getElementById(i), fiche=$('k-fiche'); let clan=null, chat=null, tri='semaine';
 const bouton=(t,c,f)=>{const b=el('button',c,t);b.type='button';b.onclick=f;return b};
-const phrase=e=>e?.code==='P0001'?e.message[0].toUpperCase()+e.message.slice(1)+'.':'Les clans ne sont pas encore disponibles.';
+const phrase=e=>e?.code==='P0001'?e.message[0].toUpperCase()+e.message.slice(1).replace('adjoints','sous-chefs')+'.':'Les clans ne sont pas encore disponibles.';
 const COULEURS=['#2a3bd6','#f0533a','#17a673','#ffc62b','#8b3fd6','#e0479e','#0f9bb8','#12153a'], EMBLEMES=['eclair','coupe','coeur','jeton','cible','cadeau','jeux','cartes','amis','sac','blason'], NIVEAU_EMBLEME={amis:2,sac:3,blason:4};
 let victoires={};
-const ROLES={chef:'Chef',adjoint:'Adjoint',membre:'Membre'}, PALIERS=[[2000,100],[6000,250],[15000,500]];
+const ROLES={chef:'Chef',adjoint:'Sous-chef',membre:'Membre'}, RANGS={ancien:'Vétéran',membre:'Membre',recrue:'Recrue'};
+let rangs=null;
+const titreDe=m=>m.role==='chef'?(clan.embleme==='couronne'?'Fondateur':'Chef'):m.role==='adjoint'?'Sous-chef':RANGS[rangs?.[m.pseudo]]||'Membre';
+const invite=c=>c.ouvert||c.role!=='membre'||c.membres.some(m=>m.moi&&rangs?.[m.pseudo]==='ancien');
+const PALIERS=[[2000,100],[6000,250],[15000,500]];
 const info=t=>{$('k-info').textContent=$('k-info-s').textContent=t||''};
 function blason(c){const b=el('span','blason'); b.style.setProperty('--c',COULEURS[c.couleur]||COULEURS[0]); b.innerHTML=ICONES[c.embleme==='couronne'?'couronne':EMBLEMES.includes(c.embleme)?c.embleme:'eclair']; if(c.embleme==='couronne')b.classList.add('fondateur'); return b}
 const sceau=c=>c.embleme==='couronne'?[el('span','sceau','Clan fondateur')]:[];
@@ -90,24 +95,40 @@ addEventListener('hashchange',()=>{if(clan)onglet(location.hash.slice(1))});
 
 function membre(m){
   const d=el('button','ligne'+(m.en_ligne?' la':'')), f=el('span','portrait'), t=el('span','qui'); d.type='button'; f.innerHTML=persoSVG(m.avatar,m.perso);
-  t.append(el('b','',m.pseudo+(m.moi?' (toi)':'')),el('small','',`${ROLES[m.role]}, niv. ${m.niveau}, ${enLigneDepuis(m).toLowerCase()}`));
+  t.append(el('b','',m.pseudo+(m.moi?' (toi)':'')),el('small','',`${titreDe(m)}, niv. ${m.niveau}, ${enLigneDepuis(m).toLowerCase()}`));
   const p=el('span','pts'); p.append(el('b','',nombre(m.semaine)),el('small','',`${nombre(m.points)} en tout`)); d.append(f,t,p); d.onclick=()=>gerer(m); return d;
 }
 function gerer(m){
   if(m.moi)return;
   const faire=async(a,q)=>{if(q&&!confirm(q))return; fiche.close(); const r=await appeler('gerer_membre',{p_pseudo:m.pseudo,p_action:a}); if(r.ok)charger()};
   const l=[bouton('Ajouter en ami','plein',async()=>{fiche.close(); const r=await appeler('ajouter_ami',{p_pseudo:m.pseudo}); if(r.ok)info('Demande d’ami envoyée à '+m.pseudo+'.')})];
-  if(clan.role==='chef'){l.push(m.role==='adjoint'?bouton('Retirer le rôle d’adjoint','',()=>faire('membre')):bouton('Nommer adjoint','',()=>faire('adjoint')),
+  if(rangs&&(clan.role==='chef'||(clan.role==='adjoint'&&m.role==='membre')))for(const [k,n] of Object.entries(RANGS)){
+    if(m.role==='membre'&&(rangs[m.pseudo]||'membre')===k)continue;
+    l.push(bouton(`Passer ${n.toLowerCase()}`,'',async()=>{fiche.close(); const r=await appeler('nommer_rang',{p_pseudo:m.pseudo,p_rang:k}); if(r.ok)charger()}))}
+  if(clan.role==='chef'){l.push(...(m.role==='adjoint'?(rangs?[]:[bouton('Retirer le rôle de sous-chef','',()=>faire('membre'))]):[bouton('Nommer sous-chef','',()=>faire('adjoint'))]),
     bouton('Donner la place de chef','',()=>faire('chef',`Donner la place de chef à ${m.pseudo} ?`)))}
   if(clan.role==='chef'||(clan.role==='adjoint'&&m.role==='membre'))l.push(bouton('Exclure du clan','',()=>faire('exclure',`Exclure ${m.pseudo} ?`)));
-  fiche.replaceChildren(el('h2','',m.pseudo),...l,bouton('Fermer','',()=>fiche.close())); fiche.showModal();
+  fiche.replaceChildren(el('h2','',m.pseudo),el('p','note',titreDe(m)),...l,bouton('Fermer','',()=>fiche.close())); fiche.showModal();
+}
+function resume(c){
+  const enLigne=c.membres.filter(m=>m.en_ligne||m.moi).length, but=(PALIERS.find(p=>c.semaine<p[0])||PALIERS[2])[0];
+  const tuile=(titre,texte,o)=>{const b=bouton('','tuile',()=>onglet(o)); b.append(el('b','',titre),el('small','',texte)); return b};
+  const g=el('div','tuiles');
+  g.append(tuile(`${c.membres.length} membre${c.membres.length>1?'s':''}`,`${enLigne} en ligne, ${c.places} places`,'membres'),
+    tuile('Coffre',`${nombre(c.semaine)} / ${nombre(but)} points`,'objectif'),tuile('Bataille','Affronter un clan','bataille'),tuile('Récompenses','Titres et objets','recompenses'));
+  const l=[g]; if(invite(c))l.push(bouton('Inviter des amis','plein gros',inviter));
+  $('k-resume').replaceChildren(...l);
 }
 function peindre(){
   const c=clan, t=el('div');
   t.append(el('h1','',c.nom),...sceau(c),el('p','',`[${c.sigle}] Niveau ${c.niveau}, ${c.membres.length}/${c.places} membres`)); if(c.description)t.append(el('p','desc',c.description));
   $('k-tete').replaceChildren(blason(c),t);
   $('k-mt').textContent=`Membres (${c.membres.length})`; $('k-membres').replaceChildren(...c.membres.map(membre));
-  $('k-inviter').hidden=!(c.ouvert||c.role!=='membre');
+  $('k-inviter').hidden=!invite(c);
+  $('k-rangs').replaceChildren(...[[c.embleme==='couronne'?'Fondateur':'Chef','Dirige le clan : réglages, sous-chefs, rangs.'],['Sous-chef','Accepte les demandes, donne les rangs, lance les batailles.'],
+    ['Vétéran','Un membre de confiance : il peut inviter ses amis.'],['Membre','Joue, discute et participe aux batailles.'],['Recrue','Le rang d’arrivée dans le clan.']].flatMap(([a,b])=>[el('dt','',a),el('dd','',b)]));
+  const libres=c.places-c.membres.length; $('k-places').textContent=libres>0?`Il reste ${libres} place${libres>1?'s':''} dans le clan.`:'Le clan est complet.';
+  resume(c);
   $('k-inviter').onclick=inviter;
   $('k-demandes').hidden=!c.demandes.length; $('k-nd').textContent=c.demandes.length||'';
   $('k-dl').replaceChildren(...c.demandes.map(x=>{const d=el('div','ligne'), f=el('span','portrait'), q=el('div','qui'), a=el('div','actions'); f.innerHTML=persoSVG(x.avatar,x.perso);
@@ -155,7 +176,7 @@ async function batailles(){
     l.push(carte(`Bataille en cours, encore ${reste(e.reste)}`,score,...manches,el('p','note',e.peut_jouer?'Chaque manche additionne les 3 meilleurs scores de chaque clan. Le clan qui gagne le plus de manches l’emporte.':'Tu es arrivé après le début : tu joueras la prochaine.')));
   }
   if(b.defis.length)l.push(carte('Défis',...b.defis.map(ligneDefi)));
-  if(!e){const a=carte('Lancer une bataille',el('p','',clan.role==='membre'?'Le chef et les adjoints peuvent défier un autre clan.':'Choisis un clan dans le classement et touche « Défier ». La bataille dure 48 heures, sur 3 jeux tirés au sort.'));
+  if(!e){const a=carte('Lancer une bataille',el('p','',clan.role==='membre'?'Le chef et les sous-chefs peuvent défier un autre clan.':'Choisis un clan dans le classement et touche « Défier ». La bataille dure 48 heures, sur 3 jeux tirés au sort.'));
     if(clan.role!=='membre')a.append(bouton('Choisir un adversaire','plein',()=>onglet('clans'))); l.push(a)}
   if(b.passees.length){const h=b.passees.map(p=>{const li=el('li'), d=el('div'), res=p.ecart>0?'Victoire':p.ecart<0?'Défaite':'Égalité';
       d.append(el('b','',`${res} contre ${p.nom}`),el('small','',p.joue?(p.pris?'Récompense prise':`${p.ecart>0?200:p.ecart<0?50:100} jetons à prendre`):'Tu n’as pas joué')); li.append(d);
@@ -196,6 +217,7 @@ async function charger(){
   const r=await appeler('mon_clan'); if(!r.ok){$('k-sans').hidden=true; $('k-avec').hidden=true; $('k-hors').hidden=false; $('k-pourquoi').textContent='Les clans ne sont pas encore disponibles.'; return}
   clan=r.data; $('k-sans').hidden=!!clan; $('k-avec').hidden=!clan; invitations();
   if(!clan){chat?.arreter(); chat=null; annuaire(); return}
+  {const {data,error}=await sb.rpc('rangs_clan'); rangs=error?null:data}
   peindre(); await batailles(); await recompenses();
   if(!chat){$('m-desc').value=clan.description; $('m-ouvert').checked=clan.ouvert; const v=choixBlason($('m-blason'),{embleme:clan.embleme,couleur:clan.couleur});
     $('k-modif').onsubmit=async e=>{e.preventDefault(); const x=await appeler('modifier_clan',{p_description:$('m-desc').value,p_ouvert:$('m-ouvert').checked,p_embleme:v.embleme,p_couleur:v.couleur}); if(x.ok){info('Enregistré.'); charger()}};

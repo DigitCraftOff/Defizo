@@ -35,7 +35,7 @@ page('index.html','Jeux','''<div class="journee" id="journee" hidden>
 <a class="reprendre" id="reprendre" hidden><img alt=""><div><small>Reprendre</small><b></b><span></span></div><em class="bouton plein">Jouer</em></a>
 <section class="parcours" id="parcours" aria-labelledby="p-titre"><div class="p-tete"><h2 id="p-titre">Le parcours du jour</h2><p id="p-etat"></p></div><ol id="p-jeux"></ol></section>
 <a class="ban-tournoi" id="ban-tournoi" href="defis.html"><img id="bt-img" alt=""><span><b id="bt-nom"></b><small>Tournoi de la semaine : une couronne à gagner</small></span></a>
-<a class="carte lien-saison" href="saison.html"><b>Saison Grand froid</b><span>Joue, monte les paliers, gagne des tenues d’hiver</span></a>
+<a class="carte lien-saison" href="saison.html"><b>Saison Grand froid</b><span>Joue, monte les paliers, des jetons et des tenues d’hiver à gagner</span></a>
 <div class="familles" id="familles"></div>
 <div class="tete" id="liste"><h2 id="titre-liste">Tous les jeux</h2><div class="puces" id="filtres"></div></div>
 <div class="outils"><input class="chercher" id="chercher" type="search" placeholder="Chercher un jeu" aria-label="Chercher un jeu" autocomplete="off"><select id="tri" aria-label="Ranger les jeux"><option value="famille">Par famille</option><option value="az">De A à Z</option><option value="records">Mes records d’abord</option></select><button type="button" id="hasard">Au hasard</button></div>
@@ -208,7 +208,7 @@ aller_a(0); leParcours(); saison(); addEventListener('pageshow',e=>{if(e.persist
 
 # ---------- Défis : cadeau, missions, récompenses ----------
 page('defis.html','Défis','''<div class="titre-zo"><div><h1>Défis</h1><p class="sous" id="etat">Chargement…</p></div><span id="zo"></span></div>
-<a class="carte lien-saison" href="saison.html"><b>Saison Grand froid</b><span>Joue, monte les paliers, gagne des tenues d’hiver</span></a>
+<a class="carte lien-saison" href="saison.html"><b>Saison Grand froid</b><span>Joue, monte les paliers, des jetons et des tenues d’hiver à gagner</span></a>
 <section class="carte tournoi" id="tournoi"><div class="tournoi-tete"><img id="to-img" alt=""><div><h2>Tournoi de la semaine</h2><p id="to-nom"></p><small id="to-reste"></small></div><a class="bouton plein" id="to-jouer" href="#">Jouer</a></div>
 <div class="recompense" id="to-prix" hidden><p id="to-resultat"></p><button type="button" class="plein" id="to-prendre">Prendre ma récompense</button></div>
 <p class="note">Ton meilleur score de la semaine compte, même sous ton record. 1er : 500 jetons, couronne et titre Champion. 2e et 3e : 350 et 250 jetons, et la couronne. Tous les joueurs : 80 jetons et le fanion.</p><div class="roi" id="to-roi" hidden></div><div id="to-liste"></div></section>
@@ -278,7 +278,7 @@ BOUTIQUE_CORPS='''<h1>Boutique</h1><p class="sous" id="etat">Chargement…</p><d
 <div class="essayage" id="essayage" hidden><span id="e-av"></span><div><b id="e-nom"></b><small id="e-info"></small></div><button id="e-action"></button></div>
 <section id="legendes" aria-labelledby="t-leg"><h2 id="t-leg">Les légendaires</h2><p>Des skins animés et des montures rares, à gagner en jouant.</p><div class="rail-leg" id="rail-leg"></div></section><div class="puces" id="ensembles"></div><div class="puces" id="onglets-b" role="tablist"></div><p class="note" id="collection"></p>
 <div class="grille-b" id="rayon"></div>
-<p class="note" style="margin-top:20px">Les jetons se gagnent en jouant et ne s’achètent pas. Les articles payés par carte sont décoratifs : ils ne donnent aucun avantage dans les classements.</p></div>
+<p class="note" style="margin-top:20px">Les jetons se gagnent en jouant ; le pass de saison en ajoute à ses paliers. Les articles payés par carte ne donnent aucun avantage dans les jeux.</p></div>
 <div class="feuille" id="feuille" hidden><form><h2 id="p-nom"></h2><p id="p-prix"></p><p class="note" id="p-info"></p>
 <label class="case" id="p-case"><input type="checkbox" id="p-accord" required><span>J’accepte les <a href="cgv.html" target="_blank">conditions de vente</a>. Je veux l’article tout de suite et je renonce à mon droit de rétractation. J’ai 18 ans, ou l’accord d’un parent.</span></label>
 <button class="plein gros" id="p-payer">Payer par carte</button><button type="button" id="p-fermer">Fermer</button></form></div>'''
@@ -828,16 +828,16 @@ page('conditions.html','Conditions','''<h1>Conditions et confidentialité</h1>
 <p>Si tu utilises les clans ou les messages, Playzo enregistre ton clan, les points que tu lui apportes et tes messages. Un message de clan est visible des membres du clan, un message privé de son destinataire ; ils sont effacés au bout de 30 jours. Un message signalé peut être lu par l’éditeur. Ces données servent à faire fonctionner ton compte et les classements, et à repérer les scores impossibles : ceux-ci sont mis de côté et vérifiés par l’éditeur, qui peut suspendre un compte en cas de triche. Tes amis acceptés voient aussi si tu es en ligne ou depuis quand tu ne l’es plus, et ta fiche. Ton pseudo, ton personnage, tes records et ton temps de jeu sont visibles des autres joueurs. Elles sont gardées jusqu’à la suppression de ton compte, que tu peux faire toi-même depuis la page Profil.</p>
 <p>Tu peux demander à consulter, corriger, récupérer ou effacer tes données, ou t’opposer à leur traitement, en écrivant à <a href="mailto:contact@digitcraft.fr">contact@digitcraft.fr</a>. Si la réponse ne te convient pas, tu peux saisir la CNIL (cnil.fr).</p>
 <p>Playzo n’affiche pas de publicité. Le site garde sur ton appareil ce qu’il faut pour fonctionner : connexion, records, favoris.</p></section>
-<section class="carte texte"><h2>Règles</h2><p>Le jeu est gratuit. Les jetons se gagnent en jouant, ne s’achètent pas et n’ont aucune valeur en argent. <span id="c-vente">Playzo ne vend rien pour le moment.</span> Choisis un pseudo correct : un compte qui triche ou qui insulte peut être retiré des classements. Dans les discussions : pas d’insultes, pas de harcèlement, pas de liens, et ne donne jamais ton adresse, ton numéro, ton école ou tes mots de passe. Un message gênant se signale en le touchant. Si tu as moins de 15 ans, demande l’accord d’un parent avant de créer un compte.</p>
+<section class="carte texte"><h2>Règles</h2><p>Le jeu est gratuit. Les jetons se gagnent en jouant (le pass de saison, payant, en ajoute à ses paliers) et n’ont aucune valeur en argent. <span id="c-vente">Playzo ne vend rien pour le moment.</span> Choisis un pseudo correct : un compte qui triche ou qui insulte peut être retiré des classements. Dans les discussions : pas d’insultes, pas de harcèlement, pas de liens, et ne donne jamais ton adresse, ton numéro, ton école ou tes mots de passe. Un message gênant se signale en le touchant. Si tu as moins de 15 ans, demande l’accord d’un parent avant de créer un compte.</p>
 <h2>Contact</h2><p>Une question ou un problème : <a href="mailto:contact@digitcraft.fr">contact@digitcraft.fr</a>.</p></section>''',r'''
 if(venteOuverte()){const v=document.getElementById('c-vente'), a=el('a','','conditions de vente'); a.href='cgv.html';
-  v.textContent='La boutique propose aussi des articles décoratifs payants : voir les '; v.append(a,'. Les achats sont enregistrés avec leur date, leur montant et ta référence de paiement ; la carte est traitée par Stripe.')}''')
+  v.textContent='La boutique propose aussi des articles payants et un pass de saison : voir les '; v.append(a,'. Les achats sont enregistrés avec leur date, leur montant et ta référence de paiement ; la carte est traitée par Stripe.')}''')
 
 # ---------- Conditions de vente ----------
 page('cgv.html','Conditions de vente','''<h1>Conditions de vente</h1><p class="sous" id="v-etat"></p>
 <section class="carte texte"><h2>Vendeur</h2><p>Julien Larrazet, entrepreneur individuel (EI), sous le nom Digitcraft, 47 impasse des Champs, 40090 Bascons. SIRET 895 269 389 00014. E-mail : <a href="mailto:contact@digitcraft.fr">contact@digitcraft.fr</a>.</p></section>
-<section class="carte texte"><h2>Ce qui est vendu</h2><p>Des articles numériques qui décorent ton profil sur Playzo : avatars, cadres, fonds et titres, seuls ou en pack. Ils ne donnent aucun avantage de jeu et ne contiennent pas de jetons. Ils sont liés à ton compte, sans valeur en argent, et ne se revendent ni ne s’échangent. Il n’y a ni tirage au sort ni abonnement. Jouer reste gratuit.</p>
-<h2>Pass de saison</h2><p>Le pass débloque des récompenses décoratives pendant la saison dont les dates sont affichées sur la page Saison. Il se paie une seule fois, sans renouvellement. Les récompenses se gagnent en jouant : un palier non atteint à la fin de la saison n’est plus accessible.</p>
+<section class="carte texte"><h2>Ce qui est vendu</h2><p>Des articles numériques qui décorent ton profil sur Playzo : avatars, cadres, fonds et titres, seuls ou en pack. Ils ne donnent aucun avantage de jeu et ne contiennent pas de jetons (le pass de saison est décrit plus bas). Ils sont liés à ton compte, sans valeur en argent, et ne se revendent ni ne s’échangent. Il n’y a ni tirage au sort ni abonnement. Jouer reste gratuit.</p>
+<h2>Pass de saison</h2><p>Le pass débloque, pendant la saison dont les dates sont affichées sur la page Saison, des récompenses décoratives et des jetons, la monnaie du jeu, dont les quantités sont affichées palier par palier. Les jetons servent dans la boutique, y compris pour les recharges d’éclairs qui doublent l’XP ; ils ne se convertissent pas en argent. Il se paie une seule fois, sans renouvellement. En cas de remboursement, les récompenses et jetons du pass sont retirés. Les récompenses se gagnent en jouant : un palier non atteint à la fin de la saison n’est plus accessible.</p>
 <h2>Prix et paiement</h2><p>Les prix sont en euros, toutes taxes comprises, affichés avant le paiement. <span id="v-tva"></span> Le paiement se fait en une fois sur la page sécurisée de Stripe : Playzo ne voit jamais ta carte.</p>
 <h2>Commande et livraison</h2><p>Tu choisis un article, tu coches la case, tu paies : l’article arrive aussitôt dans ta collection. Tu reçois par e-mail la confirmation de ton achat, et tu le retrouves dans « Mes achats » sur la page Profil.</p>
 <h2>Droit de rétractation</h2><p>Un achat en ligne ouvre en principe un délai de rétractation de 14 jours. Pour un contenu numérique livré immédiatement, ce droit s’éteint si tu demandes la livraison tout de suite et reconnais le perdre (article L221-28, 13° du Code de la consommation). C’est la case à cocher avant de payer. Sans la cocher, l’achat n’est pas possible.</p>
@@ -896,46 +896,62 @@ $('m-suspendre').onsubmit=e=>{e.preventDefault(); const p=$('m-pseudo').value.tr
   onglet('stats'); charger();
 })();''')
 
-page('saison.html','Saison','''<h1>Grand froid</h1><p class="sous" id="s-etat">Chargement…</p>
-<div id="s-tout" hidden><section class="carte saison-moi"><span id="s-zo" class="scene"></span><div><h2 id="s-palier"></h2><div class="jauge"><i id="s-jauge"></i></div><p class="note" id="s-reste"></p></div></section>
-<section class="carte" id="s-offre"><h2>Pass Grand froid</h2><p>Six récompenses d’hiver en plus, dont le manchot, le blizzard et la luge. Il vaut pour cette saison, et ce que tu débloques reste à toi. Les paliers déjà atteints comptent.</p><button type="button" class="plein" id="s-acheter"></button><p class="note" id="s-info" role="status"></p></section>
-<ol class="paliers" id="s-paliers"></ol>
-<p class="note">Chaque point d’XP gagné en jouant ou en réussissant des défis est un point de saison.</p></div>''',r'''
+page('saison.html','Saison','''<header class="s-hero"><div><h1>Grand froid</h1><p id="s-etat">Chargement…</p></div><span id="s-zo" class="scene" aria-hidden="true"></span></header>
+<div id="s-tout" hidden>
+<section class="carte s-moi"><div class="ligne"><h2 id="s-palier"></h2><span class="note" id="s-points"></span></div><div class="s-crans" id="s-crans" aria-hidden="true"></div><p id="s-reste"></p><button type="button" class="plein" id="s-prendre" hidden></button></section>
+<section class="s-offre" id="s-offre"><h2>Pass Grand froid</h2><div class="s-gros"><p><b id="s-jetons"></b><span>jetons à gagner</span></p><p><b id="s-nb"></b><span>récompenses exclusives</span></p></div><ul id="s-exclus"></ul><button type="button" class="plein gros" id="s-acheter"></button><p class="s-petit" id="s-info" role="status"></p></section>
+<p class="s-actif" id="s-actif" hidden>Ton pass est actif : chaque palier te donne deux récompenses.</p>
+<section class="carte"><h2>Comment ça marche</h2><ol class="s-regles"><li><b>Joue</b> à n’importe quel jeu : 1 point d’XP gagné = 1 point de saison.</li><li><b>Monte</b> d’un palier tous les 300 points.</li><li><b>Récupère</b> tes récompenses. Ce que tu prends reste à toi.</li></ol></section>
+<div class="s-entete" aria-hidden="true"><span></span><b>Gratuit</b><b class="or">Avec le pass</b></div>
+<ol class="paliers" id="s-paliers"></ol></div>''',r'''
 const $=i=>document.getElementById(i);
 let S=null, occupe=false;
 const euros=c=>(c/100).toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
-function apercu(r){
-  if(!r.objet){const s=el('span','gain'); s.innerHTML=ICONES.jeton; return s}
-  const s=el('span','gain'+(r.type==='titre'?' titre':''));
-  if(r.type==='titre')s.textContent='Aa'; else s.innerHTML=persoSVG('zo',{[r.type]:r.valeur}); return s;
+const nomDe=r=>r.type==='titre'?`Titre « ${r.nom} »`:r.nom;
+function dessin(r){
+  const s=el('span','gain'+(r.objet&&r.type==='titre'?' titre':''));
+  if(!r.objet)s.innerHTML=ICONES.jeton; else if(r.type==='titre')s.textContent='Aa'; else s.innerHTML=persoSVG('zo',{[r.type]:r.valeur}); return s;
 }
-function lot(r,atteint){
-  const d=el('div','lot '+r.voie+(r.pris?' pris':'')), n=el('b','',r.objet?(r.type==='titre'?`Titre « ${r.nom} »`:r.nom):`${r.jetons} jetons`);
-  const b=el('button',''); b.type='button';
-  if(r.pris){b.textContent='Obtenu'; b.disabled=true}
-  else if(r.voie==='pass'&&!S.pass){b.textContent='Pass'; b.disabled=true}
-  else if(!atteint){b.textContent='Bientôt'; b.disabled=true}
-  else{b.textContent='Prendre'; b.className='plein'; b.onclick=async()=>{ if(occupe)return; occupe=true;
-    const {error}=await sb.rpc('prendre_palier',{p_palier:r.palier,p_voie:r.voie}); occupe=false;
-    if(!error)fete('C’est à toi',[n.textContent],'coupe'); charger()}}
-  d.append(apercu(r),n,b); return d;
+const atteints=()=>Math.min(10,Math.floor(S.points/S.pas));
+const libre=r=>!r.pris&&r.palier<=atteints()&&(r.voie==='libre'||S.pass);
+async function prendre(liste){
+  if(occupe)return; occupe=true; const eu=[]; let jetons=0;
+  for(const r of liste){ const {error}=await sb.rpc('prendre_palier',{p_palier:r.palier,p_voie:r.voie}); if(error)continue; jetons+=r.jetons; if(r.objet)eu.push(nomDe(r)) }
+  occupe=false;
+  if(jetons)eu.unshift(`${nombre(jetons)} jetons`);
+  if(eu.length)fete('C’est à toi',eu,'coupe');
+  charger();
+}
+function lot(r){
+  const ferme=r.voie==='pass'&&!S.pass, pret=libre(r);
+  const d=el('div','lot '+r.voie+(r.pris?' pris':'')+(pret?' pret':''));
+  d.append(dessin(r)); if(r.objet)d.append(el('b','',nomDe(r))); if(r.jetons)d.append(el('b',r.objet?'plus':'',(r.objet?'+ ':'')+nombre(r.jetons)+' jetons'));
+  if(pret){const b=el('button','plein','Prendre'); b.type='button'; b.onclick=()=>prendre([r]); d.append(b)}
+  else d.append(el('small','',r.pris?'✓ Obtenu':ferme?'🔒 Pass':'Palier '+r.palier));
+  return d;
 }
 async function charger(){
   const {data,error}=await sb.rpc('ma_saison');
   if(error||!data){$('s-etat').textContent=error?'La saison n’est pas encore disponible.':'Aucune saison en cours. La prochaine arrive.'; $('s-tout').hidden=true; return}
   S=data; $('s-tout').hidden=false;
   $('s-etat').textContent=`Encore ${S.jours} jour${S.jours>1?'s':''}, jusqu’au ${new Date(S.fin+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}.`;
-  const max=Math.max(...S.paliers.map(p=>p.palier)), n=Math.min(max,Math.floor(S.points/S.pas));
-  $('s-palier').textContent=`Palier ${n} sur ${max}`;
-  $('s-jauge').style.width=(n===max?100:100*(S.points%S.pas)/S.pas)+'%';
-  $('s-reste').textContent=n===max?'Saison terminée, bravo.':`Encore ${S.pas-S.points%S.pas} points avant le palier ${n+1}.`;
-  $('s-zo').innerHTML=persoSVG('zo',{chapeau:'chapka',compagnon:'manchot',aura:'blizzard'});
-  $('s-offre').hidden=S.pass;
-  const vente=venteOuverte();
-  $('s-acheter').textContent=vente?euros(S.prix):euros(S.prix)+', bientôt'; $('s-acheter').disabled=!vente;
-  $('s-info').textContent=vente?'Payé une seule fois, sans abonnement. Moins de 18 ans : demande à un parent.':'Le paiement par carte n’est pas encore ouvert.';
-  $('s-paliers').replaceChildren(...Array.from({length:max},(_,i)=>{const p=i+1, li=el('li',p<=n?'atteint':''); li.append(el('span','num',p)); const v=el('div','voies'); v.append(...S.paliers.filter(x=>x.palier===p).map(x=>lot(x,p<=n))); li.append(v); return li}));
+  const max=10, n=atteints(), manque=S.pas-S.points%S.pas;
+  $('s-palier').textContent=`Palier ${n} sur ${max}`; $('s-points').textContent=`${nombre(S.points)} points`;
+  $('s-crans').replaceChildren(...Array.from({length:max},(_,i)=>{const c=el('i'), f=el('b'); f.style.width=Math.max(0,Math.min(100,(S.points-i*S.pas)/S.pas*100))+'%'; c.append(f); return c}));
+  const jour=Math.ceil((max*S.pas-S.points)/S.jours/10);
+  $('s-reste').textContent=n===max?'Tu as fini la saison, bravo.':`Encore ${manque} points pour le palier ${n+1}, soit environ ${Math.ceil(manque/10)} min de jeu. Avec ${jour} min par jour, tu finis la saison.`;
+  const prets=S.paliers.filter(libre);
+  $('s-prendre').hidden=!prets.length; $('s-prendre').textContent=prets.length>1?`Tout récupérer (${prets.length})`:'Récupérer ma récompense'; $('s-prendre').onclick=()=>prendre(prets);
+  const P=S.paliers.filter(r=>r.voie==='pass'), ex=P.filter(r=>r.objet);
+  $('s-offre').hidden=S.pass; $('s-actif').hidden=!S.pass;
+  $('s-jetons').textContent=nombre(P.reduce((t,r)=>t+r.jetons,0)); $('s-nb').textContent=ex.length;
+  $('s-exclus').replaceChildren(...ex.map(r=>{const li=el('li'); li.append(dessin(r),el('span','',nomDe(r))); return li}));
+  const vente=venteOuverte(), deja=P.filter(r=>r.palier<=n).reduce((t,r)=>t+r.jetons,0);
+  $('s-acheter').textContent=vente?`Prendre le pass, ${euros(S.prix)}`:`${euros(S.prix)}, bientôt disponible`; $('s-acheter').disabled=!vente;
+  $('s-info').textContent=(deja?`Tes paliers déjà atteints comptent : ${nombre(deja)} jetons t’attendent. `:'Les jetons et les récompenses se débloquent en montant les paliers. ')+(vente?'Payé une seule fois, sans abonnement. Moins de 18 ans : demande à un parent.':'Le paiement par carte n’est pas encore ouvert.');
+  $('s-paliers').replaceChildren(...Array.from({length:max},(_,i)=>{const p=i+1, li=el('li',p<=n?'atteint':p===n+1?'suivant':''); li.append(el('span','num',p),...['libre','pass'].map(v=>lot(S.paliers.find(x=>x.palier===p&&x.voie===v)))); return li}));
 }
+$('s-zo').innerHTML=persoSVG('zo',{chapeau:'chapka',compagnon:'manchot',aura:'blizzard',monture:'luge'});
 $('s-acheter').onclick=()=>{location.href='boutique.html?pass='+S.pass_objet};
 (async()=>{
   const {pseudo}=await moi().catch(()=>({}));

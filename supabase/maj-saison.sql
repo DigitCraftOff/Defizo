@@ -275,9 +275,26 @@ insert into public.saisons values ('hiver2027','Grand froid','2026-12-29','2027-
 create table if not exists public.saison_paliers (saison text not null references public.saisons(id) on delete cascade, palier int not null, voie text not null check (voie in ('libre','pass')),
   jetons int not null default 0, objet text references public.objets(id), primary key (saison, palier, voie));
 insert into public.saison_paliers values
- ('hiver2027',1,'libre',100,null), ('hiver2027',2,'libre',100,null), ('hiver2027',3,'libre',150,null), ('hiver2027',4,'libre',150,null), ('hiver2027',5,'libre',0,'t_givre'),
- ('hiver2027',6,'libre',150,null), ('hiver2027',7,'libre',200,null), ('hiver2027',8,'libre',200,null), ('hiver2027',9,'libre',250,null), ('hiver2027',10,'libre',0,'k_bonhomme'),
- ('hiver2027',1,'pass',0,'t_flocon'), ('hiver2027',3,'pass',0,'h_chapka'), ('hiver2027',5,'pass',0,'k_manchot'), ('hiver2027',7,'pass',0,'x_blizzard'), ('hiver2027',8,'pass',0,'t_yeti'), ('hiver2027',10,'pass',0,'m_luge')
+ ('hiver2027',1,'libre',100,null),
+ ('hiver2027',2,'libre',100,null),
+ ('hiver2027',3,'libre',150,null),
+ ('hiver2027',4,'libre',150,null),
+ ('hiver2027',5,'libre',0,'t_givre'),
+ ('hiver2027',6,'libre',150,null),
+ ('hiver2027',7,'libre',200,null),
+ ('hiver2027',8,'libre',200,null),
+ ('hiver2027',9,'libre',250,null),
+ ('hiver2027',10,'libre',0,'k_bonhomme'),
+ ('hiver2027',1,'pass',150,'t_flocon'),
+ ('hiver2027',2,'pass',200,null),
+ ('hiver2027',3,'pass',150,'h_chapka'),
+ ('hiver2027',4,'pass',250,null),
+ ('hiver2027',5,'pass',200,'k_manchot'),
+ ('hiver2027',6,'pass',250,null),
+ ('hiver2027',7,'pass',200,'x_blizzard'),
+ ('hiver2027',8,'pass',300,'t_yeti'),
+ ('hiver2027',9,'pass',300,null),
+ ('hiver2027',10,'pass',500,'m_luge')
   on conflict (saison, palier, voie) do update set jetons = excluded.jetons, objet = excluded.objet;
 create table if not exists public.saison_points (saison text not null references public.saisons(id) on delete cascade, joueur uuid not null references public.profils(id) on delete cascade, points int not null default 0, primary key (saison, joueur));
 create table if not exists public.saison_prises (saison text not null references public.saisons(id) on delete cascade, joueur uuid not null references public.profils(id) on delete cascade,
@@ -328,6 +345,22 @@ begin
   if p.objet is not null then insert into possessions (joueur, objet) values (moi, p.objet) on conflict do nothing; end if;
 end $$;
 
-revoke execute on function public.compter_saison(), public.ma_saison(), public.prendre_palier(int,text) from public, anon, authenticated;
+-- Pass remboursé (la possession est retirée) : les récompenses du pass repartent avec lui.
+create or replace function public.retirer_saison() returns trigger language plpgsql security definer set search_path = public as $$
+declare s record; total int;
+begin
+  for s in select id from saisons where pass_objet = old.objet loop
+    select coalesce(sum(p.jetons), 0) into total from saison_prises x join saison_paliers p on p.saison = x.saison and p.palier = x.palier and p.voie = x.voie
+      where x.saison = s.id and x.joueur = old.joueur and x.voie = 'pass';
+    update profils set pieces = greatest(0, pieces - total) where id = old.joueur;
+    delete from possessions where joueur = old.joueur and objet in (select objet from saison_paliers where saison = s.id and voie = 'pass' and objet is not null);
+    delete from saison_prises where saison = s.id and joueur = old.joueur and voie = 'pass';
+  end loop;
+  return null;
+end $$;
+drop trigger if exists possessions_saison on public.possessions;
+create trigger possessions_saison after delete on public.possessions for each row execute function public.retirer_saison();
+
+revoke execute on function public.retirer_saison(), public.compter_saison(), public.ma_saison(), public.prendre_palier(int,text) from public, anon, authenticated;
 grant execute on function public.ma_saison(), public.prendre_palier(int,text) to authenticated;
 commit;

@@ -1,6 +1,7 @@
 # Ouvrir le paiement par carte
 
-Vendus : uniquement des articles décoratifs (packs et avatars). Aucun jeton, aucun avantage de jeu.
+Vendus : uniquement des articles décoratifs (packs et avatars). Aucun jeton, aucun avantage de jeu. S’y ajoute le pass de saison (récompenses et jetons gagnés en montant les paliers).
+
 
 ## 1. Avant tout (démarches)
 - Activité déclarée qui permet de vendre (ton entreprise individuelle : vérifie que le code d'activité couvre la vente de contenus numériques).

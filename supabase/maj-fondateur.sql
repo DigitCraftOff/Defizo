@@ -1,4 +1,4 @@
--- Playzo : le clan fondateur « Légendes » (LGDS), chef Kiyata. À passer après maj-notifs.sql. Peut être relancé.
+-- Playzo : le clan fondateur « Légendes » (LGDS), chef Kiyataa. À passer après maj-notifs.sql. Peut être relancé.
 begin;
 -- La couronne est réservée au clan fondateur : seul ce fichier peut la poser, et elle reste.
 create or replace function public.embleme_permis() returns trigger
@@ -29,11 +29,11 @@ end $$;
 do $$
 declare k uuid; c bigint; mien bigint;
 begin
-  select id into k from profils where lower(pseudo) = 'kiyata';
-  if k is null then raise exception 'Aucun joueur au pseudo Kiyata : vérifie l’orthographe dans la page Profil.'; end if;
+  select id into k from profils where lower(pseudo) = 'kiyataa';
+  if k is null then raise exception 'Aucun joueur au pseudo Kiyataa : vérifie l’orthographe dans la page Profil.'; end if;
   select id into c from clans where lower(sigle) = 'lgds' or lower(nom) = lower('Légendes') limit 1;
   select clan into mien from clan_membres where joueur = k;
-  if mien is not null and mien is distinct from c then raise exception 'Kiyata est déjà dans un autre clan : quitte-le sur le site, puis relance.'; end if;
+  if mien is not null and mien is distinct from c then raise exception 'Kiyataa est déjà dans un autre clan : quitte-le sur le site, puis relance.'; end if;
   if c is null then
     insert into clans(nom, sigle, embleme, couleur, description, ouvert, chef)
       values ('Légendes', 'LGDS', 'couronne', 7, 'Le clan fondateur de Playzo.', false, k) returning id into c;

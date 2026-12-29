@@ -14,6 +14,7 @@
 <div class="outils"><input class="chercher" id="chercher" type="search" placeholder="Chercher un jeu" aria-label="Chercher un jeu" autocomplete="off"><select id="tri" aria-label="Ranger les jeux"><option value="famille">Par famille</option><option value="az">De A à Z</option><option value="records">Mes records d’abord</option></select><button type="button" id="hasard">Au hasard</button></div>
 <div id="rayons"></div>
 <div class="grille" id="grille" hidden></div><p class="vide" id="aucun" hidden></p>
+<a class="vedettes" id="vedettes" href="boutique.html?r=avatar"><span class="troupe" id="troupe" aria-hidden="true"></span><span class="texte-v"><b>Crée ton personnage</b><small>Habits, montures et skins légendaires pour ton Zo</small></span><em class="bouton plein">Ouvrir le vestiaire</em></a>
 <a class="annonce" href="boutique.html"><span id="a-zo"></span><div><b>Les packs sont arrivés</b><small>Fondateur, Cosmos, Féerie et Découverte, à essayer sur ta carte.</small></div><em class="bouton plein">Voir</em></a>
 <section class="carte haut-du-tableau"><div class="tete"><h2>Les plus assidus cette semaine</h2><a class="bouton" href="classements.html">Tous les classements</a></div><div id="podium"></div></section></main>
 <footer class="pied"><span data-logo></span><p>Des petits jeux faits maison.</p><a href="conditions.html">Conditions et confidentialité</a></footer>
@@ -160,18 +161,26 @@ function saison(){
 async function journee(){
   const e=api&&(await api.rpc('mon_etat')).data; $('journee').hidden=!e; if(!e)return;
   const bas=100*(e.niveau-1)**2, haut=100*e.niveau**2, m=$('j-moi');
-  m.innerHTML=avatarSVG(e.avatar,e.cadre)+'<div><b></b><small></small><div class="jauge"><i></i></div></div>';
+  m.innerHTML=avatarSVG(e.avatar,e.cadre,e.perso)+'<div><b></b><small></small><div class="jauge"><i></i></div></div>';
   m.querySelector('b').textContent=`${e.pseudo}, niveau ${e.niveau}`; m.querySelector('small').textContent=`Encore ${haut-e.xp} XP pour le niveau ${e.niveau+1}`;
   m.querySelector('i').style.width=100*(e.xp-bas)/(haut-bas)+'%';
   $('j-cadeau').textContent=e.cadeau_dispo?'Il t’attend':'Ouvert. Reviens demain';
   const jour=e.missions.filter(x=>!x.semaine), pretes=e.missions.filter(x=>!x.prise&&x.fait>=x.cible).length;
   $('j-mission').textContent=pretes?`${pretes} à encaisser`:`${jour.filter(x=>x.prise).length} sur 3 aujourd’hui`;
 }
+// Trois personnages en vitrine ; le tien au milieu quand tu es connecté.
+async function troupe(){
+  const e=api&&(await api.rpc('mon_etat')).data;
+  const modeles=[['zo',{tenue:'marin',monture:'nuage',objet:'ballons'}],
+    e?[e.avatar,e.perso]:['zo',{tenue:'roi',monture:'licorne',aura:'etincelles',pelage:'rose'}],
+    ['zo',{monture:'skate',chapeau:'casquette'}]];
+  $('troupe').replaceChildren(...modeles.map(([a,p])=>{const s=el('span');s.innerHTML=persoSVG(a,p);return s}));
+}
 async function assidus(){
   const r=api?await api.rpc('classement_general',{p_jours:7}):{error:true};
   $('podium').replaceChildren(r.error?el('p','vide','Le classement n’est pas disponible pour le moment.'):tableau(r.data.slice(0,3),l=>duree(l.secondes)));
 }
 {const t=jeuDuTournoi(); $('bt-img').src=src(t); $('bt-nom').textContent=JEUX[t].nom;}
-aller_a(0); leParcours(); saison(); addEventListener('pageshow',e=>{if(e.persisted)leParcours()}); montrer(); entree($('familles').children); reprendre(); journee(); assidus(); accueillir();
+aller_a(0); leParcours(); saison(); addEventListener('pageshow',e=>{if(e.persisted)leParcours()}); montrer(); entree($('familles').children); reprendre(); journee(); assidus(); troupe(); accueillir();
 })();
 </script></body></html>

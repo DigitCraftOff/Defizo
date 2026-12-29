@@ -6,7 +6,7 @@
 <main class="etroit"><h1>Profil</h1><p class="sous" id="etat">Chargement…</p><section class="carte connexion" id="connexion" hidden><h2 data-ic="compte">Se connecter</h2><p class="note" id="c-note"></p><div class="fournisseurs" id="fournisseurs"></div><p class="ou" id="c-ou">ou avec ton e-mail</p>
 <form id="f-mail"><label>Ton adresse e-mail<input id="mail" type="email" autocomplete="email" required></label><button class="plein" id="b-mail">Recevoir mon lien de connexion</button></form></section>
 <div id="profil" hidden>
-<section class="joueur garde-robe" id="joueur"><span id="j-av"></span><div><strong id="j-nom"></strong><span id="j-titre"></span><small id="j-niveau"></small></div><a class="bouton" href="boutique.html?r=chapeau">Habiller mon personnage</a><div class="xp"><div class="jauge"><i id="j-xp"></i></div><small id="j-reste"></small></div></section>
+<section class="joueur garde-robe" id="joueur"><span id="j-av"></span><div><strong id="j-nom"></strong><span id="j-titre"></span><small id="j-niveau"></small></div><a class="bouton" href="boutique.html?r=costume">Habiller mon personnage</a><div class="xp"><div class="jauge"><i id="j-xp"></i></div><small id="j-reste"></small></div></section>
 <dl class="chiffres" id="chiffres"></dl>
 <section class="carte"><h2>Prochaines récompenses</h2><p class="note" id="rang"></p><div class="chemin" id="chemin"></div></section>
 <section class="carte"><div class="ligne"><h2 data-ic="coupe">Trophées</h2><span class="note" id="t-compte"></span></div><ul class="trophees" id="trophees"></ul></section>
@@ -57,7 +57,7 @@ paliers();
 async function profil(){
   const e=api&&(await api.rpc('mon_etat')).data, s=e&&(await api.rpc('mes_stats')).data;
   $('profil').hidden=!s; if(!s)return;
-  $('joueur').className='joueur garde-robe fond-'+(e.fond||'bleu'); $('j-av').innerHTML=persoSVG(e.avatar,e.perso)+avatarSVG(e.avatar,e.cadre);
+  $('joueur').className='joueur garde-robe fond-'+(e.fond||'bleu'); $('j-av').innerHTML=persoSVG(e.avatar,e.perso)+avatarSVG(e.avatar,e.cadre,e.perso);
   $('rang').textContent=`Tu es ${rangDe(e.niveau)}, niveau ${e.niveau}. Chaque niveau rapporte 100 jetons.`;
   const suivants=e.boutique.filter(o=>!o.prix&&!o.cents&&o.niveau>e.niveau).sort((a,b)=>a.niveau-b.niveau).slice(0,8);
   $('chemin').replaceChildren(...suivants.map(o=>{const c=el('div'),v=el('span','apercu');v.innerHTML=vignette(o);c.append(v,el('b','',o.nom),el('small','','Niveau '+o.niveau));return c}));

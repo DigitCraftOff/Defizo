@@ -475,7 +475,7 @@ main{animation:remonte .35s ease-out}
 .garde-robe #j-av .av{position:absolute;right:-12px;top:-10px;width:42px;height:42px;background:#fff;border-radius:50%;border:2px solid var(--encre)}
 .essayage .perso{width:100%;height:100%;display:block}.essayage #e-av{width:52px;height:68px;background:#eef0fb;border-radius:12px;padding:2px;overflow:hidden}
 .apercu .perso,.paliers .perso{width:100%;height:100%}
-.puces#onglets-b{flex-wrap:wrap}
+.puces#onglets-b,.puces#ensembles{flex-wrap:wrap}#onglets-b button[hidden]{display:none}#ensembles{margin-bottom:2px;border-bottom:3px solid var(--encre);padding-bottom:10px}#onglets-b{margin-top:8px}
 @media(max-width:520px){.garde-robe #j-av{width:96px;height:130px}.garde-robe{gap:12px}}
 /* Tournoi */
 .tournoi-tete{display:flex;gap:12px;align-items:center}.tournoi-tete img{width:86px;aspect-ratio:4/3;object-fit:cover;border-radius:12px;border:2px solid var(--encre)}
@@ -499,3 +499,55 @@ a.ban-tournoi{display:flex;gap:12px;align-items:center;background:var(--encre);c
 .service.s-google{background:#fff;color:var(--encre)}
 .service:disabled .marque{filter:grayscale(1) brightness(.5)}
 .signaler{margin:14px 4px}.signaler summary{cursor:pointer;color:var(--doux);font-weight:700}#f-signal{display:flex;gap:8px;margin-top:10px}#f-signal input{flex:1;min-width:0}
+
+/* Vestiaire : le personnage en grand, et de la vie dedans */
+#contenu #joueur{flex-direction:column;text-align:center;gap:10px;padding:16px}
+#contenu #joueur>div{align-items:center}
+#contenu #joueur #j-av{width:min(280px,100%);height:310px}
+.groupe{grid-column:1/-1;margin:10px 0 0;font-size:18px}
+.article.legende{background:#ffe9e4;box-shadow:0 3px 0 #f2a898}.article.legende .apercu{background:#ffd0c6}
+.article .apercu .perso{width:100%;height:100%}
+.vedettes{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:18px 0;padding:14px 16px;border-radius:22px;border:3px solid var(--encre);background:#cfe4ff;color:var(--encre);text-decoration:none}
+.troupe{display:flex;justify-content:center;align-items:flex-end;gap:4px;flex:1 1 100%;background:#fff;border-radius:16px;padding:8px}
+.troupe>span{flex:1;max-width:190px;aspect-ratio:156/186}.troupe .perso{display:block;width:100%;height:100%}
+.texte-v{flex:1;min-width:180px}.texte-v b{display:block;font-size:24px;font-weight:800;line-height:1.1}.vedettes em{font-style:normal}
+.marche .en-pied{width:100%;max-width:92px;height:112px}.m1 .en-pied{max-width:112px;height:136px}.marche .en-pied .perso{display:block;width:100%;height:100%}
+.garde-robe .perso .pp,.troupe .perso .pp,.marche .perso .pp{animation:souffle 3.2s ease-in-out infinite}
+.garde-robe .perso.vole .tout,.troupe .perso.vole .tout{animation:planer 2.6s ease-in-out infinite}
+.perso .eclat{animation:scintille 1.8s ease-in-out infinite}
+@keyframes souffle{50%{transform:translateY(-1.5px)}}
+@keyframes planer{50%{transform:translateY(-5px)}}
+@keyframes scintille{50%{opacity:.3}}
+@media(prefers-reduced-motion:reduce){.perso .pp,.perso .tout,.perso .eclat{animation:none!important}}
+.garde-robe #j-av,.marche .en-pied{cursor:pointer}
+.saut>.perso{animation:saut .7s cubic-bezier(.3,1.6,.5,1)}
+.toupie>.perso{animation:toupie .8s ease-in-out}
+.balance>.perso{animation:balance .9s ease-in-out;transform-origin:50% 90%}
+.garde-robe .perso .yeux,.troupe .perso .yeux,.marche .perso .yeux{animation:clignote 4.2s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes clignote{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes saut{0%{transform:none}20%{transform:scale(1.08,.9)}50%{transform:translateY(-22px) scale(.95,1.06)}80%{transform:scale(1.05,.95)}100%{transform:none}}
+@keyframes toupie{to{transform:rotateY(360deg)}}
+@keyframes balance{20%{transform:rotate(-9deg)}50%{transform:rotate(8deg)}75%{transform:rotate(-4deg)}}
+@media(prefers-reduced-motion:reduce){.perso,.perso .yeux{animation:none!important}}
+
+/* Cavaliers et légendaires */
+.garde-robe .perso.galope .tout,.troupe .perso.galope .tout,.marche .perso.galope .tout,.legende-v .perso.galope .tout{animation:galop .62s ease-in-out infinite;transform-origin:50% 90%;transform-box:fill-box}
+@keyframes galop{0%,100%{transform:none}50%{transform:translateY(-4px) rotate(-1.6deg)}}
+.legende-v .perso.vole .tout{animation:planer 2.6s ease-in-out infinite}
+.perso .aile{transform-box:fill-box;transform-origin:50% 80%;animation:battre 1.1s ease-in-out infinite}
+@keyframes battre{50%{transform:scale(1.04,.84)}}
+.perso .feu{transform-box:fill-box;transform-origin:center;animation:feu .34s ease-in-out infinite alternate}
+@keyframes feu{to{transform:scale(1.12,.92)}}
+#legendes{margin:18px 0 14px;background:var(--encre);color:#fff;border-radius:22px;padding:16px 0 10px 16px}
+#legendes h2{margin:0;font-size:22px}#legendes p{margin:4px 16px 10px 0;color:#c9cdf0;font-size:14px}
+.rail-leg{display:flex;gap:12px;overflow-x:auto;padding:2px 16px 8px 0;scroll-snap-type:x proximity}
+.legende-v{flex:none;width:152px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;border:3px solid #ffc62b;border-radius:18px;background:#1f2463;color:#fff;box-shadow:none;text-align:center}
+.legende-v .scene{display:block;width:100%;height:150px}.legende-v .scene .perso{width:100%;height:100%;display:block}
+.legende-v b{font-size:15px;line-height:1.2}.legende-v small{color:#c9cdf0;font-size:12px;min-height:30px}
+.legende-v.choisi{background:#2a3bd6}
+.jauge{display:block;width:100%;height:8px;background:#0d0f2c;border-radius:9px;overflow:hidden}.jauge i{display:block;height:100%;background:#ffc62b}
+.article.mythique{border:3px solid #ffc62b;animation:aura-rare 2s ease-in-out infinite}
+@keyframes aura-rare{50%{border-color:#ff6fae}}
+@media(prefers-reduced-motion:reduce){.perso .aile,.perso .feu,.article.mythique{animation:none!important}}
+
+.jeu .record{left:46px}

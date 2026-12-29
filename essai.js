@@ -26,7 +26,7 @@ function creerEssai() {
   }
   const possede = o => e.possede.includes(o.id) || (!o.prix && !o.cents && niv(e.xp) >= o.niveau);
   const exige = (ok, m) => { if (!ok) throw new Error(m); };
-  const profil = () => ({ pseudo:'Toi', avatar:e.avatar, couleur:e.couleur, titre:e.titre, cadre:e.cadre, niveau:niv(e.xp), moi:true, rang:1 });
+  const profil = () => ({ pseudo:'Toi', avatar:e.avatar, couleur:e.couleur, titre:e.titre, cadre:e.cadre, perso:e.perso, niveau:niv(e.xp), moi:true, rang:1 });
   const f = {
     mon_etat: () => ({ ...profil(), perso:e.perso, fond:e.fond, xp:e.xp, pieces:e.pieces, eclairs:eclairs(), serie: e.cadeau >= jour(1) ? e.serie : 0, cadeau_dispo:e.cadeau !== jour(), missions:missions(), jeu_du_jour:vedette(), possede:CATALOGUE.filter(possede).map(o => o.id), boutique:[...CATALOGUE].sort((a,b) => a.niveau - b.niveau || a.prix - b.prix) }),
     mes_stats: () => { const par = {}, jours = new Set(); let secondes = 0; for (const [k, v] of Object.entries(e.activite)) { const [d, g] = k.split('|'); par[g] = (par[g] || 0) + v.s; secondes += v.s; if (v.s >= 60) jours.add(d); }

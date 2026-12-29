@@ -80,7 +80,7 @@ function tamponner(id) {
 // texte venu des autres joueurs : toujours en textContent
 function el(balise, classe, texte) { const e = document.createElement(balise); if (classe) e.className = classe; if (texte != null) e.textContent = texte; return e; }
 function duree(s) { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? `${h} h ${String(m).padStart(2,'0')}` : `${m} min`; }
-function portrait(cle, cadre) { const s = el('span', 'avatar'); s.innerHTML = avatarSVG(cle, cadre); return s; }   // dessins maison, jamais du texte reçu
+function portrait(cle, cadre, perso) { const s = el('span', 'avatar'); s.innerHTML = avatarSVG(cle, cadre, perso); return s; }   // dessins maison, jamais du texte reçu
 function tableau(lignes, valeur, detail) {
   if (!lignes.length) { const v = el('div', 'rien'); v.innerHTML = zoSVG('coupe'); v.append(el('p', 'vide', 'Personne pour l’instant. La première place est libre.')); return v; }
   const liste = el('ol', 'rangs');
@@ -89,7 +89,7 @@ function tableau(lignes, valeur, detail) {
     const nom = el('span', 'nom', l.pseudo);
     if (/^#[0-9a-f]{6}$/i.test(l.couleur || '')) nom.style.color = l.couleur;
     const qui = el('span', 'qui'); qui.append(nom, el('small', '', 'Niv. ' + l.niveau + (l.titre ? ' · ' + l.titre : '')));
-    li.append(el('span', 'rang r' + l.rang, l.rang), portrait(l.avatar, l.cadre), qui);
+    li.append(el('span', 'rang r' + l.rang, l.rang), portrait(l.avatar, l.cadre, l.perso), qui);
     if (detail) li.append(el('span', 'detail', detail(l)));
     li.append(el('b', '', valeur(l)));
     liste.append(li);
@@ -106,7 +106,7 @@ async function bourse() {
   const b = document.getElementById('bourse'); if (!b || !api) return;
   const { data: e, error } = await api.rpc('mon_etat');
   if (error || !e) return;
-  b.innerHTML = `<span role="button" tabindex="0" title="Jetons : comment ça marche">${ICONES.jeton}<b></b></span><span role="button" tabindex="0" title="Éclairs : comment ça marche">${ICONES.eclair}<b></b></span><a href="compte.html" aria-label="Mon compte">${avatarSVG(e.avatar, e.cadre)}</a>`;
+  b.innerHTML = `<span role="button" tabindex="0" title="Jetons : comment ça marche">${ICONES.jeton}<b></b></span><span role="button" tabindex="0" title="Éclairs : comment ça marche">${ICONES.eclair}<b></b></span><a href="compte.html" aria-label="Mon compte">${avatarSVG(e.avatar, e.cadre, e.perso)}</a>`;
   const [j, c] = b.querySelectorAll('b'); compter(j, avant.jetons ?? e.pieces, e.pieces); compter(c, avant.eclairs ?? e.eclairs, e.eclairs);
   avant.jetons = e.pieces; avant.eclairs = e.eclairs;
 }
@@ -197,7 +197,7 @@ function podium(lignes, valeur, detail, ecart) {
   const bloc = el('div'), p = el('div', 'podium');
   for (const i of [1, 0, 2]) {
     const l = lignes[i], m = el('div', 'marche m' + (i + 1) + (l ? l.moi ? ' moi' : '' : ' libre'));
-    if (l) { const n = el('b', '', l.pseudo); if (/^#[0-9a-f]{6}$/i.test(l.couleur || '')) n.style.color = l.couleur; m.append(portrait(l.avatar, l.cadre), n, el('small', '', valeur(l))); }
+    if (l) { const n = el('b', '', l.pseudo); if (/^#[0-9a-f]{6}$/i.test(l.couleur || '')) n.style.color = l.couleur; const perso = el('span', 'en-pied'); perso.innerHTML = persoSVG(l.avatar, l.perso); m.append(perso, n, el('small', '', valeur(l))); }
     else m.append(el('span', 'trou', '?'), el('small', '', 'À prendre'));
     m.append(el('span', 'socle', l ? l.rang : i + 1)); p.append(m);
   }
@@ -218,3 +218,10 @@ async function defier(id, score) {
   } catch (e) { if (e.name !== 'AbortError') fete('Ton défi', [texte, lien], 'salut'); }
 }
 function vignetteJeu(id) { return window.VIGNETTES ? VIGNETTES[id] : `img/${id}.webp`; }
+
+// Toucher son personnage le fait réagir : saut, pirouette ou balancement.
+addEventListener('click', ev => {
+  const c = ev.target.closest?.('.garde-robe #j-av, .marche .en-pied'); if (!c || calme()) return;
+  const danses = ['saut', 'toupie', 'balance'], d = danses[c.dataset.tour = (+c.dataset.tour + 1 || 0) % 3];
+  c.classList.remove(...danses); void c.offsetWidth; c.classList.add(d);
+});

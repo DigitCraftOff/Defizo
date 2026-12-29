@@ -43,6 +43,17 @@ function boutonDirect(id, cadre) {
   });
 }
 
+// Ouvert avec « &diag=1 » : affiche ce que le téléphone transmet au jeu quand le doigt glisse.
+function diagnostic(cadre) {
+  const w = cadre.contentWindow, n = {}, boite = el('pre');
+  boite.style.cssText = 'position:fixed;left:6px;right:6px;bottom:6px;z-index:99;margin:0;padding:8px;border-radius:10px;background:#000d;color:#7dffb0;font:12px/1.4 monospace;white-space:pre-wrap;pointer-events:none';
+  const ecrire = () => boite.textContent = ['pointerdown','pointermove','pointerup','pointercancel','touchstart','touchmove','touchend','touchcancel'].map(t => t + ' ' + (n[t] || 0)).join(' | ') +
+    `\nbloqué par le jeu : ${n.bloque || 0} | installée : ${navigator.standalone === true || matchMedia('(display-mode: standalone)').matches} | ${innerWidth}x${innerHeight}\n${navigator.userAgent}`;
+  for (const t of ['pointerdown','pointermove','pointerup','pointercancel','touchstart','touchmove','touchend','touchcancel'])
+    w.addEventListener(t, e => { n[t] = (n[t] || 0) + 1; if (t === 'touchmove') setTimeout(() => { if (e.defaultPrevented) { n.bloque = (n.bloque || 0) + 1; ecrire(); } }); ecrire(); }, { capture:true, passive:true });
+  document.body.append(boite); ecrire();
+}
+
 // L'écran de jeu : affiche le jeu, compte le temps réellement joué, envoie les records, fait le bilan.
 function lancerJeu(id, { charger, defi = 0, quitter, autre, direct = null }) {
   const jeu = JEUX[id], $ = i => document.getElementById(i), cadre = $('jeu');
@@ -58,7 +69,10 @@ function lancerJeu(id, { charger, defi = 0, quitter, autre, direct = null }) {
   cadre.addEventListener('load', () => {
     attente.hidden = true;
     const d = cadre.contentDocument;
-    if (d?.body) { const s = d.createElement('script'); s.src = '../../paysage.js'; d.body.append(s); }
+    if (d?.body) for (const f of ['gestes.js','paysage.js']) { const s = d.createElement('script'); s.src = '../../' + f; d.body.append(s); }
+    // Un jeu qui ne défile jamais : on le dit aussi à la page qui l'entoure, pour que le doigt reste au jeu.
+    if (d?.body && getComputedStyle(d.body).touchAction === 'none') cadre.parentNode.style.touchAction = cadre.style.touchAction = 'none';
+    if (/[?&]diag=1/.test(location.search)) diagnostic(cadre);
     for (const type of ['pointerdown','pointermove','keydown','touchstart'])
       cadre.contentWindow.addEventListener(type, () => dernierGeste = Date.now(), { capture:true, passive:true });
     cadre.focus();

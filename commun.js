@@ -577,6 +577,8 @@ function pastilleChat() {
   const a = document.createElement('a'); a.id = 'bulle-chat'; a.href = 'chat.html'; a.setAttribute('aria-label', 'Messages');
   a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H10l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="currentColor"/></svg><span>Chat</span><em class="compteur"></em>';
   document.body.append(a); document.body.classList.add('avec-bulle');
+  let avant = scrollY;
+  addEventListener('scroll', () => { const y = scrollY; if (Math.abs(y - avant) < 8) return; a.classList.toggle('cachee', y > avant && y > 120); avant = y; }, { passive:true });
 })();
 
 // ---------- Bloquer un joueur ----------

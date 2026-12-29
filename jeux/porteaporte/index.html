@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Porte à Porte</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{font-family:ui-rounded,"SF Pro Rounded","Nunito",system-ui,sans-serif;color:#3b2413;
+ background:#7a5232 repeating-linear-gradient(90deg,rgba(0,0,0,.13) 0 2px,transparent 2px 62px,rgba(255,255,255,.05) 62px 64px,transparent 64px 124px);touch-action:none}
+#app{position:fixed;inset:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.ecran{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px}
+.ecran.on{display:flex}
+button{font:inherit;font-weight:900;color:#3b2413;border:3px solid #3b2413;border-radius:16px;background:#f6dcae;box-shadow:0 5px 0 #3b2413;cursor:pointer;min-height:54px;padding:0 18px;font-size:18px}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 #3b2413}
+button.gros{font-size:28px;min-height:70px;min-width:220px;background:#ffc62b}
+button.rond{width:56px;min-width:56px;padding:0;display:flex;align-items:center;justify-content:center;flex:none}
+button svg{width:28px;height:28px;fill:none;stroke:#3b2413;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.panneau{background:#f3d9a8;border:4px solid #3b2413;border-radius:24px;box-shadow:0 10px 0 rgba(0,0,0,.35),inset 0 0 0 5px #e4bf83;padding:20px;display:flex;flex-direction:column;align-items:center;gap:14px;width:min(360px,100%);max-height:100%;overflow:auto;text-align:center}
+h1{display:flex;flex-direction:column;align-items:center;gap:6px}
+h1 .mot{display:flex;gap:4px}
+h1 i{font-style:normal;font-weight:900;font-size:clamp(30px,11vw,50px);width:1.12em;height:1.2em;display:flex;align-items:center;justify-content:center;color:#fff;border-radius:9px;border:3px solid #3b2413;box-shadow:0 5px 0 #3b2413;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+h1 small{font-size:clamp(30px,10vw,44px);font-weight:900;color:#f6dcae;text-shadow:0 3px 0 #3b2413}
+h2{font-size:28px;font-weight:900}
+.porte{width:190px;height:150px;position:relative;flex:none}
+.zo{width:92px;height:92px;flex:none}
+#titreZo{animation:saute 2.4s ease-in-out infinite}
+@keyframes saute{50%{transform:translateY(-8px) rotate(-5deg)}}
+.ligne{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.info{font-weight:800;font-size:17px}
+#titre .info{color:#f6dcae}
+#jeu{justify-content:flex-start;padding:10px;gap:8px}
+#haut,#bas{display:flex;gap:10px;align-items:center;justify-content:center;width:100%;max-width:520px;flex:none}
+#haut{justify-content:space-between}
+.plaque{background:#f6dcae;border:3px solid #3b2413;border-radius:14px;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 12px;font-weight:900;font-size:22px;line-height:1.05;min-width:88px}
+.plaque small{font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+#chrono.vite{background:#ff6b57;color:#fff}
+#zone{flex:1;width:100%;min-height:0;position:relative}
+canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block;touch-action:none}
+#annonce{position:absolute;left:50%;top:6px;transform:translateX(-50%);background:#3b2413;color:#fff3da;border-radius:14px;padding:8px 14px;font-weight:800;font-size:15px;white-space:nowrap;display:none;pointer-events:none;z-index:2}
+@media (orientation:landscape) and (max-height:600px){
+ #jeu{flex-direction:row;align-items:stretch}
+ #haut,#bas{flex-direction:column;width:96px;max-width:96px;justify-content:center}
+ #centre{width:auto;height:100%}
+ #titre{flex-direction:row;gap:36px}
+ .porte{display:none}
+ h1 i{font-size:34px} h1 small{font-size:30px}
+ .panneau{gap:8px;padding:12px}
+ .panneau .zo{width:60px;height:60px}
+}
+@media (max-height:620px) and (orientation:portrait){.porte{display:none}}
+.calme *{animation:none!important;transition:none!important}
+#fond{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#jauge{width:100%;max-width:520px;height:14px;flex:none;background:rgba(0,0,0,.4);border:2px solid #3b2413;border-radius:9px;overflow:hidden}
+#jauge i{display:block;height:100%;width:100%;transform-origin:left;background:#8fd07a}
+#jauge.moyen i{background:#ffc62b}#jauge.vite i{background:#ff6b57}
+#compte{font:900 14px ui-rounded,system-ui,sans-serif;color:#fff3da;text-shadow:0 2px 0 #3b2413;flex:none;margin-top:-3px}
+#centre{flex:1;min-width:0;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;gap:6px}
+#etoiles{display:flex;gap:8px;align-items:flex-end}
+#etoiles svg{width:56px;height:56px;animation:pop .45s cubic-bezier(.2,1.8,.4,1) both}
+#etoiles svg:nth-child(2){width:72px;height:72px;animation-delay:.15s}#etoiles svg:nth-child(3){animation-delay:.3s}
+@keyframes pop{from{transform:scale(0) rotate(-60deg)}}
+#fin{overflow:hidden}
+.conf{position:absolute;top:-20px;width:11px;height:16px;border-radius:3px;animation:tombe linear forwards;pointer-events:none}
+@keyframes tombe{to{transform:translateY(110vh) rotate(620deg)}}
+#salles{width:100%;display:flex;flex-direction:column;gap:14px}
+.salle h3{display:flex;justify-content:space-between;align-items:center;color:#fff3da;border:3px solid #3b2413;border-radius:12px;padding:6px 12px;font-size:16px;margin-bottom:10px}
+.grille{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}
+.grille button{min-height:52px;padding:0;font-size:17px;border-radius:12px;box-shadow:0 3px 0 #3b2413;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.grille button small{font-size:11px;letter-spacing:-1px;color:#a86a00;margin-top:3px}
+.grille button.fait{background:#cfe9b8}.grille button.la{background:#ffc62b}
+.grille button:disabled{opacity:.4;cursor:default}
+button:disabled{opacity:.45}
+.porte .g1{animation:g1 3.6s ease-in infinite}.porte .g2{animation:g2 3.6s ease-in infinite}.porte .rideau{animation:rid 3.6s ease-in-out infinite}
+@keyframes g1{0%,10%{transform:translate(0,0);opacity:1}42%{transform:translate(66px,0);opacity:1}55%,100%{transform:translate(78px,-6px) scale(1,.8);opacity:0}}
+@keyframes g2{0%,50%{transform:translate(0,0);opacity:1}82%{transform:translate(-70px,0);opacity:1}95%,100%{transform:translate(-80px,0);opacity:0}}
+@keyframes rid{0%,8%,100%{transform:translateY(0)}20%,88%{transform:translateY(-30px)}}
+#titre .coin{position:absolute;right:calc(10px + env(safe-area-inset-right));top:10px;display:flex;gap:10px}
+@media (max-height:720px) and (orientation:portrait){#titre{padding-top:76px}#titre .porte{display:none}}
+#etageres{width:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:0 6px}
+.jouet{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;font-size:11px;font-weight:800;line-height:1.1;padding-top:12px}
+.jouet svg{width:100%;max-width:62px;height:auto}
+.jouet span{width:calc(100% + 6px);border-top:7px solid #8a5528;padding:4px 2px 0;min-height:34px}
+.jouet.non svg{filter:brightness(0);opacity:.16}
+#cadeau{display:none;flex-direction:column;align-items:center;background:#fff3da;border:3px dashed #a86a00;border-radius:16px;padding:8px 16px;font-weight:900}
+#cadeau svg{width:74px;height:74px;animation:pop .6s .5s cubic-bezier(.2,1.8,.4,1) both}
+#carte{position:absolute;inset:0;z-index:5;display:none;align-items:center;justify-content:center;background:rgba(30,14,4,.6);padding:16px}
+#carte.on{display:flex}
+#carte svg{width:170px;height:auto;flex:none}
+#carte p{font-weight:800;font-size:17px}
+#camion{position:absolute;bottom:14px;left:0;width:190px;pointer-events:none;display:none}
+#camion.roule{display:block;animation:roule 3.2s ease-in-out both}
+@keyframes roule{from{transform:translateX(-200px)}45%,60%{transform:translateX(calc(50vw - 95px))}to{transform:translateX(105vw)}}
+.calme #camion{display:none}
+@media (max-height:759px){#camion{display:none!important}}
+@media (max-height:560px){#carte svg{width:110px}}
+@media (orientation:landscape) and (max-height:560px){
+ #titre .coin{flex-direction:column}
+ #fin .panneau{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);width:min(540px,100%);gap:6px 14px;align-content:center;justify-items:center}
+ #fin .panneau>*{grid-column:1}#fin .panneau>#cadeau,#fin .panneau>#bSuite,#fin .panneau>.ligne{grid-column:2}
+ #fin .panneau>#cadeau{grid-row:1/span 2}#fin .panneau>#bSuite{grid-row:3}#fin .panneau>.ligne{grid-row:4}
+ #fin .panneau .zo{width:60px;height:60px}#etoiles svg{width:38px;height:38px}#etoiles svg:nth-child(2){width:48px;height:48px}#cadeau svg{width:52px;height:52px}}
+#etagere h2{font-size:24px;white-space:nowrap}
+</style></head><body><div id="app">
+<canvas id="fond" aria-hidden="true"></canvas>
+
+<section id="titre" class="ecran on">
+ <div class="coin"><button class="rond mus" aria-label="Musique"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg></button><button class="rond son" aria-label="Son"></button></div>
+ <h1><span class="mot" id="mot1"></span><small>à</small><span class="mot" id="mot2"></span></h1>
+ <svg class="porte" viewBox="0 0 190 150" aria-hidden="true">
+  <defs><clipPath id="baie"><path d="M42 146V46h106v100Z"/></clipPath></defs>
+  <path d="M28 146V34Q95-12 162 34V146Z" fill="#6d4020" stroke="#3b2413" stroke-width="5"/>
+  <circle cx="95" cy="28" r="9" fill="#ffc62b" stroke="#3b2413" stroke-width="3"/>
+  <path d="M42 146V46h106v100Z" fill="#2a170a"/>
+  <g clip-path="url(#baie)"><g class="rideau"><path d="M42 46h106v62H42Z" fill="#c4894c" stroke="#3b2413" stroke-width="3"/><path d="M42 58h106M42 70h106M42 82h106M42 94h106" stroke="#3b2413" stroke-width="2"/><rect x="82" y="100" width="26" height="5" rx="2" fill="#3b2413"/></g></g>
+  <g stroke="#3b2413" stroke-width="3"><g class="g1"><rect x="4" y="112" width="34" height="34" rx="7" fill="#e8483f"/><circle cx="21" cy="129" r="6" fill="#fff" stroke="none"/></g><g class="g2"><rect x="152" y="112" width="34" height="34" rx="7" fill="#2f86e0"/><path d="M169 121l9 15h-18z" fill="#fff" stroke="none"/></g></g>
+ </svg>
+ <div class="ligne" style="flex-direction:column;align-items:center">
+  <div class="zo" id="titreZo"></div>
+  <button class="gros" id="bJouer">Jouer</button>
+  <div class="info" id="infoRecord"></div>
+  <div class="ligne"><button id="bNiveaux">Niveaux</button><button id="bEtagere">Étagère</button></div>
+ </div>
+</section>
+
+<section id="niveaux" class="ecran">
+ <div class="panneau" style="height:100%;justify-content:flex-start"><div class="ligne" style="width:100%;justify-content:space-between;align-items:center"><button class="rond" id="bRetour" aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Niveaux</h2><span style="width:56px"></span></div><div id="salles"></div></div>
+</section>
+
+<section id="etagere" class="ecran">
+ <div class="panneau" style="height:100%;justify-content:flex-start"><div class="ligne" style="width:100%;justify-content:space-between;align-items:center;flex-wrap:nowrap"><button class="rond" id="bRetour2" aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Mon étagère</h2><span style="width:56px"></span></div><div class="info" id="infoEtagere"></div><div id="etageres"></div></div>
+</section>
+
+<section id="jeu" class="ecran">
+ <div id="carte"><div class="panneau"><h2 id="carteTitre"></h2><div id="carteImg"></div><p id="carteTexte"></p><button class="gros" id="bCompris">Compris</button></div></div>
+ <div id="haut">
+  <button class="rond" id="bPause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  <div class="plaque"><small>Niveau</small><span id="num">1</span></div>
+  <div class="plaque" id="chrono"><small>Temps</small><span id="temps">0:45</span></div>
+  <button class="rond son" aria-label="Son"></button>
+ </div>
+ <div id="centre"><div id="jauge"><i></i></div><div id="compte"></div><div id="zone"><canvas id="c"></canvas><div id="annonce"></div></div></div>
+ <div id="bas">
+  <button class="rond" id="bAnnuler" aria-label="Annuler"><svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 6 6"/></svg></button>
+  <button class="rond" id="bRejouer" aria-label="Recommencer"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/></svg></button>
+  <button class="rond" id="bIndice" aria-label="Indice"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.8c.6.5.9 1.2.9 2h5.2c0-.8.3-1.5.9-2A6 6 0 0 0 12 3z"/></svg></button>
+ </div>
+</section>
+
+<section id="fin" class="ecran">
+ <div class="panneau"><div class="zo" id="finZo"></div><div id="etoiles"></div><h2 id="finTitre"></h2><div class="info" id="finTexte"></div>
+  <div id="cadeau"></div>
+  <button class="gros" id="bSuite"></button>
+  <div class="ligne"><button id="bEncore">Rejouer</button><button id="bAccueil">Accueil</button></div>
+ </div>
+<svg id="camion" viewBox="0 0 190 90" aria-hidden="true"><g stroke="#3b2413" stroke-width="3.5" stroke-linejoin="round">
+ <rect x="8" y="30" width="30" height="26" rx="4" fill="#4cb648"/><rect x="42" y="22" width="34" height="34" rx="4" fill="#2f86e0"/><rect x="80" y="34" width="28" height="22" rx="4" fill="#9a5fd0"/>
+ <rect x="4" y="54" width="112" height="14" rx="3" fill="#a8713f"/><path d="M116 68V22h34l24 24h8v22Z" fill="#e8483f"/><path d="M126 30h20l16 17h-36Z" fill="#cfeaff"/>
+ <circle cx="34" cy="72" r="13" fill="#5a3418"/><circle cx="90" cy="72" r="13" fill="#5a3418"/><circle cx="154" cy="72" r="13" fill="#5a3418"/></g>
+ <g fill="#f6dcae"><circle cx="34" cy="72" r="4"/><circle cx="90" cy="72" r="4"/><circle cx="154" cy="72" r="4"/></g></svg>
+</section>
+
+<section id="pause" class="ecran">
+ <div class="panneau"><h2>Pause</h2><button class="gros" id="bReprendre">Reprendre</button>
+  <div class="ligne"><button class="rond mus" aria-label="Musique"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg></button><button class="rond son" aria-label="Son"></button></div>
+  <div class="ligne"><button id="pNiveaux">Niveaux</button><button id="pAccueil">Accueil</button></div></div>
+</section>
+</div>
+<script>
+'use strict';
+/* règles pures : partagées entre le générateur et le jeu */
+const SHAPES=[
+ [[0,0]],
+ [[0,0],[1,0]], [[0,0],[0,1]],
+ [[0,0],[1,0],[2,0]], [[0,0],[0,1],[0,2]],
+ [[0,0],[1,0],[0,1],[1,1]],
+ [[0,0],[0,1],[1,1]], [[1,0],[0,1],[1,1]], [[0,0],[1,0],[0,1]], [[0,0],[1,0],[1,1]],
+ [[0,0],[0,1],[0,2],[1,2]], [[1,0],[1,1],[0,2],[1,2]], [[0,0],[1,0],[2,0],[1,1]], [[1,0],[0,1],[1,1],[2,1]],
+ [[0,0],[1,0],[0,1],[0,2]], [[0,0],[1,0],[2,0],[0,1]]
+];
+const DIM=SHAPES.map(s=>[Math.max(...s.map(c=>c[0]))+1,Math.max(...s.map(c=>c[1]))+1]);
+const DIRS=[[0,-1],[1,0],[0,1],[-1,0]];
+function makeGrid(L,pos){
+  const g=new Int16Array(L.w*L.h).fill(-1);
+  for(const i of L.walls) g[i]=-2;
+  for(let b=0;b<L.blocks.length;b++){const p=pos[b]; if(p<0)continue; const x=p%L.w,y=(p/L.w)|0;
+    for(const [cx,cy] of SHAPES[L.blocks[b][0]]) g[(y+cy)*L.w+x+cx]=b;}
+  return g;
+}
+function fits(L,g,b,x,y){
+  const s=L.blocks[b][0],[sw,sh]=DIM[s];
+  if(x<0||y<0||x+sw>L.w||y+sh>L.h)return false;
+  for(const [cx,cy] of SHAPES[s]){const v=g[(y+cy)*L.w+x+cx]; if(v!==-1&&v!==b)return false;}
+  return true;
+}
+/* porte franchissable depuis (x,y) : renvoie son index ou -1 */
+function exitAt(L,g,b,x,y){
+  const [s,,,col,axis]=L.blocks[b],[sw,sh]=DIM[s];
+  for(let k=0;k<L.gates.length;k++){
+    const [side,st,len,gc]=L.gates[k]; if(gc!==col)continue;
+    const vert=side===0||side===2;
+    if(axis===1&&vert)continue; if(axis===2&&!vert)continue;
+    if(side===0&&y!==0)continue; if(side===2&&y+sh!==L.h)continue;
+    if(side===3&&x!==0)continue; if(side===1&&x+sw!==L.w)continue;
+    if(vert?(x<st||x+sw>st+len):(y<st||y+sh>st+len))continue;
+    const [dx,dy]=DIRS[side]; let ok=true;
+    for(const [cx,cy] of SHAPES[s]){
+      let px=x+cx+dx,py=y+cy+dy;
+      while(px>=0&&py>=0&&px<L.w&&py<L.h){const v=g[py*L.w+px]; if(v!==-1&&v!==b){ok=false;break;} px+=dx;py+=dy;}
+      if(!ok)break;
+    }
+    if(ok)return k;
+  }
+  return -1;
+}
+/* positions atteignables par un bloc ; exit = position de sortie trouvée */
+function reach(L,g,b,start){
+  const axis=L.blocks[b][4],seen=new Set([start]),q=[start];
+  for(let i=0;i<q.length;i++){
+    const p=q[i],x=p%L.w,y=(p/L.w)|0;
+    if(exitAt(L,g,b,x,y)>=0)return {exit:p,all:q};
+    for(let d=0;d<4;d++){
+      if(axis===1&&(d===0||d===2))continue; if(axis===2&&(d===1||d===3))continue;
+      const nx=x+DIRS[d][0],ny=y+DIRS[d][1],n=ny*L.w+nx;
+      if(!seen.has(n)&&fits(L,g,b,nx,ny)){seen.add(n);q.push(n);}
+    }
+  }
+  return {exit:-1,all:q};
+}
+/* sort tout ce qui peut sortir (toujours sans risque : cela ne fait que libérer de la place) */
+function greedy(L,pos,out,moves){
+  let again=true;
+  while(again){again=false;
+    for(let b=0;b<pos.length;b++){
+      if(pos[b]<0||out<L.blocks[b][5])continue;
+      const g=makeGrid(L,pos),r=reach(L,g,b,pos[b]);
+      if(r.exit>=0){pos[b]=-1;out++;moves.push([b,r.exit,true]);again=true;}
+    }
+  }
+  return out;
+}
+function solve(L,pos0,out0,budget){
+  const pos=pos0.slice(),moves=[];
+  let out=greedy(L,pos,out0,moves),reps=0,explored=0;
+  while(pos.some(p=>p>=0)){
+    const seen=new Set([pos.join()]),q=[{pos:pos.slice(),path:[]}];
+    let found=null;
+    for(let i=0;i<q.length&&!found;i++){
+      const st=q[i],g=makeGrid(L,st.pos);
+      for(let b=0;b<pos.length&&!found;b++){
+        if(st.pos[b]<0||out<L.blocks[b][5])continue;
+        for(const p of reach(L,g,b,st.pos[b]).all){
+          if(p===st.pos[b])continue;
+          const np=st.pos.slice();np[b]=p;const key=np.join();
+          if(seen.has(key))continue;seen.add(key);
+          const path=st.path.concat([[b,p,false]]);
+          const g2=makeGrid(L,np);
+          for(let c=0;c<np.length;c++){
+            if(np[c]<0||out<L.blocks[c][5])continue;
+            if(reach(L,g2,c,np[c]).exit>=0){found={pos:np,path};break;}
+          }
+          if(found)break;
+          q.push({pos:np,path});
+          if(++explored>budget)return null;
+        }
+      }
+    }
+    if(!found)return null;
+    moves.push(...found.path);reps+=found.path.length;
+    for(let b=0;b<pos.length;b++)pos[b]=found.pos[b];
+    out=greedy(L,pos,out,moves);
+  }
+  return {moves,reps};
+}
+
+const LEVELS=[{"w":4,"h":5,"walls":[],"gates":[[3,2,2,2]],"blocks":[[0,3,3,2,0,0]],"t":60,"sol":[[0,12]]},{"w":4,"h":5,"walls":[],"gates":[[1,0,2,2],[3,2,2,7]],"blocks":[[3,1,2,2,0,0],[1,2,0,7,0,0],[3,1,3,2,0,0]],"t":45,"sol":[[0,5],[1,8],[2,5]]},{"w":5,"h":6,"walls":[],"gates":[[3,2,2,0],[1,2,2,5],[3,4,2,4]],"blocks":[[2,2,2,0,0,0],[0,1,4,5,0,0],[1,1,5,4,0,0],[0,3,4,0,0,0],[0,0,1,5,0,0]],"t":55,"sol":[[0,10],[1,19],[2,25],[3,15],[4,14]]},{"w":5,"h":6,"walls":[],"gates":[[1,1,3,7],[1,4,2,1],[0,2,3,0]],"blocks":[[8,2,3,7,0,0],[7,3,3,1,0,0],[15,1,1,0,0,0],[0,2,0,7,0,0],[1,2,2,1,0,0],[1,3,5,0,0,0]],"t":60,"sol":[[3,9],[2,2],[5,2],[1,23],[4,28],[0,13]]},{"w":5,"h":6,"walls":[],"gates":[[2,0,2,1],[0,0,2,6],[1,3,2,4],[0,2,2,5]],"blocks":[[7,3,2,1,0,0],[1,1,1,6,0,0],[13,2,4,4,0,0],[1,0,0,5,0,0],[0,0,4,1,0,0],[1,3,1,6,0,0],[12,0,2,4,0,0]],"t":80,"sol":[[3,2],[4,25],[5,0],[1,0],[0,8],[2,17],[6,17],[0,20]]},{"w":5,"h":6,"walls":[],"gates":[[1,0,3,0],[2,2,2,2],[1,4,1,7],[2,0,2,5]],"blocks":[[12,0,0,0,0,0],[7,1,2,2,0,0],[1,2,4,7,0,0],[2,3,2,5,0,0],[0,1,2,0,0,0],[10,0,3,2,0,0],[1,2,5,7,0,0]],"t":80,"sol":[[0,2],[2,23],[4,9],[6,23],[1,6],[5,17],[1,22],[3,21]]},{"w":5,"h":6,"walls":[],"gates":[[1,4,2,5],[0,2,3,3],[2,0,2,4],[3,1,2,6]],"blocks":[[6,1,2,5,0,0],[3,0,1,3,0,0],[1,3,3,4,0,0],[8,3,0,6,0,0],[3,0,0,5,0,0],[0,0,3,3,0,0],[6,1,4,4,0,0]],"t":90,"sol":[[6,20],[0,23],[2,25],[1,16],[3,5],[5,3],[1,26],[4,22],[1,2]]},{"w":5,"h":6,"walls":[23],"gates":[[0,1,3,2],[1,0,3,3],[2,3,2,7],[3,1,2,4]],"blocks":[[1,3,2,2,0,0],[13,0,4,3,0,0],[4,0,0,7,0,0],[15,2,3,4,0,0],[1,3,1,2,0,0],[2,2,0,3,0,0]],"t":90,"sol":[[5,7],[4,2],[5,4],[0,2],[3,2],[1,7],[2,11],[3,5],[2,19]]},{"w":5,"h":6,"walls":[7],"gates":[[1,2,2,2],[0,0,2,1],[2,0,2,7],[2,3,2,0]],"blocks":[[9,3,1,2,0,0],[9,3,3,1,0,0],[6,0,1,7,0,0],[6,1,4,0,0,0],[1,1,0,2,0,0],[1,3,5,1,0,0],[1,3,0,7,0,0]],"t":110,"sol":[[1,17],[0,13],[1,12],[3,17],[2,20],[1,18],[4,13],[5,0],[6,25],[3,23],[1,0]]},{"w":6,"h":7,"walls":[22],"gates":[[3,0,2,1],[2,1,2,7],[1,2,3,5],[0,1,2,3]],"blocks":[[9,2,4,1,0,0],[6,2,2,7,0,0],[9,4,5,5,0,0],[0,5,0,3,0,0],[13,3,0,1,0,0],[11,4,2,7,0,0],[7,0,3,5,0,0],[11,0,0,3,0,0]],"t":115,"sol":[[0,32],[1,20],[7,1],[4,0],[3,2],[1,3],[0,0],[1,31],[2,14],[5,25],[6,22],[2,16]]},{"w":5,"h":6,"walls":[11],"gates":[[0,1,3,5],[2,0,1,4],[3,3,3,1],[2,2,1,6]],"blocks":[[4,1,3,5,0,0],[2,4,3,4,0,0],[4,2,2,1,0,0],[2,0,4,6,0,0],[9,2,1,5,0,0],[4,0,0,4,0,0],[3,2,0,1,0,0]],"t":120,"sol":[[1,9],[2,19],[0,18],[3,22],[5,15],[0,0],[2,15],[1,20],[4,22],[6,15],[4,2],[0,2]]},{"w":6,"h":7,"walls":[33],"gates":[[2,1,3,7],[1,2,1,5],[0,3,3,2],[1,1,1,4]],"blocks":[[4,4,2,7,0,0],[3,2,1,5,0,0],[15,1,4,2,0,0],[3,1,6,4,0,0],[2,5,2,7,0,0],[0,1,2,5,0,0],[2,5,4,2,0,0],[1,0,0,4,0,0]],"t":135,"sol":[[1,2],[7,10],[0,22],[4,5],[1,15],[5,17],[0,28],[6,4],[4,11],[2,3],[3,25],[4,31],[3,9],[0,26]]},{"w":6,"h":7,"walls":[34],"gates":[[2,2,3,1],[3,3,2,7],[0,2,2,4],[3,2,1,2]],"blocks":[[8,2,0,1,0,0],[2,2,3,7,1,0],[2,5,5,4,0,0],[1,3,4,2,0,0],[4,0,2,1,0,0],[3,0,5,7,0,0],[7,2,1,4,0,0]],"t":100,"sol":[[0,0],[6,2],[2,3],[0,1],[4,0],[1,18],[5,24],[0,32],[4,26],[3,12]]},{"w":6,"h":7,"walls":[27],"gates":[[3,2,3,3],[0,1,3,2],[1,4,3,5],[2,4,2,6]],"blocks":[[9,4,5,3,0,0],[8,0,1,2,0,0],[12,1,5,5,1,0],[2,2,0,6,0,0],[3,2,2,3,0,0],[12,3,0,2,0,0],[8,1,3,5,0,0],[10,0,4,6,0,0]],"t":115,"sol":[[0,22],[2,33],[1,0],[4,12],[0,33],[3,35],[1,1],[5,1],[0,32],[6,28],[7,28],[0,18]]},{"w":6,"h":7,"walls":[15],"gates":[[3,3,2,7],[0,4,2,3],[2,0,2,4],[1,5,2,2]],"blocks":[[12,2,4,7,0,0],[7,1,5,3,0,0],[4,0,1,4,0,0],[12,1,0,2,0,0],[2,0,5,7,0,0],[9,4,3,3,2,0],[7,4,1,4,0,0],[6,2,2,2,0,0]],"t":115,"sol":[[2,0],[4,18],[2,24],[1,30],[7,7],[0,18],[7,34],[3,33],[1,32],[6,30],[1,4],[5,4]]},{"w":6,"h":7,"walls":[28],"gates":[[1,2,2,2],[0,0,2,4],[2,0,1,6],[3,2,2,5],[3,5,2,7]],"blocks":[[13,1,2,2,1,0],[8,3,5,4,0,0],[2,3,1,6,0,0],[8,4,1,5,0,0],[0,5,3,7,0,0],[6,0,0,2,0,0],[2,5,4,4,0,0],[4,2,4,6,0,0],[15,2,0,5,0,0]],"t":135,"sol":[[7,24],[0,12],[4,30],[6,23],[1,34],[2,30],[0,14],[5,19],[8,12],[3,12],[6,1],[0,15],[5,16],[1,0]]},{"w":6,"h":7,"walls":[32],"gates":[[1,0,2,5],[2,4,2,7],[0,4,2,6],[3,0,3,3],[3,3,2,0]],"blocks":[[3,1,2,5,0,0],[2,4,1,7,2,0],[7,3,4,6,0,0],[4,5,0,3,0,0],[3,2,0,0,0,0],[12,0,3,5,0,0],[2,0,0,7,0,0],[2,5,5,6,0,0],[3,0,6,3,0,0]],"t":145,"sol":[[2,20],[1,34],[3,17],[0,9],[6,34],[3,16],[7,5],[3,17],[4,1],[2,4],[4,0],[5,3],[4,18],[3,0],[8,12]]},{"w":6,"h":7,"walls":[28],"gates":[[3,3,2,1],[0,3,2,3],[2,3,1,4],[0,5,1,6],[1,3,1,0]],"blocks":[[6,4,2,1,0,0],[5,0,5,3,0,0],[0,4,1,4,0,0],[2,5,4,6,2,0],[3,2,6,0,0,0],[0,1,1,1,0,0],[9,0,3,3,0,0],[2,3,2,4,0,0],[2,2,2,6,0,0]],"t":145,"sol":[[2,17],[8,5],[5,6],[6,3],[1,3],[5,18],[2,5],[0,18],[2,4],[3,5],[4,32],[2,39],[4,25],[7,33],[4,21]]},{"w":6,"h":7,"walls":[27],"gates":[[1,0,2,2],[0,2,3,4],[2,1,3,1],[3,2,3,0]],"blocks":[[1,0,5,2,0,0],[15,2,3,4,2,0],[6,0,1,1,0,0],[6,4,0,0,0,0],[3,2,6,2,0,0],[6,1,0,4,0,0],[6,3,1,1,0,0],[0,2,0,0,0,0]],"t":145,"sol":[[0,32],[4,39],[2,31],[5,7],[7,12],[5,24],[6,12],[3,0],[1,2],[0,10],[5,26],[6,31],[3,12],[5,2],[4,9]]},{"w":6,"h":7,"walls":[14],"gates":[[3,4,3,4],[1,0,3,7],[2,0,3,2],[2,5,1,6],[0,3,2,0]],"blocks":[[15,3,5,4,1,0],[4,1,3,7,0,0],[3,0,1,2,0,0],[2,2,5,6,0,0],[4,0,2,0,0,0],[7,4,0,4,0,0],[14,4,2,7,0,0],[2,3,2,2,0,0],[0,2,4,6,0,0]],"t":155,"sol":[[2,0],[5,2],[6,4],[1,13],[3,31],[0,32],[8,41],[0,33],[7,32],[3,20],[0,30],[3,35],[5,30],[1,5],[2,36],[4,3]]},{"w":6,"h":7,"walls":[10],"gates":[[3,5,2,0],[3,2,3,4],[2,0,3,6],[1,3,3,7],[0,5,1,1]],"blocks":[[1,3,0,0,0,0],[10,4,2,4,1,0],[10,1,0,6,0,0],[2,0,4,7,0,0],[2,1,4,1,0,0],[2,2,5,0,0,0],[4,3,1,4,0,0],[4,5,0,6,0,2]],"t":135,"sol":[[3,18],[4,19],[5,30],[4,27],[2,25],[0,30],[3,19],[6,12],[3,31],[4,33],[1,12],[3,23],[7,26],[4,5]]},{"w":6,"h":7,"walls":[7],"gates":[[1,5,2,4],[3,4,3,5],[0,3,2,1],[2,2,2,0],[2,4,2,6]],"blocks":[[8,3,0,4,0,3],[7,2,5,5,0,0],[11,0,3,1,0,0],[8,2,2,0,2,0],[2,0,2,6,0,0],[3,3,4,4,0,0],[11,4,0,5,0,0],[9,1,0,1,0,0],[8,4,5,0,0,0]],"t":135,"sol":[[2,12],[1,30],[8,32],[5,33],[3,32],[2,13],[4,34],[2,28],[6,24],[0,15],[7,3],[0,20],[2,3],[0,34]]},{"w":6,"h":7,"walls":[28],"gates":[[3,2,2,6],[1,4,3,4],[0,1,3,7],[2,2,3,1],[1,0,2,2]],"blocks":[[2,4,5,6,0,0],[3,3,2,4,0,2],[3,1,3,7,0,0],[2,0,3,1,0,0],[13,1,0,2,1,0],[9,2,4,6,0,0],[0,1,5,4,0,0],[10,0,0,7,0,0],[9,4,0,1,0,0]],"t":135,"sol":[[0,29],[6,41],[3,32],[2,21],[7,24],[5,12],[0,12],[2,12],[1,33],[8,16],[4,3],[2,1],[7,1],[8,32]]},{"w":6,"h":7,"walls":[7],"gates":[[2,3,1,1],[2,1,1,4],[0,2,1,3],[1,2,1,2],[1,4,1,5]],"blocks":[[2,0,4,1,0,0],[4,3,2,4,0,0],[4,4,3,3,0,0],[1,0,2,2,1,0],[3,2,0,5,0,0],[2,2,4,1,0,3],[2,2,2,4,0,0],[4,1,4,3,0,0],[0,1,3,2,0,0]],"t":135,"sol":[[1,21],[6,5],[3,16],[8,17],[4,18],[2,2],[1,15],[5,33],[1,16],[7,2],[0,33],[1,25],[4,27],[6,31]]},{"w":6,"h":7,"walls":[21],"gates":[[1,0,1,6],[1,2,2,2],[3,0,2,0],[2,3,2,3],[0,5,1,4]],"blocks":[[1,0,2,6,0,0],[1,2,6,2,0,0],[15,2,2,0,0,0],[6,4,0,3,0,0],[4,5,2,4,0,0],[3,0,1,6,0,0],[1,2,0,2,0,0],[8,0,5,0,0,2],[8,3,4,3,2,0]],"t":135,"sol":[[1,37],[8,33],[6,1],[3,3],[4,5],[1,22],[0,24],[2,13],[3,33],[5,3],[6,16],[7,0],[0,4],[2,0]]},{"w":6,"h":7,"walls":[27],"gates":[[3,2,2,7],[1,2,3,6],[2,5,1,5],[2,0,2,4],[0,3,3,3]],"blocks":[[6,0,4,7,0,0],[9,1,3,6,0,0],[0,4,1,5,0,0],[1,4,4,4,0,0],[3,3,2,3,2,0],[6,3,5,7,0,0],[12,0,1,6,0,3],[2,2,5,5,0,0],[2,5,5,4,0,0]],"t":155,"sol":[[2,2],[4,3],[3,16],[8,23],[2,41],[1,18],[3,10],[8,17],[7,35],[8,29],[6,15],[1,16],[0,12],[3,36],[5,12],[8,31]]},{"w":6,"h":7,"walls":[15],"gates":[[3,3,3,4],[2,0,3,3],[1,5,2,5],[0,1,3,6],[2,4,2,0]],"blocks":[[4,0,1,4,0,0],[14,0,4,3,0,0],[8,2,1,5,0,3],[12,3,4,6,0,0],[8,4,2,0,0,0],[11,1,3,4,0,0],[14,1,0,3,0,0],[0,4,6,5,1,0],[2,4,0,6,0,0]],"t":195,"sol":[[7,41],[0,0],[5,25],[1,19],[0,18],[1,18],[5,24],[3,32],[4,21],[8,29],[4,10],[3,21],[5,26],[1,24],[5,18],[6,24],[8,1],[2,34],[3,1],[4,34]]},{"w":6,"h":7,"walls":[26],"gates":[[3,6,1,6],[0,2,3,1],[3,2,3,0],[3,5,1,4],[2,0,3,5]],"blocks":[[0,4,4,6,0,0],[1,2,1,1,0,0],[2,5,1,0,0,2],[1,4,5,4,0,0],[5,3,2,5,0,0],[3,3,6,6,1,0],[1,0,2,1,0,0],[0,3,0,0,0,0],[3,1,5,4,0,0],[5,0,0,5,2,0]],"t":90,"sol":[[5,36],[8,30],[0,36],[3,30],[4,31],[7,18],[1,2],[2,18],[6,2],[9,30]]},{"w":6,"h":7,"walls":[27,28],"gates":[[1,2,2,4],[2,3,3,0],[0,4,2,3],[3,2,2,5],[0,1,3,1]],"blocks":[[12,2,0,4,0,0],[7,2,5,0,0,0],[7,0,4,3,0,0],[2,1,2,5,1,0],[2,4,2,1,0,0],[0,2,1,4,0,0],[2,5,4,0,0,0],[0,2,5,3,0,0],[5,2,2,5,1,0],[1,4,1,1,0,2]],"t":90,"sol":[[1,33],[3,12],[6,35],[8,12],[4,1],[5,17],[0,15],[7,4],[9,2],[2,4]]},{"w":6,"h":7,"walls":[],"gates":[[1,4,2,3],[0,1,3,5],[3,2,1,0],[2,3,2,2],[3,4,1,7]],"blocks":[[13,3,0,3,0,0],[1,1,1,5,2,0],[0,3,0,0,0,0],[6,3,4,2,2,0],[1,4,4,7,0,0],[15,2,3,3,0,0],[2,1,3,5,0,0],[0,3,2,0,0,0],[6,0,1,2,0,0],[1,4,2,7,0,3]],"t":100,"sol":[[1,1],[3,33],[4,40],[5,27],[6,2],[9,24],[4,24],[8,33],[2,12],[7,12],[0,27]]},{"w":6,"h":7,"walls":[9,16],"gates":[[2,2,3,0],[2,0,2,7],[3,3,1,5],[0,4,2,3],[3,0,2,2]],"blocks":[[7,3,4,0,2,0],[5,0,3,7,2,0],[0,1,5,5,0,0],[1,2,3,3,0,0],[1,1,2,2,0,0],[1,1,6,0,0,0],[8,0,0,7,0,0],[1,4,3,5,0,2],[0,2,1,3,0,0],[0,3,2,2,0,0]],"t":110,"sol":[[0,33],[5,38],[8,4],[2,32],[1,30],[2,18],[7,18],[4,26],[6,30],[9,6],[3,4],[4,6]]},{"w":6,"h":7,"walls":[27,25],"gates":[[0,2,3,5],[3,5,2,6],[1,5,1,1],[2,0,3,0],[3,0,3,4]],"blocks":[[2,2,5,5,2,0],[2,2,2,6,0,0],[1,4,4,1,0,0],[4,1,0,0,0,2],[12,3,0,4,0,0],[6,3,1,5,2,0],[7,4,2,6,0,0],[1,0,6,1,0,0],[2,0,2,0,0,0],[6,4,5,4,0,0]],"t":150,"sol":[[9,33],[2,34],[0,26],[7,37],[8,30],[3,24],[1,30],[0,2],[6,22],[5,15],[4,0],[5,3],[6,4],[9,6],[7,34],[6,30]]},{"w":6,"h":7,"walls":[25],"gates":[[0,0,1,4],[0,4,2,2],[1,3,2,0],[0,2,1,7],[3,6,1,6]],"blocks":[[4,4,0,4,0,0],[11,2,2,2,0,0],[1,1,3,0,1,0],[2,4,3,7,0,0],[0,2,5,6,0,0],[4,5,4,4,0,0],[0,5,2,2,2,0],[13,0,0,0,0,0],[4,0,2,7,0,0],[1,2,6,6,0,2]],"t":180,"sol":[[4,36],[6,5],[9,36],[1,26],[3,28],[2,22],[7,14],[8,2],[0,5],[7,13],[3,2],[0,3],[7,12],[1,4],[0,4],[5,5],[7,21],[0,0],[5,0]]},{"w":6,"h":7,"walls":[],"gates":[[3,4,2,2],[2,3,3,1],[2,0,2,7],[3,1,1,0],[0,4,2,5]],"blocks":[[12,3,4,2,1,0],[4,2,3,1,0,0],[5,0,1,7,0,0],[3,3,2,0,0,2],[6,0,5,5,0,0],[15,2,0,2,0,0],[1,0,3,1,0,0],[9,0,4,7,2,0],[1,4,6,0,0,0],[2,3,5,5,0,0]],"t":200,"sol":[[5,3],[1,2],[6,21],[7,18],[9,20],[4,32],[7,30],[2,30],[1,19],[3,6],[5,1],[9,4],[1,18],[5,0],[4,4],[1,7],[0,24],[1,27],[5,24],[8,6],[6,39]]},{"w":6,"h":7,"walls":[13,21],"gates":[[0,2,2,3],[3,3,2,0],[2,2,2,6],[0,0,2,4],[3,5,2,2]],"blocks":[[10,0,1,3,0,0],[7,4,2,0,0,0],[6,3,5,6,0,0],[1,4,4,4,0,3],[7,3,1,2,0,0],[2,2,4,3,2,0],[0,5,0,0,0,0],[5,1,0,6,0,0],[0,0,6,4,2,0],[2,1,5,2,0,0]],"t":210,"sol":[[5,20],[2,32],[8,24],[9,30],[8,36],[0,19],[8,0],[7,0],[5,2],[6,24],[0,18],[3,19],[0,12],[1,34],[4,30],[1,30],[7,32],[1,0],[0,2],[1,8],[3,0],[1,18]]},{"w":6,"h":8,"walls":[38,20],"gates":[[2,0,1,0],[0,0,2,7],[0,3,3,6],[1,4,2,5],[3,4,2,4],[2,2,3,3]],"blocks":[[0,1,1,0,0,0],[10,0,4,7,2,0],[2,5,4,6,0,0],[8,1,4,5,0,0],[2,5,1,4,0,0],[6,3,0,3,0,0],[0,2,0,0,0,0],[1,0,7,7,0,2],[3,3,3,6,0,0],[7,3,4,5,1,0],[0,3,2,4,0,0]],"t":115,"sol":[[2,41],[9,28],[3,28],[0,8],[1,0],[7,0],[10,24],[0,42],[5,39],[6,42],[2,3],[4,24],[8,3]]},{"w":6,"h":8,"walls":[27,7],"gates":[[2,3,2,6],[1,5,3,7],[2,0,2,1],[1,2,2,4],[3,5,3,2],[0,2,3,0]],"blocks":[[7,2,0,6,0,0],[11,2,5,7,0,2],[0,0,4,1,0,0],[8,4,1,4,0,0],[12,1,3,2,0,0],[10,4,3,0,0,0],[2,5,6,6,0,0],[8,1,5,7,1,0],[4,0,0,1,2,0],[3,1,2,4,0,0],[0,5,2,2,0,0]],"t":135,"sol":[[2,42],[6,40],[8,30],[3,4],[5,16],[1,34],[7,34],[4,30],[5,28],[9,21],[10,30],[3,16],[0,7],[5,3],[0,39]]},{"w":6,"h":8,"walls":[33],"gates":[[1,0,2,1],[3,5,3,3],[1,3,2,4],[2,0,2,0],[3,1,2,2],[0,2,3,5]],"blocks":[[5,1,5,1,0,3],[7,4,2,3,0,0],[1,1,1,4,0,0],[5,4,0,0,0,0],[7,2,1,2,1,0],[3,1,3,5,0,0],[8,4,4,1,0,0],[7,4,6,3,0,0],[0,1,4,4,1,0],[4,0,3,0,0,0],[1,2,0,2,0,0]],"t":135,"sol":[[9,30],[2,0],[4,6],[10,6],[6,34],[8,29],[5,14],[2,28],[0,38],[1,30],[3,36],[5,2],[6,4],[7,30],[0,4]]},{"w":6,"h":8,"walls":[19,20],"gates":[[3,6,2,4],[1,5,1,5],[2,3,3,1],[3,4,2,7],[0,2,2,6],[0,4,2,2]],"blocks":[[7,1,5,4,0,0],[1,3,2,5,0,0],[8,3,3,1,2,0],[8,1,1,7,0,0],[5,4,5,6,0,0],[7,4,0,2,0,0],[1,1,7,4,1,0],[1,3,0,5,0,0],[2,0,3,1,0,3],[8,0,0,7,0,0],[6,3,6,6,0,0]],"t":145,"sol":[[6,42],[0,36],[7,2],[5,4],[10,37],[8,39],[10,36],[4,31],[2,39],[1,34],[7,34],[3,39],[4,2],[9,24],[10,2],[3,24]]},{"w":6,"h":8,"walls":[14,21],"gates":[[1,1,2,5],[3,5,1,1],[1,5,1,2],[3,6,2,6],[2,1,3,4],[3,2,2,0]],"blocks":[[0,0,2,5,0,0],[0,0,4,1,0,3],[3,2,4,2,0,0],[6,3,5,6,0,0],[9,1,5,4,2,0],[7,4,0,0,0,0],[3,1,0,5,0,0],[3,3,7,1,0,0],[1,0,6,2,0,0],[0,0,5,6,0,0],[10,1,1,4,2,0]],"t":155,"sol":[[5,16],[6,9],[0,11],[8,42],[9,36],[1,30],[2,25],[5,4],[3,16],[2,33],[4,25],[8,34],[4,37],[7,30],[10,31],[3,36],[5,12]]},{"w":6,"h":8,"walls":[14,13],"gates":[[2,4,1,6],[1,3,1,0],[0,2,1,7],[1,0,2,5],[2,0,3,4],[1,6,1,1]],"blocks":[[4,4,1,6,2,0],[3,1,5,0,0,0],[2,5,6,7,0,0],[7,4,3,5,0,0],[5,1,3,4,2,0],[0,5,0,1,0,0],[2,0,3,6,0,0],[0,0,6,0,0,0],[2,3,1,7,0,0],[6,0,0,5,0,0],[13,1,6,4,0,3]],"t":155,"sol":[[8,2],[1,30],[2,2],[5,41],[10,36],[1,33],[4,37],[6,40],[0,4],[3,14],[7,23],[0,16],[9,4],[1,31],[0,34],[3,4],[1,21]]},{"w":6,"h":8,"walls":[7,9],"gates":[[2,0,3,3],[2,3,1,4],[1,7,1,7],[0,1,3,1],[3,1,3,6],[2,4,2,2]],"blocks":[[6,4,3,3,0,0],[4,0,3,4,0,0],[3,3,5,7,0,0],[2,2,2,1,2,0],[10,2,5,6,0,0],[2,5,1,2,2,0],[1,0,0,3,0,2],[2,3,2,4,0,0],[1,4,0,7,0,0],[1,0,2,1,0,0],[8,0,6,6,0,0]],"t":165,"sol":[[3,2],[0,16],[2,27],[4,34],[1,33],[7,39],[4,19],[2,45],[0,15],[5,41],[0,14],[8,46],[6,43],[0,20],[9,2],[4,6],[10,12],[0,37]]},{"w":6,"h":8,"walls":[32,37],"gates":[[0,0,3,4],[3,1,1,0],[3,3,2,5],[1,4,3,7],[2,0,2,2],[1,0,1,6]],"blocks":[[4,4,1,4,0,0],[0,2,0,0,0,0],[8,4,6,5,0,0],[11,0,1,7,0,0],[2,0,4,2,2,0],[3,3,5,6,0,0],[6,2,2,4,0,0],[1,2,7,0,0,0],[2,5,3,5,1,0],[4,3,0,7,0,0],[2,5,1,2,0,2]],"t":165,"sol":[[1,6],[4,36],[3,18],[6,20],[9,1],[0,2],[9,0],[6,1],[3,14],[10,36],[3,2],[8,18],[3,1],[5,3],[2,18],[3,28],[9,29],[7,6]]},{"w":6,"h":8,"walls":[14,34],"gates":[[2,1,3,7],[0,2,2,4],[1,1,3,1],[2,5,1,5],[3,0,3,6],[3,4,1,0]],"blocks":[[11,1,4,7,2,0],[4,5,2,4,0,0],[0,1,1,1,0,2],[2,4,6,5,0,0],[1,2,0,6,1,0],[3,2,1,0,0,0],[1,0,0,7,0,0],[4,1,2,4,0,0],[4,5,5,1,0,0],[4,0,1,5,0,0],[2,5,0,6,0,0]],"t":175,"sol":[[0,31],[1,16],[8,23],[3,41],[1,27],[7,25],[2,17],[1,16],[9,24],[6,44],[4,0],[5,6],[1,3],[7,3],[5,0],[10,6],[8,11],[9,35],[5,24]]},{"w":6,"h":8,"walls":[27],"gates":[[3,4,2,3],[2,0,2,2],[3,1,3,6],[0,3,2,1],[1,5,3,7],[0,5,1,4]],"blocks":[[0,4,5,3,0,0],[9,4,4,2,0,0],[8,3,2,6,1,0],[1,2,0,1,0,0],[13,0,6,7,1,0],[4,0,3,4,0,0],[5,0,0,3,0,2],[6,2,4,2,0,0],[7,3,6,6,0,0],[1,2,6,1,0,0],[7,4,0,7,0,0]],"t":175,"sol":[[3,3],[5,24],[2,12],[7,16],[9,3],[5,12],[0,30],[5,14],[6,24],[10,12],[7,0],[5,5],[1,22],[8,27],[4,39],[10,40],[1,36],[7,36],[8,12]]},{"w":6,"h":8,"walls":[8,21],"gates":[[1,3,2,3],[2,0,3,2],[3,3,2,7],[3,5,1,5],[2,3,3,1],[0,2,2,4]],"blocks":[[6,1,3,3,0,0],[9,0,0,2,2,0],[9,2,6,7,0,4],[0,1,5,5,1,0],[11,4,3,1,0,2],[1,3,1,4,0,0],[2,4,6,3,0,0],[0,4,3,2,0,0],[3,2,2,7,0,0],[0,5,1,5,0,0],[2,0,6,1,0,0]],"t":125,"sol":[[3,30],[5,2],[7,43],[0,25],[8,18],[9,30],[0,20],[2,18],[10,39],[1,36],[4,21],[6,23],[4,33],[0,22]]},{"w":6,"h":8,"walls":[27,40],"gates":[[3,4,3,2],[0,2,3,6],[2,1,3,7],[1,3,1,1],[0,0,2,4],[0,5,1,0]],"blocks":[[7,4,2,2,0,3],[7,1,0,6,0,0],[6,0,6,7,0,0],[3,3,7,1,0,0],[2,0,1,4,0,0],[2,5,4,0,2,0],[5,3,1,2,0,2],[9,1,5,6,0,0],[8,2,3,7,0,0],[0,1,0,1,0,0],[7,0,2,4,2,0]],"t":125,"sol":[[2,37],[4,0],[6,4],[1,2],[9,2],[10,0],[7,32],[6,24],[7,3],[8,37],[0,24],[3,21],[5,5],[9,23]]},{"w":6,"h":8,"walls":[33],"gates":[[3,0,3,6],[3,4,1,0],[1,3,2,3],[0,0,1,5],[3,5,3,4],[1,5,3,2]],"blocks":[[7,1,1,6,1,0],[1,0,6,0,0,0],[5,4,4,3,0,0],[0,0,1,5,0,0],[8,4,6,4,0,0],[1,4,0,2,0,0],[6,0,3,6,0,4],[1,1,7,0,0,3],[12,3,2,3,0,0],[0,0,2,5,2,0],[3,1,3,4,0,0]],"t":125,"sol":[[3,0],[9,0],[0,6],[8,9],[2,22],[8,7],[5,34],[10,20],[6,6],[10,30],[1,24],[4,30],[7,24],[8,21]]},{"w":6,"h":8,"walls":[22],"gates":[[1,7,1,4],[2,1,1,1],[0,1,3,2],[2,3,2,5],[1,4,2,7],[1,2,1,0]],"blocks":[[0,5,1,4,0,3],[2,1,0,1,2,0],[0,3,3,2,0,0],[11,1,2,5,0,0],[2,3,1,7,0,0],[1,3,0,0,0,3],[0,1,7,4,0,0],[0,1,2,1,0,0],[10,2,5,2,0,0],[10,3,4,5,2,0],[2,2,0,7,0,0]],"t":135,"sol":[[6,37],[7,43],[6,36],[8,31],[9,33],[2,28],[4,29],[5,16],[10,29],[0,47],[2,3],[3,33],[6,47],[8,2],[1,37]]},{"w":6,"h":8,"walls":[9],"gates":[[1,6,2,1],[2,3,3,2],[0,1,2,6],[3,4,3,7],[1,0,2,3],[0,3,3,5]],"blocks":[[1,2,5,1,0,3],[1,4,3,2,2,0],[9,0,6,6,0,3],[6,4,5,7,1,0],[8,4,1,3,0,0],[7,1,2,5,0,0],[1,4,0,1,0,0],[10,0,2,2,0,0],[0,0,5,6,0,0],[1,2,0,7,0,0],[9,0,0,3,0,0]],"t":155,"sol":[[5,14],[10,7],[7,13],[8,1],[9,0],[6,2],[4,4],[1,28],[5,4],[0,46],[7,33],[10,4],[6,46],[9,24],[2,1],[3,30],[1,46]]},{"w":6,"h":8,"walls":[8],"gates":[[2,5,1,4],[2,1,3,2],[3,2,2,3],[0,3,3,1],[1,0,1,6],[3,4,1,5]],"blocks":[[2,0,0,4,0,2],[3,2,3,2,0,4],[9,1,6,3,0,0],[12,2,5,1,0,0],[1,3,0,6,0,0],[3,1,4,5,1,0],[2,5,3,4,0,0],[8,1,2,2,2,0],[9,4,6,3,0,0],[2,4,1,1,0,0],[0,0,3,6,0,0]],"t":155,"sol":[[4,4],[5,24],[9,4],[6,10],[10,5],[3,26],[8,39],[6,41],[0,6],[1,0],[3,3],[0,41],[2,27],[7,37],[8,12],[1,43],[2,12]]},{"w":6,"h":8,"walls":[25,26],"gates":[[1,6,2,3],[0,1,3,4],[1,0,2,2],[2,1,3,7],[0,4,2,6],[3,5,2,0]],"blocks":[[1,2,3,3,0,0],[14,0,5,4,0,4],[1,3,1,2,0,0],[7,1,5,7,0,0],[9,4,4,6,2,0],[15,1,0,0,0,0],[1,1,2,3,0,0],[4,5,0,4,0,0],[2,4,6,2,0,0],[6,0,2,7,0,2],[2,4,2,6,2,0]],"t":165,"sol":[[3,37],[2,8],[10,4],[4,34],[7,17],[2,10],[0,8],[8,5],[7,15],[4,4],[0,40],[5,0],[6,40],[7,3],[9,38],[5,18],[1,2],[5,30]]},{"w":6,"h":8,"walls":[40,19],"gates":[[0,3,1,4],[3,5,2,5],[2,3,3,7],[0,1,2,2],[1,3,2,6],[0,4,2,1]],"blocks":[[4,5,5,4,0,2],[8,2,4,5,0,0],[6,3,0,7,0,0],[10,1,0,2,2,0],[0,2,3,6,1,0],[7,3,4,1,0,0],[2,2,0,4,0,0],[5,4,2,5,0,0],[2,5,0,7,0,0],[2,3,6,2,0,3],[15,0,6,6,0,0]],"t":185,"sol":[[1,24],[5,25],[7,27],[4,23],[2,10],[6,3],[3,1],[7,22],[9,2],[2,7],[8,39],[2,1],[5,4],[7,21],[0,3],[7,9],[10,21],[1,30],[7,30],[2,39]]},{"w":6,"h":8,"walls":[38,32],"gates":[[2,3,3,2],[0,0,2,4],[1,2,2,6],[2,0,1,0],[0,2,3,1],[3,4,2,5]],"blocks":[[12,0,0,2,0,0],[14,1,3,4,0,0],[12,2,1,6,0,0],[2,5,0,0,0,0],[3,1,7,1,0,2],[2,5,6,5,0,0],[4,3,3,2,2,0],[2,0,1,4,2,0],[7,4,4,6,0,0],[2,4,6,0,0,0],[0,5,3,1,0,4]],"t":205,"sol":[[6,27],[2,14],[0,1],[7,0],[0,2],[1,0],[2,6],[3,36],[4,42],[6,33],[0,14],[10,4],[8,16],[0,15],[5,24],[0,3],[2,15],[4,43],[9,36],[0,9],[4,2],[0,39]]},{"w":6,"h":8,"walls":[32,14],"gates":[[0,2,2,7],[1,7,1,0],[2,0,3,1],[2,4,2,5],[1,4,3,6],[1,1,2,3]],"blocks":[[2,1,6,7,0,0],[1,0,5,0,0,0],[4,0,1,1,2,0],[9,4,1,5,2,0],[1,1,0,6,0,0],[12,3,6,3,0,0],[2,1,3,7,0,0],[3,3,0,0,0,0],[12,3,3,1,0,3],[7,4,4,5,0,0],[8,1,1,6,0,3]],"t":215,"sol":[[0,36],[5,37],[9,40],[5,33],[0,39],[1,37],[2,30],[6,0],[1,25],[0,12],[1,46],[5,37],[8,19],[3,40],[0,24],[8,18],[5,9],[7,45],[8,36],[0,3],[4,28],[6,3],[10,28]]},{"w":7,"h":8,"walls":[46,36,47],"gates":[[0,4,2,6],[1,1,2,5],[3,0,1,3],[0,0,2,7],[3,3,1,0],[3,7,1,2]],"blocks":[[8,2,4,6,0,0],[2,4,1,5,0,0],[1,5,5,3,0,2],[0,3,0,7,0,0],[3,2,3,0,1,0],[0,1,6,2,0,0],[0,0,1,6,0,0],[1,2,2,5,1,0],[1,0,4,3,0,0],[1,3,5,7,0,0],[1,5,2,0,0,0],[1,3,7,2,0,3]],"t":105,"sol":[[3,1],[4,21],[5,49],[6,4],[8,0],[10,21],[11,49],[1,13],[2,0],[7,19],[9,0],[0,4]]},{"w":7,"h":8,"walls":[],"gates":[[1,2,2,6],[0,0,3,3],[3,2,2,0],[2,0,3,4],[1,5,3,1],[2,3,2,5]],"blocks":[[6,5,2,6,1,0],[2,6,1,3,0,0],[7,5,4,0,0,4],[5,0,3,4,2,0],[2,3,5,1,0,0],[4,3,0,5,0,3],[2,4,2,6,0,0],[6,2,2,3,0,0],[3,0,1,0,0,0],[7,4,0,4,0,0],[9,0,5,1,0,0],[2,0,6,5,0,0]],"t":125,"sol":[[4,48],[10,47],[11,45],[3,42],[2,14],[1,6],[0,19],[6,20],[9,43],[5,39],[7,17],[8,14],[1,2],[7,1]]},{"w":7,"h":8,"walls":[9],"gates":[[0,2,3,7],[2,4,3,3],[1,5,2,0],[2,1,1,5],[3,2,3,6],[3,7,1,4]],"blocks":[[10,3,1,7,2,0],[13,2,6,3,0,0],[8,0,0,0,0,0],[2,5,3,5,0,4],[4,2,3,6,0,2],[3,3,5,4,0,0],[2,0,2,7,0,0],[11,0,4,3,0,0],[15,4,0,0,0,0],[2,6,1,5,0,0],[8,1,2,6,1,0],[0,1,1,4,0,0]],"t":125,"sol":[[1,46],[5,49],[4,41],[7,39],[0,38],[6,3],[10,14],[11,49],[3,43],[4,14],[8,39],[9,43],[0,3],[2,40]]},{"w":7,"h":8,"walls":[44,9,26],"gates":[[0,0,1,1],[3,2,2,7],[0,3,2,3],[1,5,2,2],[3,4,2,0],[1,0,2,5]],"blocks":[[0,3,4,1,0,0],[8,3,2,7,0,3],[2,3,6,3,2,0],[9,2,0,2,0,0],[0,0,0,0,0,2],[2,4,0,5,0,0],[2,0,5,1,2,0],[15,0,3,7,0,0],[4,6,0,3,0,0],[5,1,4,2,0,0],[9,4,6,0,0,0],[2,6,5,5,0,0]],"t":125,"sol":[[7,14],[8,5],[11,6],[4,28],[6,0],[1,14],[5,6],[8,4],[0,0],[3,40],[2,3],[9,15],[10,28],[9,40]]},{"w":7,"h":8,"walls":[43,40],"gates":[[3,2,2,5],[3,4,2,3],[2,4,2,2],[0,0,2,1],[1,3,2,6],[0,4,2,4]],"blocks":[[1,4,1,5,0,0],[3,3,4,3,1,0],[4,1,3,2,0,2],[2,0,6,1,2,0],[15,2,2,6,0,4],[5,3,6,4,0,0],[7,4,2,5,0,0],[15,0,0,3,0,0],[4,6,1,2,0,0],[0,3,1,1,0,0],[2,0,4,6,0,0],[0,0,3,4,0,0]],"t":175,"sol":[[7,7],[9,1],[7,0],[11,4],[2,8],[10,14],[1,28],[5,44],[8,6],[10,27],[6,29],[4,25],[8,39],[2,39],[6,14],[7,28],[0,14],[3,0],[5,4]]},{"w":7,"h":8,"walls":[30,9,17],"gates":[[1,4,1,4],[3,2,2,1],[0,6,1,5],[2,0,3,7],[1,5,2,2],[1,2,2,3]],"blocks":[[0,1,2,4,0,0],[8,1,3,1,0,0],[2,6,2,5,2,0],[14,5,5,7,0,0],[15,2,5,2,1,0],[8,3,6,3,0,0],[3,4,0,4,0,0],[0,0,6,1,0,0],[2,5,1,5,0,0],[2,6,6,7,0,4],[3,3,4,2,0,2],[0,1,1,3,0,0]],"t":175,"sol":[[7,21],[0,16],[1,14],[2,13],[0,34],[11,27],[6,3],[2,6],[8,6],[10,22],[6,32],[4,35],[5,19],[3,26],[9,44],[3,19],[4,39],[3,36],[10,39]]},{"w":7,"h":8,"walls":[43,36,19],"gates":[[3,3,3,6],[0,1,2,7],[2,5,2,1],[1,0,2,3],[3,0,2,2],[0,3,3,4]],"blocks":[[4,6,1,6,0,0],[9,3,1,7,0,0],[1,5,5,1,2,0],[15,2,6,3,0,0],[12,4,0,2,1,0],[0,2,4,4,0,0],[8,3,4,6,0,0],[6,1,2,7,0,3],[7,0,0,1,0,3],[3,3,3,3,0,0],[0,5,7,2,0,0],[0,0,3,4,0,0]],"t":205,"sol":[[10,53],[2,54],[6,40],[9,32],[5,3],[11,3],[3,37],[8,1],[10,7],[7,16],[8,7],[1,1],[8,14],[4,0],[7,1],[9,4],[0,20],[3,4],[6,32],[8,47],[6,21],[0,21]]},{"w":7,"h":8,"walls":[33,23,31],"gates":[[2,5,2,7],[0,2,3,1],[1,4,3,3],[2,2,3,0],[3,3,3,5],[3,0,2,2]],"blocks":[[10,4,3,7,0,0],[2,2,6,1,0,0],[4,6,5,3,0,0],[10,0,1,0,0,0],[1,1,2,5,0,2],[1,3,0,2,0,0],[4,6,2,7,2,0],[1,3,2,1,0,3],[7,0,5,3,1,0],[6,1,0,0,0,0],[0,3,1,5,0,0],[1,3,6,2,0,0]],"t":205,"sol":[[6,13],[2,34],[6,41],[11,46],[10,28],[5,10],[7,3],[1,37],[11,51],[0,40],[1,25],[8,40],[3,28],[4,21],[5,11],[1,3],[9,2],[5,7],[3,35],[11,7],[3,37],[9,44]]},{"w":7,"h":8,"walls":[12,11],"gates":[[3,2,3,5],[1,3,3,6],[0,3,2,4],[2,4,1,3],[3,5,3,1],[2,0,3,7]],"blocks":[[10,0,0,5,0,2],[1,2,3,6,1,0],[8,3,5,4,0,0],[2,3,0,3,0,0],[0,1,0,1,0,0],[9,5,4,7,0,0],[6,4,2,5,0,0],[13,0,6,6,0,0],[1,1,4,4,0,0],[4,0,4,3,0,4],[1,4,6,1,1,0],[9,1,5,7,0,0]],"t":215,"sol":[[1,21],[6,9],[1,26],[6,19],[3,18],[8,3],[3,22],[2,3],[10,47],[3,46],[0,31],[6,14],[9,7],[4,35],[0,10],[11,28],[9,39],[5,19],[7,32],[10,42],[11,42],[0,14],[5,43]]},{"w":7,"h":8,"walls":[22,33,16],"gates":[[1,1,1,0],[1,5,3,5],[3,4,2,4],[2,3,1,7],[0,3,2,1],[0,0,2,2]],"blocks":[[3,1,5,0,0,0],[5,3,3,5,0,4],[8,2,0,4,0,0],[0,1,2,7,0,0],[1,1,6,1,0,0],[9,4,6,2,0,3],[1,5,3,0,0,0],[6,3,6,5,1,0],[0,6,5,4,1,0],[0,0,5,7,0,0],[1,4,2,1,0,0],[1,1,7,2,0,0]],"t":225,"sol":[[2,1],[10,3],[6,12],[9,42],[0,28],[8,35],[5,39],[7,46],[9,52],[0,35],[1,17],[3,52],[2,0],[1,2],[0,11],[1,10],[4,3],[1,12],[2,28],[11,0],[7,45],[5,0],[7,47],[1,40]]},{"w":7,"h":8,"walls":[],"gates":[[2,6,1,0],[2,0,2,5],[3,6,2,3],[2,3,3,6],[0,5,2,1],[0,3,2,7]],"blocks":[[2,1,4,0,0,0],[7,2,4,5,0,2],[13,2,1,3,0,0],[0,5,4,6,2,0],[1,4,0,1,0,0],[0,4,5,7,2,0],[2,6,0,0,0,0],[5,0,0,5,2,0],[13,2,6,3,0,4],[0,2,1,6,0,0]],"t":90,"sol":[[3,54],[6,48],[4,5],[9,54],[8,42],[0,48],[1,42],[2,42],[5,4],[7,42]]},{"w":7,"h":8,"walls":[],"gates":[[0,4,1,3],[3,2,3,5],[0,6,1,4],[1,7,1,0],[1,2,2,2],[2,3,3,7]],"blocks":[[0,6,3,3,0,0],[5,3,3,5,0,0],[4,0,2,4,0,0],[1,5,4,0,0,0],[1,1,2,2,0,0],[1,1,4,7,0,0],[4,5,5,3,0,3],[7,0,0,5,0,0],[2,6,1,4,2,0],[1,0,7,0,1,0],[15,3,1,2,0,2],[1,3,5,7,2,0]],"t":115,"sol":[[5,52],[8,6],[11,52],[0,4],[1,31],[4,26],[10,18],[2,6],[7,14],[1,21],[6,4],[9,54],[3,54]]},{"w":7,"h":8,"walls":[],"gates":[[2,0,3,6],[3,1,1,2],[3,2,2,7],[3,4,1,0],[2,3,1,3],[1,5,2,1]],"blocks":[[0,2,1,6,2,0],[1,4,0,2,0,3],[6,3,2,7,1,0],[3,2,5,0,0,0],[4,5,1,3,0,0],[12,4,6,1,0,0],[15,0,2,6,2,0],[3,1,4,2,0,0],[15,1,0,7,0,3]],"t":115,"sol":[[3,36],[5,39],[3,35],[4,38],[7,31],[3,28],[6,42],[0,51],[2,14],[8,14],[1,7],[7,7]]},{"w":7,"h":8,"walls":[],"gates":[[3,6,2,1],[1,0,3,4],[0,1,2,3],[1,4,2,0],[2,5,2,2],[1,6,2,6]],"blocks":[[13,2,6,1,1,0],[0,5,0,4,0,3],[9,1,1,3,2,0],[13,2,2,0,0,0],[0,6,5,2,0,0],[2,6,0,6,0,0],[7,0,5,1,0,0],[12,1,4,4,0,4],[6,5,3,3,0,0],[7,5,6,0,0,0],[2,5,1,2,2,0],[0,5,5,6,0,0]],"t":125,"sol":[[2,1],[6,42],[0,42],[3,14],[8,1],[1,20],[9,46],[4,55],[5,48],[11,48],[9,33],[10,47],[3,32],[7,11]]},{"w":7,"h":8,"walls":[45,18],"gates":[[3,1,2,6],[1,4,3,2],[0,3,2,0],[3,5,2,5],[0,1,2,3],[0,6,1,4]],"blocks":[[12,2,1,6,1,0],[2,0,4,2,0,0],[9,4,4,0,0,0],[1,2,3,5,0,0],[5,4,6,3,0,0],[4,6,5,4,0,3],[8,0,0,6,0,0],[3,3,0,2,0,4],[4,1,3,0,0,0],[7,1,5,5,1,0],[0,6,1,3,0,0],[2,6,3,4,2,0]],"t":135,"sol":[[6,7],[0,7],[10,2],[11,6],[5,6],[7,4],[8,3],[1,21],[9,35],[3,35],[2,25],[7,39],[1,34],[2,3],[4,1]]},{"w":7,"h":8,"walls":[],"gates":[[3,0,2,3],[1,1,3,0],[2,5,2,1],[2,2,2,2],[3,5,3,5],[0,2,2,7]],"blocks":[[6,1,0,3,1,0],[15,3,6,0,0,0],[9,3,0,1,0,0],[6,0,2,2,0,4],[11,5,3,5,0,0],[8,2,3,7,2,0],[6,0,4,3,0,0],[4,6,0,0,0,3],[8,4,3,1,0,0],[0,4,2,2,0,0],[9,1,6,5,1,0]],"t":135,"sol":[[0,0],[10,42],[1,42],[8,47],[9,52],[2,4],[5,2],[6,0],[2,47],[1,35],[3,44],[1,21],[4,35],[7,13],[1,18]]},{"w":7,"h":8,"walls":[],"gates":[[3,3,1,6],[0,4,3,7],[1,0,3,2],[2,2,2,1],[1,3,2,5],[1,6,2,4]],"blocks":[[3,4,0,6,0,2],[8,4,4,7,0,0],[15,1,5,2,0,0],[6,5,2,1,0,0],[3,4,1,5,0,0],[9,2,6,4,0,3],[3,2,3,6,1,0],[2,5,6,7,0,0],[12,1,0,2,1,0],[7,2,1,1,2,0],[2,1,3,5,0,0],[9,5,5,4,0,0]],"t":175,"sol":[[7,46],[11,47],[10,8],[6,21],[1,40],[3,24],[4,25],[3,11],[10,27],[3,15],[2,11],[0,30],[1,5],[7,5],[5,47],[3,44],[0,21],[9,44],[8,4]]},{"w":7,"h":8,"walls":[],"gates":[[3,6,2,1],[2,1,3,4],[1,2,2,5],[1,4,2,2],[0,1,2,6],[0,6,1,0]],"blocks":[[13,2,6,1,0,0],[0,5,7,4,0,0],[13,1,2,5,1,0],[12,0,5,2,0,0],[11,4,1,6,0,3],[0,6,2,0,2,0],[1,3,0,1,0,3],[2,6,4,4,0,0],[7,3,1,5,0,0],[3,0,4,2,1,0],[9,4,5,6,0,0]],"t":175,"sol":[[5,6],[0,37],[1,52],[7,41],[9,32],[3,28],[0,42],[10,32],[7,45],[10,46],[3,32],[4,24],[8,19],[2,14],[10,1],[6,42],[4,31],[2,18],[4,1]]},{"w":7,"h":8,"walls":[],"gates":[[0,0,2,5],[1,0,2,4],[2,3,3,2],[3,5,3,1],[0,2,3,6],[1,2,3,7]],"blocks":[[0,6,2,5,0,0],[13,1,6,4,0,0],[13,4,4,2,0,3],[8,4,6,1,1,0],[14,3,1,6,2,0],[14,0,0,7,0,4],[7,1,4,5,0,0],[2,1,2,4,0,0],[8,2,0,2,0,0],[14,0,4,1,0,0],[11,3,2,6,2,0],[0,5,3,7,0,0]],"t":205,"sol":[[11,27],[3,47],[1,44],[6,36],[9,35],[7,8],[6,15],[1,29],[3,42],[2,45],[1,42],[6,28],[7,6],[5,14],[8,1],[4,3],[10,3],[1,4],[8,45],[0,1],[5,19],[6,0]]},{"w":7,"h":8,"walls":[30,33],"gates":[[1,4,2,2],[3,5,2,6],[2,5,2,5],[3,1,1,3],[2,0,2,4],[1,1,3,0]],"blocks":[[1,3,4,2,0,0],[12,2,5,6,0,0],[7,3,0,5,0,0],[3,2,3,3,0,0],[9,0,0,4,2,0],[2,2,1,0,0,2],[2,1,6,2,0,4],[7,5,2,6,0,0],[0,5,6,5,2,0],[1,5,5,3,0,0],[4,0,3,4,2,0],[1,5,7,0,0,0]],"t":205,"sol":[[10,35],[11,52],[8,54],[2,4],[4,21],[5,3],[3,7],[2,5],[7,16],[5,20],[6,44],[4,42],[7,35],[6,22],[1,35],[0,17],[11,26],[0,10],[2,47],[9,7],[0,40],[6,34]]},{"w":7,"h":9,"walls":[],"gates":[[3,3,3,0],[3,6,1,6],[0,5,1,2],[0,0,3,1],[2,4,3,4],[1,3,3,3],[1,0,3,7]],"blocks":[[1,0,1,0,0,4],[3,4,5,6,0,0],[2,5,2,2,2,0],[7,2,4,1,0,0],[6,0,5,4,0,3],[9,3,2,3,0,3],[1,4,0,7,1,0],[6,1,7,0,0,0],[3,3,6,6,0,0],[0,1,5,2,0,0],[6,3,7,1,0,0],[2,6,6,4,2,0]],"t":115,"sol":[[6,5],[9,5],[11,55],[2,5],[5,26],[0,21],[3,1],[4,28],[8,42],[10,1],[1,42],[4,53],[7,28]]},{"w":7,"h":9,"walls":[],"gates":[[0,3,2,5],[1,4,2,3],[3,1,3,4],[1,0,2,1],[0,0,3,2],[0,5,2,0],[2,0,1,7]],"blocks":[[11,5,5,5,0,0],[2,3,4,3,1,0],[12,2,0,4,0,0],[5,3,7,1,0,4],[15,0,5,2,2,0],[6,5,1,0,2,0],[2,1,6,7,0,3],[5,5,3,5,0,0],[5,4,5,3,0,0],[1,1,4,4,0,2],[1,0,0,1,0,0],[12,0,1,2,0,0],[5,2,2,0,0,0],[0,6,8,7,0,0]],"t":140,"sol":[[5,5],[2,10],[10,5],[11,0],[2,7],[6,49],[7,3],[9,21],[12,5],[4,0],[3,5],[13,56],[0,47],[8,33],[0,3],[1,34]]},{"w":7,"h":9,"walls":[],"gates":[[3,3,1,6],[3,7,2,5],[1,1,2,3],[2,3,3,4],[0,4,3,1],[3,4,3,2],[1,5,2,0]],"blocks":[[3,2,6,6,0,0],[6,1,7,5,1,0],[9,5,7,3,0,4],[15,3,1,4,2,0],[4,0,5,1,0,0],[9,5,5,2,1,0],[13,4,3,0,0,3],[0,6,1,6,0,0],[2,2,2,5,0,5],[5,0,1,3,0,0]],"t":130,"sol":[[7,21],[4,28],[1,49],[0,51],[3,3],[4,17],[5,35],[6,39],[9,12],[2,12],[4,6],[8,49],[0,21],[3,52]]},{"w":7,"h":9,"walls":[],"gates":[[3,7,2,7],[3,4,3,0],[0,2,2,2],[2,0,2,4],[0,0,2,3],[2,3,2,1],[2,5,2,6]],"blocks":[[3,1,0,7,0,0],[12,2,7,0,0,3],[1,4,6,2,0,4],[5,5,2,4,0,0],[1,0,5,3,0,0],[7,3,1,1,2,0],[2,6,6,6,2,0],[0,6,1,7,0,2],[13,1,5,0,0,0],[1,5,4,2,0,0],[7,0,3,4,2,0],[2,1,1,3,0,0]],"t":145,"sol":[[6,55],[11,0],[10,14],[4,28],[8,35],[1,35],[0,0],[7,49],[2,47],[5,52],[0,49],[2,2],[3,49],[4,0],[9,2],[10,49]]},{"w":7,"h":9,"walls":[],"gates":[[2,1,3,4],[1,2,3,3],[3,6,2,2],[3,3,2,1],[3,8,1,0],[0,0,2,7],[2,4,3,5]],"blocks":[[2,4,3,4,0,0],[6,2,5,3,0,0],[8,2,7,2,0,3],[6,4,6,1,0,3],[0,1,0,0,0,0],[5,0,2,7,0,0],[9,5,3,5,2,0],[1,5,0,4,0,5],[13,4,4,3,0,0],[13,3,1,2,0,0],[7,5,7,1,0,0],[0,4,8,0,1,0],[0,0,7,7,2,0],[9,2,0,5,0,0]],"t":150,"sol":[[4,56],[5,0],[12,0],[0,50],[2,42],[11,56],[1,30],[3,21],[10,21],[13,53],[7,57],[1,24],[9,42],[6,5],[1,19],[8,25],[6,54]]},{"w":7,"h":9,"walls":[],"gates":[[3,8,1,2],[3,5,3,4],[2,1,2,6],[3,0,3,0],[0,1,3,5],[1,1,3,7],[3,3,2,3]],"blocks":[[3,2,4,2,0,4],[1,5,7,4,0,0],[1,0,0,6,0,0],[13,3,7,0,0,0],[0,3,1,5,2,0],[8,2,0,7,0,5],[12,4,3,3,1,0],[1,3,2,2,0,0],[3,3,6,4,1,0],[2,1,6,6,0,0],[5,0,2,0,0,2],[7,5,4,5,0,0],[6,0,4,7,0,0],[1,0,1,3,0,0]],"t":150,"sol":[[9,50],[8,42],[1,42],[7,18],[10,16],[13,21],[0,56],[10,7],[2,57],[3,7],[7,56],[4,17],[5,12],[11,1],[12,12],[4,3],[6,21]]},{"w":7,"h":9,"walls":[],"gates":[[1,2,3,2],[0,4,3,3],[3,4,2,4],[2,0,3,1],[3,0,2,0],[0,0,3,6],[2,3,1,7]],"blocks":[[14,2,5,2,0,0],[15,4,5,3,0,0],[7,0,7,4,0,2],[12,3,1,1,0,0],[13,1,2,0,0,0],[4,0,2,6,2,0],[0,0,0,7,0,0],[1,3,4,2,0,0],[11,4,6,3,2,0],[8,5,3,4,0,4],[4,1,4,1,0,4],[3,3,0,0,1,0],[12,0,1,6,0,0],[2,3,6,7,0,0]],"t":160,"sol":[[13,52],[11,4],[6,3],[12,0],[5,0],[4,0],[3,8],[7,19],[0,31],[6,59],[10,44],[11,0],[2,28],[3,49],[9,28],[0,19],[1,4],[8,4]]},{"w":7,"h":9,"walls":[],"gates":[[3,5,3,5],[1,6,2,7],[3,2,2,3],[0,1,3,0],[2,0,3,4],[2,3,2,2],[1,2,1,1]],"blocks":[[12,4,3,5,0,4],[13,3,6,7,1,0],[15,1,5,3,0,0],[1,5,0,0,0,0],[2,0,3,4,0,4],[2,6,6,2,0,0],[1,1,8,1,0,0],[1,5,8,5,0,0],[13,2,0,7,0,0],[13,1,2,3,0,3],[7,1,6,0,2,0],[1,5,2,4,0,0],[9,3,4,2,2,0]],"t":160,"sol":[[5,34],[1,46],[5,53],[2,35],[12,52],[8,0],[3,2],[2,36],[4,49],[9,14],[2,14],[7,35],[8,46],[10,1],[0,35],[6,50],[11,57],[6,19]]},{"w":7,"h":9,"walls":[],"gates":[[2,1,2,4],[1,5,2,0],[3,6,1,5],[1,2,2,1],[3,0,2,3],[0,1,1,2],[0,4,2,7]],"blocks":[[1,4,1,4,0,0],[13,2,6,0,0,3],[0,1,4,5,0,0],[2,1,1,1,0,5],[6,2,0,3,1,0],[4,0,4,2,0,0],[0,2,2,7,0,0],[2,1,6,4,2,0],[8,2,5,0,1,0],[3,3,0,5,0,0],[2,2,3,1,0,0],[9,4,6,3,0,3]],"t":165,"sol":[[7,50],[10,20],[5,21],[2,42],[5,7],[0,57],[9,25],[6,4],[3,16],[5,1],[4,0],[9,32],[3,20],[9,18],[11,0],[1,39],[8,40],[9,42]]},{"w":7,"h":9,"walls":[46,44,37],"gates":[[1,3,2,6],[2,3,2,1],[3,3,3,0],[2,0,2,2],[2,5,2,7],[3,0,2,3],[0,5,1,5]],"blocks":[[9,2,2,6,0,0],[9,5,6,1,0,3],[4,3,5,0,0,3],[8,0,2,2,0,0],[9,5,3,7,0,0],[3,3,1,3,1,0],[2,5,7,5,0,4],[7,0,7,6,0,0],[1,0,1,1,0,0],[5,1,3,0,0,0],[6,0,4,2,2,0],[2,0,6,7,0,0],[1,3,4,3,0,0],[0,5,2,5,2,0]],"t":180,"sol":[[5,9],[13,5],[4,12],[0,26],[4,26],[12,0],[8,0],[5,7],[1,16],[6,5],[4,54],[8,59],[2,31],[1,52],[7,26],[11,54],[3,49],[10,49],[2,21],[9,21]]},{"w":7,"h":9,"walls":[],"gates":[[2,3,2,0],[0,3,2,6],[1,6,2,4],[2,1,2,3],[3,3,2,2],[3,6,2,1],[0,5,2,7]],"blocks":[[2,3,2,0,0,0],[10,3,5,6,2,0],[3,0,4,4,0,0],[4,2,1,3,0,5],[7,5,3,2,0,0],[5,5,0,1,0,2],[7,0,5,7,0,0],[0,0,3,0,0,0],[2,4,3,6,2,0],[15,1,0,4,0,0],[9,5,5,3,0,4],[13,0,7,2,0,0],[2,2,6,1,0,0],[2,6,7,7,2,0]],"t":190,"sol":[[8,4],[0,19],[9,0],[1,3],[0,53],[2,30],[6,21],[12,42],[6,38],[7,59],[2,42],[4,21],[2,31],[11,21],[3,44],[5,42],[6,5],[10,50],[13,6],[2,46],[9,46]]},{"w":7,"h":9,"walls":[],"gates":[[3,0,2,1],[1,4,2,7],[2,1,3,0],[0,4,3,5],[1,0,3,6],[0,1,2,2],[2,5,2,4]],"blocks":[[15,0,5,1,0,0],[2,6,0,7,0,3],[14,1,0,0,0,0],[11,2,1,5,0,0],[4,0,0,6,1,0],[6,1,7,2,2,0],[5,5,6,4,2,0],[0,3,8,1,0,5],[1,5,3,7,0,0],[3,3,0,0,0,0],[8,3,6,5,0,2],[3,4,8,6,0,0],[8,3,4,2,0,0],[1,5,5,4,0,0]],"t":190,"sol":[[8,33],[2,8],[9,1],[3,4],[12,23],[10,4],[13,39],[1,34],[2,15],[9,32],[12,1],[2,24],[4,6],[0,0],[5,1],[7,7],[11,18],[2,44],[6,54],[9,57],[13,61]]},{"w":7,"h":9,"walls":[],"gates":[[0,5,2,4],[2,3,2,5],[0,0,3,0],[2,1,2,3],[1,2,3,7],[1,5,1,6],[3,3,2,2]],"blocks":[[14,3,2,4,0,0],[5,0,3,5,0,0],[9,4,6,0,0,0],[5,2,5,3,0,4],[3,4,5,7,0,0],[3,4,8,6,0,0],[7,5,0,2,0,0],[2,0,1,4,0,0],[1,5,4,5,0,0],[4,1,6,0,2,0],[4,2,0,3,2,0],[2,2,3,7,1,0],[0,4,0,6,0,4],[1,3,1,2,0,3]],"t":210,"sol":[[8,26],[4,32],[8,19],[2,25],[5,39],[2,53],[8,47],[6,33],[0,5],[6,12],[11,27],[1,28],[13,21],[12,41],[1,23],[9,1],[3,50],[6,21],[7,5],[8,59],[2,0],[1,52],[10,44]]},{"w":7,"h":9,"walls":[],"gates":[[0,0,3,5],[2,3,3,4],[3,5,2,7],[1,6,2,1],[0,5,1,0],[0,3,2,6],[1,4,1,2]],"blocks":[[4,3,4,5,0,0],[8,4,2,4,0,0],[15,2,0,7,0,0],[2,2,6,1,0,0],[4,5,5,0,2,0],[2,4,7,6,2,0],[0,1,7,2,0,0],[11,1,3,5,2,0],[5,0,0,4,0,0],[7,2,1,7,0,4],[1,1,8,1,0,3],[2,6,6,0,0,0],[10,0,4,6,0,3],[0,6,5,2,0,0]],"t":260,"sol":[[13,34],[11,5],[0,24],[3,52],[6,34],[1,12],[5,11],[3,48],[4,33],[10,54],[0,44],[4,40],[1,52],[4,5],[8,14],[2,1],[5,4],[9,11],[2,4],[0,2],[2,0],[9,12],[12,3],[7,15],[9,35],[2,35],[8,52],[7,1]]},{"w":7,"h":9,"walls":[],"gates":[[0,0,3,3],[3,3,2,1],[1,5,2,7],[1,0,3,0],[3,0,3,4],[1,7,2,6],[3,6,2,2],[2,1,3,5]],"blocks":[[2,2,1,3,2,0],[3,2,4,1,1,0],[6,2,5,7,1,0],[6,5,7,0,0,4],[2,4,5,4,0,0],[12,4,2,6,0,4],[6,3,2,2,0,3],[4,0,2,5,0,0],[9,4,0,3,0,0]],"t":85,"sol":[[0,2],[4,0],[7,43],[8,1],[1,28],[2,40],[3,5],[5,53],[6,42]]},{"w":7,"h":9,"walls":[],"gates":[[3,4,2,0],[0,1,3,3],[2,0,2,5],[3,2,2,2],[1,0,3,6],[2,2,2,1],[1,6,3,4],[1,3,2,7]],"blocks":[[12,1,0,0,0,0],[2,4,4,3,0,2],[9,0,5,5,2,0],[8,5,3,2,0,0],[1,3,2,6,1,0],[4,2,5,1,0,0],[9,0,3,4,0,0],[2,4,0,7,0,5],[9,3,7,0,0,0],[2,6,0,3,0,4],[1,1,8,5,0,0],[6,2,2,2,0,0],[9,5,5,6,0,0],[4,3,4,1,2,0],[6,0,1,4,0,0]],"t":145,"sol":[[4,19],[10,56],[2,49],[5,44],[8,53],[13,45],[6,30],[8,28],[14,54],[6,54],[11,14],[0,28],[1,3],[3,14],[7,27],[9,3],[12,12]]},{"w":7,"h":9,"walls":[32,16],"gates":[[0,0,3,2],[3,2,3,3],[2,4,2,0],[2,0,3,1],[0,3,2,4],[1,7,1,7],[1,2,2,5],[3,7,1,6]],"blocks":[[4,0,4,2,0,0],[9,0,3,3,0,0],[6,2,4,0,0,4],[12,1,7,1,0,3],[8,3,2,4,2,0],[1,5,0,7,0,0],[0,3,6,5,0,0],[1,3,8,6,0,0],[11,5,3,2,0,0],[6,1,5,3,0,0],[2,4,6,0,2,0],[1,0,1,1,2,0],[0,4,1,4,0,0],[1,2,1,7,0,0],[7,4,2,5,0,5]],"t":155,"sol":[[1,14],[12,4],[7,61],[10,53],[3,49],[7,49],[2,31],[9,14],[2,53],[0,30],[11,56],[13,54],[0,1],[4,3],[5,54],[6,20],[8,0],[14,19]]},{"w":7,"h":9,"walls":[31,45],"gates":[[0,0,2,6],[1,0,3,2],[2,4,2,4],[3,1,2,3],[2,2,2,7],[0,3,2,0],[0,2,1,1],[1,7,2,5]],"blocks":[[2,1,7,6,2,0],[1,1,4,2,0,0],[9,4,6,4,0,0],[15,0,3,3,0,0],[2,5,0,7,0,0],[7,5,2,0,0,0],[4,3,0,1,0,0],[1,5,4,5,0,2],[9,1,0,6,0,0],[1,4,2,2,1,0],[2,1,5,4,0,5],[8,3,7,3,0,3],[2,4,4,7,0,0],[2,0,7,0,0,0],[2,2,7,1,2,0]],"t":155,"sol":[[8,0],[3,7],[6,2],[13,3],[1,28],[14,2],[4,51],[1,12],[9,17],[5,3],[9,19],[12,51],[2,38],[7,54],[10,54],[11,7],[0,1],[2,53]]},{"w":7,"h":9,"walls":[],"gates":[[3,0,2,6],[3,4,2,3],[1,2,2,2],[0,2,2,5],[0,4,2,4],[1,7,2,0],[3,2,1,1],[2,4,2,7]],"blocks":[[8,3,0,6,1,0],[2,1,5,3,0,2],[1,3,8,2,0,5],[14,5,1,5,0,4],[14,4,5,4,0,0],[9,2,2,0,0,0],[3,2,4,1,0,0],[2,4,2,7,2,0],[0,6,0,6,1,0],[8,0,0,3,0,0],[5,2,5,2,0,0],[2,1,3,5,0,0]],"t":165,"sol":[[9,14],[0,0],[8,0],[1,28],[9,3],[11,2],[9,28],[5,9],[6,14],[3,5],[2,26],[4,32],[5,54],[4,33],[7,53],[3,2],[4,4],[10,19]]},{"w":7,"h":9,"walls":[],"gates":[[1,4,2,7],[2,2,3,3],[0,3,2,1],[0,5,2,2],[1,1,3,4],[1,6,3,0],[0,1,1,6],[0,0,1,5]],"blocks":[[7,5,7,7,0,4],[8,5,2,3,0,0],[6,3,1,1,2,0],[14,0,0,2,0,0],[5,5,4,4,0,0],[1,3,8,0,0,0],[0,1,6,6,0,0],[4,1,2,5,0,3],[1,3,5,7,1,0],[15,1,7,3,0,0],[0,4,7,1,2,0],[4,0,6,2,0,2],[5,3,3,4,0,0],[10,2,4,0,0,0],[4,2,0,6,0,0]],"t":175,"sol":[[2,3],[1,5],[4,19],[8,40],[12,19],[0,33],[5,61],[10,4],[13,47],[9,51],[1,52],[6,36],[11,5],[3,7],[14,3],[6,1],[7,16],[3,5],[7,0],[14,1]]},{"w":7,"h":9,"walls":[39,16],"gates":[[0,5,1,5],[1,7,2,3],[1,2,3,2],[3,2,3,1],[3,6,2,0],[2,3,3,6],[3,8,1,7],[0,1,3,4]],"blocks":[[4,2,6,5,0,0],[12,3,0,3,0,5],[6,4,7,2,0,0],[15,1,3,1,0,0],[1,1,0,0,0,0],[0,5,4,6,0,3],[3,0,5,7,0,0],[6,0,0,4,0,0],[2,5,1,5,2,0],[2,1,7,3,1,0],[9,5,5,2,0,3],[1,5,3,1,0,0],[1,4,6,0,1,0],[1,2,4,6,0,0],[0,6,7,7,0,0]],"t":185,"sol":[[3,21],[11,21],[13,29],[0,24],[12,42],[14,56],[0,10],[5,59],[10,26],[2,26],[9,55],[13,60],[6,56],[7,28],[4,42],[7,1],[0,17],[1,2],[8,5],[0,5],[1,53]]},{"w":7,"h":9,"walls":[],"gates":[[3,4,1,4],[0,3,3,3],[2,4,3,1],[3,1,3,2],[0,1,2,7],[1,2,3,6],[3,6,2,0],[1,5,2,5]],"blocks":[[3,4,6,4,0,4],[8,5,7,3,0,0],[3,4,5,1,0,4],[9,5,1,2,1,0],[8,3,3,7,0,0],[8,1,6,6,0,0],[13,2,7,0,0,0],[6,1,2,5,0,0],[1,1,4,4,1,0],[6,0,0,3,0,3],[7,5,3,1,2,0],[12,3,0,2,0,0],[0,0,6,7,0,0],[0,2,1,6,0,0]],"t":190,"sol":[[8,28],[4,25],[13,10],[12,2],[5,29],[6,42],[13,19],[11,16],[9,3],[5,50],[0,28],[2,42],[7,40],[11,14],[4,1],[1,3],[2,60],[10,54],[13,27],[3,7],[5,26]]},{"w":7,"h":9,"walls":[23],"gates":[[3,1,1,5],[0,0,2,4],[3,4,1,0],[1,0,2,3],[2,4,3,7],[1,4,3,6],[0,3,2,2],[2,2,2,1]],"blocks":[[1,1,1,5,0,0],[0,6,3,4,0,0],[1,2,6,0,0,0],[6,5,6,3,0,0],[0,3,3,7,0,4],[1,1,4,6,1,0],[9,4,4,2,0,0],[8,4,1,1,0,3],[0,6,1,5,1,0],[2,0,7,4,0,0],[0,2,0,0,0,0],[2,3,7,3,0,3],[4,6,4,7,0,0],[9,3,5,6,1,0],[8,1,5,2,0,0]],"t":195,"sol":[[0,7],[9,0],[10,28],[3,53],[12,48],[1,20],[4,62],[1,1],[5,30],[14,3],[2,28],[6,25],[13,40],[6,19],[5,33],[7,5],[6,3],[7,18],[8,7],[11,6],[3,5],[7,51]]},{"w":7,"h":9,"walls":[],"gates":[[3,5,3,4],[2,5,1,5],[0,3,2,0],[1,2,1,1],[2,0,3,3],[2,3,2,7],[3,2,3,2],[0,1,1,6]],"blocks":[[6,5,7,4,0,0],[2,2,3,5,0,0],[2,1,7,0,0,0],[1,0,3,1,0,3],[14,0,6,3,0,4],[6,2,7,7,0,0],[12,2,1,2,0,0],[2,6,0,6,0,0],[13,3,5,4,1,0],[0,3,0,5,0,3],[7,3,2,0,2,0],[1,1,2,1,1,0],[9,5,3,3,0,0]],"t":190,"sol":[[5,52],[1,29],[8,39],[0,31],[1,54],[0,23],[8,37],[2,32],[12,50],[9,61],[4,42],[8,35],[0,35],[3,19],[7,1],[6,1],[2,4],[6,0],[10,3],[11,19],[6,14]]},{"w":7,"h":9,"walls":[],"gates":[[2,2,3,5],[0,3,3,7],[1,6,2,6],[1,1,3,3],[3,4,2,2],[0,0,2,4],[3,0,2,1],[3,8,1,0]],"blocks":[[2,3,2,5,0,0],[4,4,2,7,2,0],[12,0,6,6,0,0],[15,4,0,3,0,0],[8,5,6,2,0,0],[1,4,8,4,0,0],[0,0,2,1,0,0],[1,1,8,0,1,0],[12,0,0,5,0,4],[9,0,4,7,0,0],[7,5,1,6,0,2],[1,2,1,3,1,0],[1,3,5,2,0,3],[4,5,3,4,0,0]],"t":210,"sol":[[6,7],[7,56],[2,44],[9,29],[0,51],[2,51],[12,35],[2,49],[9,22],[4,28],[2,46],[13,39],[10,47],[13,40],[1,25],[3,11],[11,12],[1,4],[9,3],[5,61],[8,51],[13,1],[5,0]]}];
+const COL=[['#e8483f','#a92620'],['#2f86e0','#1b579b'],['#ffc62b','#b98500'],['#4cb648','#2b7a29'],['#9a5fd0','#663695'],['#ff8a2a','#b85500'],['#ff76ad','#bd3d73'],['#1fbfb4','#0f7c75']];
+const $=id=>document.getElementById(id);
+const CLE='playzo.porteaporte';
+let record=0,muet=false;
+try{const s=JSON.parse(localStorage.getItem(CLE));if(s&&Number.isInteger(s.record))record=Math.max(0,Math.min(LEVELS.length,s.record));}catch(e){}
+try{muet=localStorage.getItem(CLE+'.son')==='0';}catch(e){}
+const calme=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(calme)document.body.classList.add('calme');
+
+/* ---------- son ---------- */
+let ac=null;
+function reveil(){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();}catch(e){}}
+function note(f,d,type,v,quand,fin){if(muet||!ac)return;const t=ac.currentTime+(quand||0),o=ac.createOscillator(),g=ac.createGain();
+ o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(fin)o.frequency.exponentialRampToValueAtTime(fin,t+d);
+ g.gain.setValueAtTime(v||.15,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);}
+const SON={prise:()=>note(330,.07,'triangle',.18,0,250),pas:()=>note(190,.05,'triangle',.12,0,120),
+ bute:()=>note(90,.08,'square',.05),sortie:()=>{note(220,.3,'sawtooth',.05,0,520);[523,659,784].forEach((f,i)=>note(f,.18,'triangle',.16,.08+i*.07));},
+ glace:()=>{note(1800,.12,'square',.05,0,900);note(2400,.16,'sine',.09,.04)},
+ gagne:()=>[523,659,784,1047,784,1047].forEach((f,i)=>note(f,.22,'triangle',.18,i*.1)),
+ perdu:()=>[330,262,196].forEach((f,i)=>note(f,.3,'triangle',.16,i*.18)),tic:()=>note(900,.05,'square',.06)};
+function majSon(){document.querySelectorAll('.son').forEach(b=>b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/>'+(muet?'<path d="M16 9l5 6M21 9l-5 6"/>':'<path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>')+'</svg>');}
+document.querySelectorAll('.son').forEach(b=>b.onclick=()=>{muet=!muet;try{localStorage.setItem(CLE+'.son',muet?'0':'1');}catch(e){}majSon();reveil();SON.prise();});
+
+/* ---------- Zo ---------- */
+function zo(triste){return '<svg viewBox="0 0 100 100" width="100%" height="100%" aria-label="Zo"><circle cx="50" cy="50" r="46" fill="#ffc62b" stroke="#12153a" stroke-width="5"/><circle cx="50" cy="50" r="37" fill="none" stroke="#12153a" stroke-width="2" stroke-dasharray="4 6"/><ellipse cx="37" cy="43" rx="5" ry="7" fill="#12153a"/><ellipse cx="63" cy="43" rx="5" ry="7" fill="#12153a"/><circle cx="26" cy="58" r="6" fill="#ff8fa3"/><circle cx="74" cy="58" r="6" fill="#ff8fa3"/><path d="'+(triste?'M39 70q11-9 22 0':'M37 61q13 15 26 0')+'" fill="none" stroke="#12153a" stroke-width="4.5" stroke-linecap="round"/></svg>';}
+
+/* ---------- jouets de l'étagère : un tous les 5 niveaux ---------- */
+const R='#e8483f',B='#2f86e0',J='#ffc62b',V='#4cb648',M='#9a5fd0',O='#ff8a2a',P='#ff76ad',C='#1fbfb4',BO='#d69a58',F='#8a5528',CR='#fff3da';
+const re=(x,y,w,h,f,r)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r??3}" fill="${f}"/>`;
+const ci=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+const pa=(d,f)=>`<path d="${d}" fill="${f||'none'}"/>`;
+const JOUETS=[
+ ['Toupie',pa('M30 4v12')+pa('M12 22q18-14 36 0L30 56Z',R)+pa('M15 27q15 8 30 0l-4 9q-11 6-22 0Z',J)],
+ ['Ballon',ci(30,32,23,B)+pa('M30 9q-18 23 0 46q18-23 0-46',CR)+pa('M7 32h46')],
+ ['Cubes',re(5,32,24,24,J)+re(31,32,24,24,V)+re(18,8,24,24,R)+ci(30,20,5,CR)],
+ ['Ourson',ci(16,12,8,BO)+ci(44,12,8,BO)+ci(30,43,16,BO)+ci(30,23,17,BO)+ci(30,29,7,CR)+ci(23,20,2,F)+ci(37,20,2,F)+ci(30,27,2,F)],
+ ['Locomotive',re(6,24,30,22,R)+re(34,12,20,34,B)+re(12,12,9,12,J)+re(39,17,10,10,CR)+ci(16,48,8,F)+ci(44,48,8,F)],
+ ['Canard',pa('M8 34q4 20 24 20q22 0 22-22q-10 8-18 4Z',J)+ci(24,22,13,J)+pa('M12 20L2 25l11 4Z',O)+ci(22,19,2.5,F)],
+ ['Cheval à bascule',pa('M5 46q25 16 50 0')+pa('M16 46l5-14M44 46l-5-14')+pa('M14 34V22h24l2-14l14 10l-6 6l-4-2v12Z',BO)+pa('M38 10q-8 4-8 14',F)+ci(46,16,2,F)],
+ ['Yoyo',pa('M30 4q14 8 0 20')+ci(30,38,19,M)+ci(30,38,10,J)+ci(30,38,3,F)],
+ ['Tambour',re(9,22,42,28,R)+pa('M9 24l10 24l11-24l11 24l10-24')+re(7,18,46,8,CR)+re(7,46,46,8,J)+pa('M12 4l16 14M48 4L32 18')],
+ ['Fusée',pa('M20 40L8 54h14ZM40 40l12 14H38Z',B)+pa('M30 3q18 18 10 45H20Q12 21 30 3Z',CR)+ci(30,24,7,C)+pa('M24 48l6 11l6-11Z',O)],
+ ['Bateau',pa('M31 5v34')+pa('M34 8l20 28H34Z',R)+pa('M28 14L10 36h18Z',J)+pa('M5 40h50l-9 15H14Z',B)],
+ ['Cerf-volant',pa('M30 3l20 22l-20 22l-20-22Z',V)+pa('M30 3v44M10 25h40')+pa('M30 47q-10 5 0 8t-4 5')],
+ ['Robot',pa('M30 4v8')+ci(30,5,3,R)+re(17,11,26,20,C)+ci(24,20,3.5,CR)+ci(36,20,3.5,CR)+re(13,33,34,18,B)+re(23,38,14,8,J)+re(17,51,9,7,F)+re(34,51,9,7,F)],
+ ['Avion',re(10,25,42,13,R,6)+pa('M26 26L16 8h11l14 18ZM26 37L16 54h11l14-17Z',J)+pa('M12 26L5 15h8l8 11Z',J)+ci(46,31,3,CR)],
+ ['Voiture',pa('M6 42V30h10l7-13h19l7 13h5v12Z',V)+pa('M22 30l4-8h6v8ZM36 22h4l5 8h-9Z',CR)+ci(17,44,8,F)+ci(43,44,8,F)],
+ ['Quilles',pa('M10 54q-6-14 4-26q-5-12 3-12t3 12q10 12 4 26Z',CR)+pa('M38 54q-6-14 4-26q-5-12 3-12t3 12q10 12 4 26Z',CR)+pa('M13 29h8M41 29h8')+ci(31,46,9,R)],
+ ['Anneaux',re(27,4,6,48,BO)+re(9,42,42,11,R,6)+re(13,31,34,11,O,6)+re(17,20,26,11,J,6)+re(21,10,18,10,V,5)+ci(30,7,5,B)],
+ ['Xylophone',pa('M5 18l50 8M5 48l50-8')+re(8,10,8,46,R)+re(18,13,8,40,O)+re(28,15,8,35,J)+re(38,17,8,31,V)+re(48,19,7,27,B)],
+ ['Pantin',pa('M30 26v22M30 30L12 20M30 30l18-10M30 46L18 56M30 46l12 10')+re(22,27,16,20,P)+ci(30,17,11,BO)+pa('M19 14L30 1l11 13Z',M)+ci(26,17,1.8,F)+ci(34,17,1.8,F)],
+ ['Boîte à musique',re(8,30,44,24,M)+pa('M8 30l7-16h38l-1 16Z',P)+re(24,37,12,9,J)+pa('M30 26V6l9 4')+ci(27,26,4,F)]
+];
+const jouet=i=>`<svg viewBox="0 0 60 60" aria-hidden="true"><g stroke="#3b2413" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${JOUETS[i][1]}</g></svg>`;
+function etagere(){etat='etagere';const nb=Math.floor(record/5);$('infoEtagere').textContent=nb+' / '+JOUETS.length+' jouets · un tous les 5 niveaux';
+ $('etageres').innerHTML=JOUETS.map((j,i)=>'<div class="jouet'+(i<nb?'':' non')+'">'+jouet(i)+'<span>'+(i<nb?j[0]:'Niveau '+(i+1)*5)+'</span></div>').join('');montrer('etagere');}
+
+/* ---------- cartes de nouveauté ---------- */
+const schema=c=>`<svg viewBox="0 0 170 90" stroke="#3b2413" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${c}</svg>`;
+const CARTES={
+ 8:['Les caisses',schema(re(8,32,34,34,R,8)+re(68,30,38,38,F,4)+pa('M72 34l30 30M102 34L72 64')+pa('M46 49h14M128 49h30M148 39l12 10l-12 10')),'Elles ne bougent jamais : il faut les contourner.'],
+ 13:['Les blocs fléchés',schema(re(20,28,130,34,B,10)+pa('M45 45h80M58 33L43 45l15 12M112 33l15 12l-15 12')),'Ils ne glissent que dans le sens de leur flèche.'],
+ 21:['Les blocs gelés',schema(re(55,14,62,62,'#bfe6ff',12)+pa('M62 62l48-44M78 70l32-30')+ci(86,45,17,'#1b579b')+'<text x="86" y="53" text-anchor="middle" font-size="24" font-weight="900" fill="#fff" stroke="none">3</text>'),'Le nombre dit combien de blocs il faut encore sortir pour les libérer.']};
+
+/* ---------- musique de boîte à musique (coupée au départ) ---------- */
+let musique=false,horloge=0,temps=0,pasM=0;
+try{musique=localStorage.getItem(CLE+'.musique')==='1';}catch(e){}
+const AIR=[659,0,784,880,784,0,659,523,587,0,659,784,659,0,587,0,523,0,659,784,1047,0,880,784,659,0,587,659,523,0,0,0],BASSE=[131,175,196,131];
+function jouerAir(){
+ if(!ac||!musique||muet||document.hidden)return;
+ if(temps<ac.currentTime)temps=ac.currentTime+.05;
+ while(temps<ac.currentTime+.4){const f=AIR[pasM%AIR.length];
+  if(f)note(f,.55,'sine',.055,temps-ac.currentTime);
+  if(pasM%8===0)note(BASSE[(pasM/8)%4],1.6,'triangle',.06,temps-ac.currentTime);
+  pasM++;temps+=.27;}
+}
+function majMusique(){document.querySelectorAll('.mus').forEach(b=>{b.style.opacity=musique?1:.55;b.style.background=musique?'#ffc62b':'';b.setAttribute('aria-pressed',musique);});
+ clearInterval(horloge);if(musique)horloge=setInterval(jouerAir,150);}
+document.querySelectorAll('.mus').forEach(b=>b.onclick=()=>{musique=!musique;try{localStorage.setItem(CLE+'.musique',musique?'1':'0');}catch(e){}reveil();if(musique&&muet){muet=false;try{localStorage.setItem(CLE+'.son','1');}catch(e){}majSon();}majMusique();});
+
+/* ---------- état ---------- */
+let etoiles=[];try{etoiles=(localStorage.getItem(CLE+'.etoiles')||'').split('').map(c=>Math.min(3,+c||0));}catch(e){}
+const SALLES=[['L\'atelier','#7a5232','#8a4f22'],['La salle des trains','#31566e','#2f6f96'],['La serre aux toupies','#3f6144','#3f7d46'],['Le grenier','#63466b','#7d4f8c'],['Le quai de nuit','#2b3058','#3c4585']];
+const salle=i=>SALLES[Math.floor((i-1)/20)%5];
+let textes=[],dernierSorti=-9,serie=0,histo=[],indiceVu=false,n=1,L=null,pos=[],vue=[],out=0,sorties=[],copeaux=[],restant=0,parti=false,etat='titre',drag=null,indice=null,aide=false,dernierBip=0;
+function montrer(id){document.querySelectorAll('.ecran').forEach(e=>e.classList.toggle('on',e.id===id));}
+function accueil(){etat='titre';fond(Math.min(record+1,LEVELS.length));montrer('titre');$('infoRecord').textContent=record?'Record : '+record+' niveau'+(record>1?'x':'')+' réussi'+(record>1?'s':'')+' · ★ '+etoiles.reduce((s,e)=>s+(e||0),0):'';$('bJouer').textContent=record?'Niveau '+Math.min(record+1,LEVELS.length):'Jouer';}
+function lancer(i){
+ n=i;L=LEVELS[n-1];pos=L.blocks.map(b=>b[2]*L.w+b[1]);vue=L.blocks.map(b=>({x:b[1],y:b[2],file:[]}));
+ out=0;sorties=[];copeaux=[];restant=L.t;parti=false;drag=null;indice=null;aide=n<=2;etat='jeu';histo=[];indiceVu=false;fond(n);majCompte();majAnnuler();
+ montrer('jeu');$('num').textContent=n;majTemps();
+ const a=$('annonce');const msg=((n-1)%20===0&&n>1?'Salle '+((n-1)/20+1)+' : '+salle(n)[0]:'');a.textContent=msg;a.style.display=msg?'block':'none';
+ const c=n>record&&CARTES[n];$('carte').classList.toggle('on',!!c);if(c){$('carteTitre').textContent=c[0];$('carteImg').innerHTML=c[1];$('carteTexte').textContent=c[2];}
+ vue.forEach((v,i)=>v.chute=calme?0:1+i*.09);textes=[];dernierSorti=-9;
+ taille();if(aide)viserIndice();
+}
+function majTemps(){const s=Math.ceil(restant);$('temps').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');$('chrono').classList.toggle('vite',s<=10);
+ const r=L?restant/L.t:1,j=$('jauge');j.firstElementChild.style.transform='scaleX('+r.toFixed(3)+')';j.className=s<=10?'vite':r<.5?'moyen':'';}
+function majCompte(){const t=pos.filter(p=>p<0).length;$('compte').textContent=t+' / '+pos.length+' rangés';}
+function majAnnuler(){$('bAnnuler').disabled=!histo.length;}
+function garder(){histo.push({pos:pos.slice(),out});if(histo.length>60)histo.shift();}
+function oublierSiRien(){const h=histo[histo.length-1];if(h&&h.pos.join()===pos.join())histo.pop();majAnnuler();}
+function annuler(){if(etat!=='jeu'||drag||!histo.length||!pos.some(p=>p>=0))return;reveil();const h=histo.pop();
+ h.pos.forEach((p,b)=>{if(p>=0){const x=p%L.w,y=(p/L.w)|0,v=vue[b];if(pos[b]<0){v.x=x;v.y=y;v.file=[];}else if(pos[b]!==p)v.file=[[x,y]];}});
+ pos=h.pos;out=h.out;sorties=[];indice=null;majCompte();majAnnuler();SON.prise();}
+const ETOILE=plein=>'<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.2 6.6.8-4.9 4.6 1.3 6.6L12 16.9 6.1 20.2l1.3-6.6L2.5 9l6.6-.8z" fill="'+(plein?'#ffc62b':'#d9bd8c')+'" stroke="#3b2413" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+function fin(gagne){
+ etat='fin';drag=null;indice=null;
+ const premier=gagne&&n>record;
+ if(gagne&&n>record){record=n;try{localStorage.setItem(CLE,JSON.stringify({record}));}catch(e){}}
+ $('finZo').innerHTML=zo(!gagne);
+ const nb=gagne?Math.min(restant>=L.t*.5?3:restant>=L.t*.25?2:1,indiceVu?2:3):0;
+ if(gagne&&nb>(etoiles[n-1]||0)){etoiles[n-1]=nb;try{localStorage.setItem(CLE+'.etoiles',Array.from({length:LEVELS.length},(_,i)=>etoiles[i]||0).join(''));}catch(e){}}
+ $('etoiles').innerHTML=gagne?[1,2,3].map(i=>ETOILE(i<=nb)).join(''):'';
+ document.querySelectorAll('.conf').forEach(e=>e.remove());
+ if(gagne&&!calme)for(let i=0;i<34;i++){const c=document.createElement('span');c.className='conf';c.style.cssText='left:'+Math.random()*100+'%;background:'+COL[i%8][0]+';animation-duration:'+(1.6+Math.random()*1.6)+'s;animation-delay:'+Math.random()*.5+'s';c.addEventListener('animationend',()=>c.remove());$('fin').appendChild(c);}
+ $('finTitre').textContent=gagne?(n===LEVELS.length?'Entrepôt vidé !':'Bien rangé !'):'Temps écoulé';
+ $('finTexte').textContent=gagne?'Niveau '+n+' réussi en '+Math.round(L.t-restant)+' s · Record : '+record:'Il restait '+pos.filter(p=>p>=0).length+' bloc(s) au niveau '+n+'.';
+ const k=premier&&n%5===0?n/5-1:-1,cad=$('cadeau');cad.style.display=k>=0?'flex':'none';cad.innerHTML=k>=0?jouet(k)+'<span>Nouveau jouet : '+JOUETS[k][0]+'</span>':'';
+ const cam=$('camion');cam.classList.remove('roule');if(gagne){void cam.getBoundingClientRect();cam.classList.add('roule');}
+ $('bSuite').textContent=gagne?(n<LEVELS.length?'Suivant':'Accueil'):'Réessayer';
+ $('bSuite').onclick=()=>{reveil();if(!gagne)lancer(n);else if(n<LEVELS.length)lancer(n+1);else accueil();};
+ gagne?SON.gagne():SON.perdu();montrer('fin');
+}
+
+/* ---------- fond : étagères de jouets ---------- */
+let salleFond='';
+function fond(i,force){
+ const [nom,teinte]=salle(i),f=$('fond'),r=$('app').getBoundingClientRect(),cle=nom+r.width+'x'+r.height;
+ if(cle===salleFond&&!force)return;salleFond=cle;
+ document.body.style.backgroundColor=teinte;
+ const d=Math.min(2,devicePixelRatio||1),w=r.width,h=r.height;f.width=w*d;f.height=h*d;const c=f.getContext('2d');c.setTransform(d,0,0,d,0,0);
+ let graine=17+Math.floor((i-1)/20);const al=()=>(graine=(graine*16807)%2147483647)/2147483647;
+ const rond=(x,y,rx)=>{c.beginPath();c.arc(x,y,rx,0,7);c.fill();};
+ for(let y=92;y<h+40;y+=128){
+  c.fillStyle='rgba(0,0,0,.2)';c.fillRect(0,y+7,w,9);
+  c.fillStyle='rgba(255,225,180,.16)';c.fillRect(0,y,w,7);
+  for(let x=8+al()*30;x<w;x+=56+al()*34){
+   c.fillStyle='rgba(0,0,0,.17)';const t=Math.floor(al()*5);
+   if(t===0){rond(x+18,y-18,18);c.fillStyle='rgba(255,235,200,.08)';c.fillRect(x,y-21,36,6);}
+   else if(t===1){c.fillRect(x,y-24,24,24);c.fillRect(x+27,y-22,22,22);c.fillRect(x+11,y-47,23,22);}
+   else if(t===2){rond(x+20,y-17,17);rond(x+20,y-43,12);rond(x+10,y-53,5);rond(x+30,y-53,5);}
+   else if(t===3){c.beginPath();c.moveTo(x+18,y);c.lineTo(x,y-30);c.lineTo(x+36,y-30);c.fill();c.fillRect(x,y-36,36,7);c.fillRect(x+15,y-48,6,13);}
+   else{c.fillRect(x,y-25,46,17);c.fillRect(x+28,y-42,18,18);c.fillRect(x+6,y-37,8,13);rond(x+10,y-7,7);rond(x+36,y-7,7);}
+  }
+ }
+ const l=c.createRadialGradient(w/2,h*.4,20,w/2,h*.4,Math.max(w,h)*.75);
+ l.addColorStop(0,'rgba(255,214,140,.22)');l.addColorStop(.5,'rgba(255,214,140,0)');l.addColorStop(1,'rgba(10,4,20,.45)');c.fillStyle=l;c.fillRect(0,0,w,h);
+}
+addEventListener('resize',()=>fond(n>1||etat==='jeu'?n:Math.min(record+1,LEVELS.length)));
+
+/* ---------- géométrie ---------- */
+const cv=$('c'),ctx=cv.getContext('2d');
+let W=0,H=0,T=40,OX=0,OY=0,dpr=1;
+function taille(){
+ const r=$('zone').getBoundingClientRect();if(!r.width||!L)return;
+ dpr=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;
+ T=Math.floor(Math.min(W/(L.w+.9),H/(L.h+.9),96));OX=Math.round((W-T*L.w)/2);OY=Math.round((H-T*L.h)/2);
+}
+addEventListener('resize',taille);new ResizeObserver(taille).observe($('zone'));
+
+/* ---------- jeu ---------- */
+function gelé(b){return out<L.blocks[b][5];}
+function sortir(b,k){
+ const [s,,,col]=L.blocks[b],p=pos[b];
+ sorties.push({s,col,x:p%L.w,y:(p/L.w)|0,side:L.gates[k][0],gate:k,t:0,v:vue[b]});
+ pos[b]=-1;const avant=out;out++;if(drag&&drag.b===b)drag=null;indice=null;aide=aide&&n<=2;
+ SON.sortie();majCompte();if(navigator.vibrate)try{navigator.vibrate(20);}catch(e){}
+  let fondu=false;L.blocks.forEach((bl,i)=>{if(pos[i]<0||bl[5]<=avant||bl[5]>out)return;fondu=true;if(calme)return;
+  for(const [cx,cy] of SHAPES[bl[0]])for(let j=0;j<7;j++)copeaux.push({x:OX+(pos[i]%L.w+cx+.5)*T,y:OY+(((pos[i]/L.w)|0)+cy+.5)*T,vx:(Math.random()*6-3)*T,vy:(Math.random()*5-4)*T,t:0,c:j%2?'#fff':'#bfe6ff',g:1});});
+ if(fondu)SON.glace();
+ const maintenant=L.t-restant;serie=maintenant-dernierSorti<3.5?serie+1:1;dernierSorti=maintenant;
+ if(serie>=2&&pos.some(q=>q>=0))textes.push({m:['Bien !','Super !','Bravo !','Génial !'][Math.min(3,serie-2)]+' ×'+serie,t:0});
+ if(aide)setTimeout(()=>{if(etat==='jeu'&&aide&&!drag)viserIndice();},400);
+}
+function essaiSortie(b){
+ const p=pos[b];if(p<0||gelé(b))return false;
+ const k=exitAt(L,makeGrid(L,pos),b,p%L.w,(p/L.w)|0);if(k<0)return false;if(!drag)garder();sortir(b,k);majAnnuler();return true;
+}
+function avancer(){
+ if(!drag)return;const b=drag.b,axis=L.blocks[b][4];
+ for(let i=0;i<20&&drag;i++){
+  const x=pos[b]%L.w,y=(pos[b]/L.w)|0,dx=drag.tx-x,dy=drag.ty-y;
+  const essais=[];
+  if(axis!==2&&Math.abs(dx)>.55)essais.push([Math.sign(dx),0,Math.abs(dx)]);
+  if(axis!==1&&Math.abs(dy)>.55)essais.push([0,Math.sign(dy),Math.abs(dy)]);
+  essais.sort((a,c)=>c[2]-a[2]);
+  const g=makeGrid(L,pos);let fait=false;
+  for(const [ix,iy] of essais)if(fits(L,g,b,x+ix,y+iy)){pos[b]=(y+iy)*L.w+x+ix;vue[b].file.push([x+ix,y+iy]);fait=true;SON.pas();break;}
+  if(!fait){
+   /* pousser contre le bord devant sa porte */
+   essaiSortie(b);break;
+  }
+  if(essaiSortie(b))break;
+ }
+}
+function cellule(e){const r=cv.getBoundingClientRect();return [(e.clientX-r.left-OX)/T,(e.clientY-r.top-OY)/T];}
+cv.addEventListener('pointerdown',e=>{
+ if(etat!=='jeu'||drag)return;reveil();e.preventDefault();
+ const [fx,fy]=cellule(e),x=Math.floor(fx),y=Math.floor(fy);if(x<0||y<0||x>=L.w||y>=L.h)return;
+ const b=makeGrid(L,pos)[y*L.w+x];if(b<0)return;
+ parti=true;$('annonce').style.display='none';
+ if(gelé(b)){SON.bute();vue[b].secoue=1;return;}
+ garder();
+ drag={b,id:e.pointerId,fx,fy,x0:pos[b]%L.w,y0:(pos[b]/L.w)|0,tx:pos[b]%L.w,ty:(pos[b]/L.w)|0};
+ try{cv.setPointerCapture(e.pointerId);}catch(_){}
+ indice=null;SON.prise();
+});
+cv.addEventListener('pointermove',e=>{
+ if(!drag||e.pointerId!==drag.id)return;const [fx,fy]=cellule(e);
+ drag.tx=drag.x0+fx-drag.fx;drag.ty=drag.y0+fy-drag.fy;avancer();
+});
+function lache(e){if(!drag||e.pointerId!==drag.id)return;const b=drag.b;essaiSortie(b);drag=null;if(pos[b]>=0){vue[b].file.push([pos[b]%L.w,(pos[b]/L.w)|0]);}oublierSiRien();if(aide&&etat==='jeu'&&pos[b]>=0)viserIndice();}
+cv.addEventListener('pointerup',lache);cv.addEventListener('pointercancel',lache);
+
+function viserIndice(){
+ const courant=pos.slice();if(!courant.some(p=>p>=0))return;
+ let coup=null;
+ const g=makeGrid(L,courant);
+ for(let b=0;b<courant.length&&!coup;b++){if(courant[b]<0||gelé(b))continue;const r=reach(L,g,b,courant[b]);if(r.exit>=0)coup=[b,r.exit,true];}
+ if(!coup){ /* suit la solution enregistrée si la partie y est encore, sinon cherche */
+  const t=L.blocks.map(bl=>bl[2]*L.w+bl[1]),cle=courant.join();
+  for(const [bb,p] of L.sol){if(t.join()===cle){coup=[bb,p,false];break;}
+   const x=p%L.w,y=(p/L.w)|0;t[bb]=exitAt(L,makeGrid(L,t),bb,x,y)>=0?-1:p;}
+  if(!coup){const r=solve(L,courant,out,4000);if(r)coup=r.moves[0];}
+ }
+ if(coup)indice={b:coup[0],p:coup[1],sortie:coup[2],t:0};
+ else{const a=$('annonce');a.textContent='Coincé ? Touche ↺ pour recommencer';a.style.display='block';}
+}
+
+/* ---------- dessin ---------- */
+function forme(s,px,py,t,m){ /* contour du bloc : union de cases arrondies */
+ const cells=SHAPES[s],has=(x,y)=>cells.some(c=>c[0]===x&&c[1]===y),p=new Path2D(),R=t*.2;
+ for(const [x,y] of cells){
+  const x0=px+x*t+m,y0=py+y*t+m,w=t-2*m;
+  p.roundRect(x0,y0,w,w,R);
+  if(has(x+1,y))p.rect(x0+w-R,y0,2*m+2*R,w);
+  if(has(x,y+1))p.rect(x0,y0+w-R,w,2*m+2*R);
+  if(has(x+1,y)&&has(x,y+1)&&has(x+1,y+1))p.rect(x0+w-R,y0+w-R,2*m+2*R,2*m+2*R);
+ }
+ return p;
+}
+function symbole(c,x,y,r){
+ ctx.beginPath();
+ if(c===0){for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,d=i%2?r*.45:r;ctx.lineTo(x+Math.cos(a)*d,y+Math.sin(a)*d);}}
+ else if(c===1)ctx.arc(x,y,r*.75,0,7);
+ else if(c===2){ctx.moveTo(x,y-r);ctx.lineTo(x+r*.95,y+r*.7);ctx.lineTo(x-r*.95,y+r*.7);}
+ else if(c===3)ctx.rect(x-r*.68,y-r*.68,r*1.36,r*1.36);
+ else if(c===4){ctx.moveTo(x,y-r);ctx.lineTo(x+r*.75,y);ctx.lineTo(x,y+r);ctx.lineTo(x-r*.75,y);}
+ else if(c===5){const a=r*.32,b=r*.9;ctx.rect(x-a,y-b,2*a,2*b);ctx.rect(x-b,y-a,b-a,2*a);ctx.rect(x+a,y-a,b-a,2*a);}
+ else if(c===6){ctx.moveTo(x,y+r*.85);ctx.bezierCurveTo(x-r*1.4,y-r*.1,x-r*.6,y-r*1.2,x,y-r*.4);ctx.bezierCurveTo(x+r*.6,y-r*1.2,x+r*1.4,y-r*.1,x,y+r*.85);}
+ else {ctx.arc(x,y,r*.85,.6,5.7);ctx.arc(x+r*.45,y,r*.55,5.3,1,true);}
+ ctx.closePath();ctx.fill();
+}
+function bloc(b,s,col,px,py,leve){
+ const [c,f]=COL[col],m=T*.05,dz=T*.13,[sw,sh]=DIM[s];
+ ctx.fillStyle=leve?'rgba(30,12,0,.28)':'rgba(30,12,0,.36)';ctx.fill(forme(s,px+(leve?6:2),py+dz+(leve?10:2),T,m));
+ ctx.fillStyle=f;ctx.fill(forme(s,px,py,T,m));
+ const ty=py-dz*(leve?1.5:.7),haut=forme(s,px,ty,T,m);
+ ctx.fillStyle=c;ctx.fill(haut);
+ ctx.save();ctx.clip(haut);
+ /* arête claire : on éclaircit tout, puis on repeint le même contour un peu plus bas */
+ ctx.fillStyle='rgba(255,255,255,.5)';ctx.fillRect(px-T,ty-T,(sw+2)*T,(sh+2)*T);
+ ctx.fillStyle=c;ctx.fill(forme(s,px,ty+T*.06,T,m));
+ const lum=ctx.createLinearGradient(px,ty,px+sw*T*.5,ty+sh*T);lum.addColorStop(0,'rgba(255,255,255,.3)');lum.addColorStop(.55,'rgba(255,255,255,0)');lum.addColorStop(1,'rgba(60,10,0,.2)');
+ ctx.fillStyle=lum;ctx.fillRect(px,ty,sw*T,sh*T);
+ ctx.strokeStyle='rgba(90,40,0,.14)';ctx.lineWidth=Math.max(1,T*.022);
+ for(let i=0;i<sh*4;i++){const y=ty+(i+.5)*T/4;ctx.beginPath();ctx.moveTo(px,y);ctx.bezierCurveTo(px+sw*T*.3,y-T*.07,px+sw*T*.6,y+T*.08,px+sw*T,y);ctx.stroke();}
+ ctx.restore();
+ const top=py-dz*(leve?1.6:.8);
+ for(const [x,y] of SHAPES[s]){const sx=px+(x+.5)*T,sy=top+(y+.5)*T;
+  ctx.fillStyle=f;ctx.beginPath();ctx.arc(sx,sy,T*.27,0,7);ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.2)';ctx.beginPath();ctx.arc(sx,sy+T*.025,T*.235,0,7);ctx.fill();
+  ctx.fillStyle=f;symbole(col,sx,sy+T*.03,T*.17);ctx.fillStyle='#fff';symbole(col,sx,sy,T*.17);}
+ if(b===null)return;
+ const [c0x,c0y]=SHAPES[s][0],cx=px+(c0x+.5)*T,cy=top+(c0y+.5)*T,axis=L.blocks[b][4];
+ if(axis){ctx.save();ctx.translate(cx,cy);if(axis===2)ctx.rotate(Math.PI/2);
+  ctx.fillStyle='rgba(30,12,0,.6)';ctx.beginPath();ctx.roundRect(-T*.4,-T*.17,T*.8,T*.34,T*.17);ctx.fill();
+  ctx.strokeStyle='#fff';ctx.lineWidth=T*.07;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();
+  ctx.moveTo(-T*.25,0);ctx.lineTo(T*.25,0);ctx.moveTo(-T*.16,-T*.09);ctx.lineTo(-T*.27,0);ctx.lineTo(-T*.16,T*.09);ctx.moveTo(T*.16,-T*.09);ctx.lineTo(T*.27,0);ctx.lineTo(T*.16,T*.09);ctx.stroke();ctx.restore();}
+ if(gelé(b)){
+  ctx.save();ctx.fillStyle='rgba(190,232,255,.5)';ctx.fill(haut);ctx.clip(haut);ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=T*.07;
+  for(let i=-4;i<8;i+=2){ctx.beginPath();ctx.moveTo(px+i*T*.5,top);ctx.lineTo(px+i*T*.5+T,top+DIM[s][1]*T);ctx.stroke();}
+  ctx.restore();
+  ctx.fillStyle='#1b579b';ctx.beginPath();ctx.arc(cx,cy,T*.27,0,7);ctx.fill();
+  ctx.fillStyle='#fff';ctx.font='900 '+Math.round(T*.36)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(L.blocks[b][5]-out,cx,cy+1);
+ }
+}
+function porte(k,ouvre,appel){
+ const [side,st,len,col]=L.gates[k],[c,f]=COL[col],e=T*.42,l=len*T;
+ ctx.save();
+ if(side===0)ctx.translate(OX+st*T,OY);else if(side===2){ctx.translate(OX+st*T+l,OY+L.h*T);ctx.rotate(Math.PI);}
+ else if(side===1){ctx.translate(OX+L.w*T,OY+st*T);ctx.rotate(Math.PI/2);}else{ctx.translate(OX,OY+st*T+l);ctx.rotate(-Math.PI/2);}
+ /* repère local : ouverture de 0 à l, extérieur vers y négatifs */
+ if(appel){const h=ctx.createLinearGradient(0,0,0,T*.8);h.addColorStop(0,c);h.addColorStop(1,'rgba(255,255,255,0)');ctx.globalAlpha=.35+.3*appel;ctx.fillStyle=h;ctx.fillRect(3,0,l-6,T*.8);ctx.globalAlpha=1;}
+ ctx.fillStyle='#24140a';ctx.fillRect(2,-e,l-4,e);
+ const vol=(l-4)/2*(1-.85*ouvre);
+ for(const x of [2,l-2-vol]){ctx.fillStyle=c;ctx.fillRect(x,-e,vol,e);ctx.fillStyle='rgba(255,255,255,.28)';ctx.fillRect(x,-e,vol,e*.22);
+  ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(x,-e*.48,vol,e*.1);ctx.strokeStyle=f;ctx.lineWidth=2;ctx.strokeRect(x,-e,vol,e);}
+ if(!ouvre){ctx.fillStyle=f;ctx.beginPath();ctx.arc(l/2,-e/2,e*.52,0,7);ctx.fill();ctx.fillStyle='#fff';symbole(col,l/2,-e/2,e*.38);}
+ for(const x of [-3,l-4]){ctx.fillStyle=f;ctx.fillRect(x,-e-3,7,e+5);ctx.fillStyle='#ffe2a8';ctx.beginPath();ctx.arc(x+3.5,-e/2,2,0,7);ctx.fill();}
+ ctx.restore();
+}
+function plateau(e){
+ const bw=T*L.w,bh=T*L.h;
+ ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.roundRect(OX-e-4,OY-e+4,bw+2*e+8,bh+2*e+8,16);ctx.fill();
+ ctx.fillStyle='#4a2b14';ctx.beginPath();ctx.roundRect(OX-e-5,OY-e-5,bw+2*e+10,bh+2*e+10,16);ctx.fill();
+ const cadre=ctx.createLinearGradient(OX,OY-e,OX+bw,OY+bh+e);cadre.addColorStop(0,'#c58c51');cadre.addColorStop(.5,'#a8713f');cadre.addColorStop(1,'#8a5528');
+ ctx.fillStyle=cadre;ctx.beginPath();ctx.roundRect(OX-e,OY-e,bw+2*e,bh+2*e,12);ctx.fill();
+ ctx.fillStyle='#e8c692';for(const x of [OX-e/2,OX+bw+e/2])for(const y of [OY-e/2,OY+bh+e/2]){ctx.beginPath();ctx.arc(x,y,T*.07,0,7);ctx.fill();}
+ for(let y=0;y<L.h;y++)for(let x=0;x<L.w;x++){const px=OX+x*T,py=OY+y*T;
+  ctx.fillStyle=['#e4bf8a','#dcb37c','#e0b883'][(x*7+y*3)%3];ctx.fillRect(px,py,T,T);
+  ctx.fillStyle='rgba(255,255,255,.18)';ctx.fillRect(px+1,py+1,T-2,2);
+  ctx.strokeStyle='rgba(120,72,30,.28)';ctx.lineWidth=1;ctx.strokeRect(px+.5,py+.5,T-1,T-1);
+  ctx.fillStyle='rgba(90,50,15,.22)';ctx.beginPath();ctx.arc(px+T/2,py+T/2,T*.035,0,7);ctx.fill();}
+ const om=ctx.createLinearGradient(0,OY,0,OY+T*.35);om.addColorStop(0,'rgba(50,20,0,.3)');om.addColorStop(1,'rgba(50,20,0,0)');ctx.fillStyle=om;ctx.fillRect(OX,OY,bw,T*.35);
+}
+function dessiner(dt){
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+ if(!L)return;
+ const bw=T*L.w,bh=T*L.h,e=T*.42;
+ plateau(e);
+ const ouvertes=new Set(sorties.map(s=>s.gate));
+ if(drag){const [s,,,col,ax]=L.blocks[drag.b];L.gates.forEach((g,k)=>{if(g[3]===col)porte(k,.55,calme?1:.5+.5*Math.sin(avant/170));else porte(k,0);});}
+ else L.gates.forEach((g,k)=>porte(k,ouvertes.has(k)?1:0));
+ for(const w of L.walls){const x=OX+(w%L.w)*T,y=OY+((w/L.w)|0)*T;
+  ctx.fillStyle='#5a3418';ctx.beginPath();ctx.roundRect(x+2,y+2,T-4,T-4,6);ctx.fill();
+  ctx.fillStyle='#8a5a30';ctx.fillRect(x+6,y+4,T-12,T-14);
+  ctx.strokeStyle='#4a2b14';ctx.lineWidth=T*.08;ctx.beginPath();ctx.moveTo(x+8,y+7);ctx.lineTo(x+T-8,y+T-12);ctx.moveTo(x+T-8,y+7);ctx.lineTo(x+8,y+T-12);ctx.stroke();}
+ /* blocs : ceux du haut d'abord */
+ const ordre=pos.map((p,b)=>b).filter(b=>pos[b]>=0).sort((a,c)=>(drag&&drag.b===a)-(drag&&drag.b===c)||vue[a].y-vue[c].y);
+ for(const b of ordre){
+  const v=vue[b];let pas=dt*(calme?60:22);
+  while(v.file.length&&pas>0){const [tx,ty]=v.file[0],d=Math.abs(tx-v.x)+Math.abs(ty-v.y),q=Math.min(pas,d);
+   v.x+=Math.sign(tx-v.x)*Math.min(q,Math.abs(tx-v.x));v.y+=Math.sign(ty-v.y)*Math.min(q,Math.abs(ty-v.y));pas-=q||0;if(Math.abs(tx-v.x)+Math.abs(ty-v.y)<.001){v.x=tx;v.y=ty;v.file.shift();}}
+  let gx=0,gy=0;
+  if(drag&&drag.b===b){ /* le bloc suit le doigt tant que la case voisine est libre */
+   const x=pos[b]%L.w,y=(pos[b]/L.w)|0,dx=drag.tx-x,dy=drag.ty-y,g=makeGrid(L,pos),ax=L.blocks[b][4],lim=a=>Math.max(-.5,Math.min(.5,a));
+   let ox=ax!==2&&dx&&fits(L,g,b,x+Math.sign(dx),y)?lim(dx):ax!==2?Math.max(-.07,Math.min(.07,dx)):0;
+   let oy=ax!==1&&dy&&fits(L,g,b,x,y+Math.sign(dy))?lim(dy):ax!==1?Math.max(-.07,Math.min(.07,dy)):0;
+   if(Math.abs(ox)>Math.abs(oy))oy=Math.max(-.07,Math.min(.07,oy));else ox=Math.max(-.07,Math.min(.07,ox));
+   if(!v.file.length){gx=ox;gy=oy;v.x=x+ox;v.y=y+oy;}
+  }
+  let sx=0;if(v.secoue>0){v.secoue-=dt*3;if(!calme)sx=Math.sin(v.secoue*30)*3;}
+  const [s,,,col]=L.blocks[b];
+  if(v.chute>0){v.chute-=dt*3.2;if(v.chute>=1)continue;const q=Math.max(0,v.chute);ctx.globalAlpha=1-q*q;bloc(b,s,col,OX+v.x*T,OY+v.y*T-q*q*T*1.6,false);ctx.globalAlpha=1;continue;}
+  bloc(b,s,col,OX+v.x*T+sx,OY+v.y*T,drag&&drag.b===b);
+ }
+ /* blocs qui passent la porte */
+ for(const s of sorties){
+  s.t+=dt/(calme?.12:.45);const d=Math.min(1,s.t)**2,[dx,dy]=DIRS[s.side],[sw,sh]=DIM[s.s],dist=(dx?sw:sh)*T;
+  ctx.save();ctx.beginPath();
+  if(s.side===0)ctx.rect(0,OY-e*.3,W,H);else if(s.side===2)ctx.rect(0,0,W,OY+bh+e*.3);else if(s.side===3)ctx.rect(OX-e*.3,0,W,H);else ctx.rect(0,0,OX+bw+e*.3,H);
+  ctx.clip();bloc(null,s.s,s.col,OX+s.x*T+dx*dist*d,OY+s.y*T+dy*dist*d,false);ctx.restore();
+  if(!calme&&s.t<.6&&copeaux.length<90){const g=L.gates[s.gate],m=(g[1]+Math.random()*g[2])*T;
+   copeaux.push({x:dx?(dx<0?OX:OX+bw):OX+m,y:dy?(dy<0?OY:OY+bh):OY+m,vx:(dx*2+Math.random()*3-1.5)*T,vy:(dy*2+Math.random()*3-2.2)*T,t:0,c:Math.random()<.5?'#f3d9a8':COL[s.col][0]});}
+ }
+ sorties=sorties.filter(s=>s.t<1);
+ for(const p of copeaux){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=T*8*dt;ctx.fillStyle=p.c;ctx.globalAlpha=Math.max(0,1-p.t*1.8);ctx.fillRect(p.x,p.y,T*(p.g?.14:.1),T*(p.g?.14:.05));}
+ ctx.globalAlpha=1;copeaux=copeaux.filter(p=>p.t<.55);
+ for(const m of textes){m.t+=dt;ctx.globalAlpha=Math.max(0,Math.min(1,(1-m.t)*2.5));ctx.font='900 '+Math.round(T*.6)+'px ui-rounded,system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  const y=OY+T*L.h/2-(calme?0:m.t*T);ctx.lineWidth=7;ctx.lineJoin='round';ctx.strokeStyle='#3b2413';ctx.strokeText(m.m,W/2,y);ctx.fillStyle='#ffc62b';ctx.fillText(m.m,W/2,y);ctx.globalAlpha=1;}
+ textes=textes.filter(m=>m.t<1);
+ /* indice : silhouette d'arrivée et doigt */
+ if(indice&&pos[indice.b]>=0&&!drag){
+  indice.t+=dt;const b=indice.b,s=L.blocks[b][0],x0=pos[b]%L.w,y0=(pos[b]/L.w)|0,x1=indice.p%L.w,y1=(indice.p/L.w)|0;
+  let ex=x1,ey=y1;
+  if(indice.sortie){const k=exitAt(L,makeGrid(L,pos),b,x1,y1);if(k>=0){const d=DIRS[L.gates[k][0]];ex+=d[0]*.6;ey+=d[1]*.6;}}
+  ctx.setLineDash([7,6]);ctx.lineWidth=3;ctx.strokeStyle='#fff';
+  for(const [cx,cy] of SHAPES[s])ctx.strokeRect(OX+(x1+cx)*T+6,OY+(y1+cy)*T+6,T-12,T-12);ctx.setLineDash([]);
+  const u=calme?1:Math.min(1,(indice.t%1.5)/1),k=u*u*(3-2*u),[c0,c1]=SHAPES[s][0];
+  const hx=OX+(x0+c0+.5+(ex-x0)*k)*T,hy=OY+(y0+c1+.5+(ey-y0)*k)*T;
+  ctx.fillStyle='rgba(255,255,255,.92)';ctx.strokeStyle='#3b2413';ctx.lineWidth=3;
+  ctx.beginPath();ctx.arc(hx,hy,T*.2,0,7);ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.roundRect(hx-T*.09,hy+T*.08,T*.18,T*.45,T*.09);ctx.fill();ctx.stroke();
+ }
+}
+let avant=0;
+function boucle(t){
+ const dt=Math.min(.1,(t-avant)/1000||0);avant=t;
+ if(etat==='jeu'){
+  if(parti&&pos.some(p=>p>=0)){restant=Math.max(0,restant-dt);majTemps();
+   if(restant<=10&&Math.ceil(restant)!==dernierBip){dernierBip=Math.ceil(restant);SON.tic();}
+   if(restant<=0)fin(false);}
+  if(etat==='jeu')dessiner(dt);
+  if(etat==='jeu'&&!pos.some(p=>p>=0)&&!sorties.length)fin(true);
+ }
+ requestAnimationFrame(boucle);
+}
+function pause(){if(etat!=='jeu'||!pos.some(p=>p>=0))return;etat='pause';drag=null;montrer('pause');}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+document.addEventListener('contextmenu',e=>e.preventDefault());
+function listeNiveaux(){etat='niveaux';const z=$('salles');z.innerHTML='';let ici=null;
+ SALLES.forEach(([nom,,couleur],k)=>{const s=document.createElement('div');s.className='salle';
+  const total=etoiles.slice(k*20,k*20+20).reduce((a,e)=>a+(e||0),0);
+  s.innerHTML='<h3 style="background:'+couleur+'"><span>'+(k+1)+'. '+nom+'</span><span>★ '+total+'/60</span></h3><div class="grille"></div>';
+  for(let i=k*20;i<k*20+20&&i<LEVELS.length;i++){const b=document.createElement('button'),e=etoiles[i]||0;
+   b.innerHTML=(i+1)+(i<record?'<small>'+'★'.repeat(e)+'☆'.repeat(3-e)+'</small>':'');
+   if(i<record)b.className='fait';else if(i===record)b.className='la';b.disabled=i>record;b.onclick=()=>{reveil();lancer(i+1);};s.lastChild.appendChild(b);if(i===Math.min(record,LEVELS.length-1))ici=b;}
+  z.appendChild(s);});
+ montrer('niveaux');if(ici)ici.scrollIntoView({block:'center'});}
+$('bJouer').onclick=()=>{reveil();SON.prise();lancer(Math.min(record+1,LEVELS.length));};
+$('bNiveaux').onclick=$('pNiveaux').onclick=listeNiveaux;
+$('bEtagere').onclick=etagere;$('bRetour2').onclick=accueil;$('bCompris').onclick=()=>{reveil();SON.prise();$('carte').classList.remove('on');};
+$('bRetour').onclick=$('bAccueil').onclick=$('pAccueil').onclick=accueil;
+$('bPause').onclick=pause;$('bAnnuler').onclick=annuler;
+$('bReprendre').onclick=()=>{etat='jeu';montrer('jeu');};
+$('bRejouer').onclick=$('bEncore').onclick=()=>{reveil();lancer(n);};
+$('bIndice').onclick=()=>{if(etat!=='jeu')return;reveil();parti=true;drag=null;indiceVu=true;viserIndice();};
+[['mot1','PORTE',0],['mot2','PORTE',3]].forEach(([id,m,d])=>$(id).innerHTML=[...m].map((l,i)=>'<i style="background:'+COL[[0,5,3,1,4][(i+d)%5]][0]+';transform:rotate('+((i%2?1:-1)*3)+'deg)">'+l+'</i>').join(''));
+$('titreZo').innerHTML=zo(false);
+majSon();majMusique();addEventListener('pointerdown',()=>{if(musique)reveil();});accueil();requestAnimationFrame(boucle);
+</script></body></html>

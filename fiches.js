@@ -36,5 +36,10 @@ const FICHES = {
   grandgalop:['Touche le dé, puis un cheval qui brille.','Il faut un 5 ou un 6 pour sortir de l’écurie ; un 6 fait rejouer.','Tomber sur un adversaire le renvoie à l’écurie.'],
   deneige:['Glisse le doigt : le chasse-neige file jusqu’au mur.','Dégage toutes les rues du village.','Tu peux annuler ou demander un indice.'],
   lacueillette:['Touche une feuille pour fouiller ; le premier toucher est toujours sûr.','Un chiffre compte les champignons vénéneux dans les 8 cases autour.','Appui long pour marquer un champignon.'],
-  jardindesneuf:['Remplis lignes, colonnes et carrés avec les chiffres de 1 à 9, sans répétition.','Le mode Notes sert de crayon.','Un chiffre faux s’efface ou se remplace ; l’indice t’aide.']
+  jardindesneuf:['Remplis lignes, colonnes et carrés avec les chiffres de 1 à 9, sans répétition.','Le mode Notes sert de crayon.','Un chiffre faux s’efface ou se remplace ; l’indice t’aide.'],
+  chatsperches:["Place un chat par ligne, par colonne et par couleur.", "Deux chats ne se touchent jamais, même en diagonale.", "Un toucher pose une croix, deux touchers posent un chat. Trois erreurs terminent la partie."],
+  tousabord:["Touche un voyageur au chemin libre : il monte dans le bus de sa couleur.", "Sans bus à sa couleur, il attend sur le banc.", "Le banc a 5 places : s’il est plein, c’est perdu."],
+  porteaporte:["Fais glisser chaque bloc jusqu’à la porte de sa couleur.", "Vide l’entrepôt avant la fin du temps : il démarre au premier toucher.", "Plus loin arrivent les caisses, les blocs fléchés et les blocs gelés."],
+  demontage:["Dévisse les vis qu’aucune plaque ne recouvre.", "Remplis les boîtes avec les vis de leur couleur.", "Les autres vis vont dans les cinq trous d’attente : ne les bouche pas tous."],
+  triomarche:["Touche les tuiles libres pour les mettre dans le panier.", "Trois tuiles pareilles disparaissent.", "Le panier a 7 cases. Annuler, mélanger et retirer 3 peuvent te sauver."]
 };

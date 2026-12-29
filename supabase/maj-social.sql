@@ -100,7 +100,8 @@ insert into public.regles_jeux values
   ('zephyr',15,1.5),('verger',6,0.1),('coincoin',40,5),('enretard',300,50),('gouache',100,1),('gloup',2000,300),
   ('miettes',2000,150),('voltige',1000,200),('vitrail',1000,200),('glow',2000,300),('zenith',2000,400),('lame',200,30),
   ('n2048',2000,300),('alambic',5000,600),('estran',4000,200),('lareussite',300,20),('yams',200,4),
-  ('sablefort',5000,800),('lacueillette',600,80),('jardindesneuf',10000,1500)
+  ('sablefort',5000,800),('lacueillette',600,80),('jardindesneuf',10000,1500),
+  ('chatsperches',3,0.2),('tousabord',3,0.1),('porteaporte',3,0.1),('demontage',3,0.1),('triomarche',3,0.1)
 on conflict (jeu) do update set base = excluded.base, par_seconde = excluded.par_seconde;
 create table if not exists public.scores_suspects (
   joueur uuid not null references public.profils(id) on delete cascade, jeu text not null, source text not null,

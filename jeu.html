@@ -3,7 +3,7 @@
 <title>Fiche du jeu · Playzo</title><meta name="theme-color" content="#2a3bd6"><link rel="icon" href="icones/icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icones/180.png"><link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="style.css"></head><body>
 <header class="haut"><div><a class="logo" href="index.html" data-logo aria-label="Playzo, accueil"></a><nav><a href="index.html" data-ic="jeux">Jeux</a><a href="defis.html" data-ic="cible">Défis</a><a href="clan.html" data-ic="blason">Clan</a><a href="boutique.html" data-ic="sac">Boutique</a><a href="classements.html" data-ic="coupe">Scores</a><a href="compte.html" data-ic="compte">Profil</a></nav><div class="bourse" id="bourse"></div><a class="cloche" id="cloche" href="notifications.html" data-ic="cloche" aria-label="Notifications" hidden></a></div></header>
-<main class="etroit"><article id="fiche"><figure class="affiche"><img id="f-img" alt=""></figure><div class="f-tete"><h1 id="f-nom"></h1><p class="sous" id="f-genre"></p><p id="f-desc"></p><p class="f-record" id="f-record" hidden></p><div class="f-actions"><a class="bouton plein gros" id="f-jouer" href="#">Jouer</a><button type="button" id="f-fav"></button><button type="button" id="f-defi" hidden>Défier un ami</button></div></div></article>
+<main class="etroit"><article id="fiche"><figure class="affiche"><img id="f-fond" alt="" aria-hidden="true"><img id="f-img" alt=""></figure><div class="f-tete"><h1 id="f-nom"></h1><p class="sous" id="f-genre"></p><p id="f-desc"></p><p class="f-record" id="f-record" hidden></p><div class="f-actions"><a class="bouton plein gros" id="f-jouer" href="#">Jouer</a><button type="button" id="f-fav"></button><button type="button" id="f-defi" hidden>Défier un ami</button></div></div></article>
 <section class="carte"><h2>Comment jouer</h2><ul class="regles" id="f-regles"></ul></section>
 <section class="carte"><div class="tete"><h2>Les meilleurs</h2><a class="bouton" id="f-tout" href="classements.html">Tout le classement</a></div><p class="note" id="f-unite"></p><div id="f-top"></div></section>
 <section><h2>Dans le même genre</h2><div class="voisins" id="f-voisins"></div></section></main>
@@ -19,7 +19,7 @@ const src=n=>typeof IMG!=='undefined'?IMG[n]:`img/${n}.webp`;
 if(!Object.hasOwn(JEUX,id)) location.replace('index.html');
 else{
   const j=JEUX[id], mien=j.lire(); document.title=j.nom+' · Playzo';
-  $('f-img').src=src(id+'-h'); if(j.paysage)$('f-img').style.objectFit='contain';
+  $('f-img').src=$('f-fond').src=src(id+'-h'); if(j.paysage)$('f-img').parentNode.classList.add('large');
   $('f-nom').textContent=j.nom; $('f-genre').textContent=j.genre; $('f-desc').textContent=j.desc; $('f-jouer').href='jouer.html?j='+id;
   if(mien){$('f-record').hidden=false; $('f-record').textContent='Ton record : '+nombre(mien)+' ('+j.unite+')'; $('f-defi').hidden=false; $('f-defi').onclick=()=>defier(id,mien)}
   const fav=()=>{try{return JSON.parse(localStorage.getItem('playzo_favoris'))||[]}catch(e){return []}};

@@ -89,11 +89,11 @@ const FAM={
   cartes:{nom:'Cartes',court:'Cartes',c:'#14606e',ic:picto('<rect x="8" y="3" width="12" height="16" rx="2"/><path d="M5 7l-1 .3a2 2 0 0 0-1.3 2.5L6 21l8-2"/>')},
   societe:{nom:'Société et plateau',court:'Société',c:'#2a3bd6',ic:picto('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9h.01M15 15h.01M15 9h.01M9 15h.01"/>')}};
 const deFamille=f=>ids.filter(k=>JEUX[k].fam===f);
-const RECENTS=['letroquet','grandgalop','jardindesneuf','deneige','lacueillette'].filter(k=>JEUX[k]);
+const RECENTS=['triomarche','demontage','porteaporte','tousabord','chatsperches'].filter(k=>JEUX[k]);
 const SELECTIONS=[   // des envies, à côté des familles
   ['À jouer à deux','<circle cx="8" cy="9" r="3.5"/><circle cx="16.5" cy="10" r="3"/><path d="M2.5 20c0-7 11-7 11 0M14 16c3-2 8-1 8 4"/>','#d93f27',DUELS],
   ['Une partie en deux minutes','<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>','#0d6b4a',['zephyr','coincoin','enretard','lame','gloup','gouache','yams','morpion']],
-  ['Pour jouer au calme','<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.500z"/>','#3d3f8f',['jardindesneuf','lareussite','sirops','estran','miettes','envol','deneige','lacueillette']]];
+  ['Pour jouer au calme','<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.500z"/>','#3d3f8f',['jardindesneuf','chatsperches','lareussite','triomarche','sirops','demontage','estran','miettes','tousabord','envol','deneige','lacueillette']]];
 
 /* ---- La vitrine : cinq jeux qui défilent, celui du jour en premier ---- */
 const duJour=ids[jourParis()%ids.length];   // le même pour tout le monde
@@ -484,9 +484,9 @@ page('classements.html','Classements','''<h1>Classements</h1><p class="sous">Les
 <div class="selecteur"><button type="button" id="general">Général</button><button type="button" id="ouvrir" aria-haspopup="dialog"><img id="o-img" alt="" hidden><span id="o-nom">Choisir un jeu</span></button></div>
 <div class="mes-jeux" id="mes-jeux" hidden><p class="note">Tes jeux</p><div class="puces" id="raccourcis"></div></div>
 <dialog id="catalogue-jeux" aria-labelledby="d-titre"><div class="d-tete"><h2 id="d-titre">Choisir un jeu</h2><button type="button" id="d-fermer">Fermer</button></div><input class="chercher" id="d-chercher" type="search" placeholder="Chercher un jeu" aria-label="Chercher un jeu" autocomplete="off"><div id="d-rayons"></div><p class="vide" id="d-aucun" hidden>Aucun jeu ne porte ce nom.</p></dialog>
-<div class="puces" id="portee"><button type="button" data-a="" aria-pressed="true">Tout le monde</button><button type="button" data-a="1" aria-pressed="false">Mes amis</button></div>
+<div class="filtres-c"><div class="puces segment" id="portee"><button type="button" data-a="" aria-pressed="true">Tout le monde</button><button type="button" data-a="1" aria-pressed="false">Mes amis</button></div>
 <p class="amis" id="amis" hidden><a class="bouton" href="amis.html">Gérer mes amis</a></p>
-<div class="puces" id="periode"><button data-j="7" aria-pressed="true">7 derniers jours</button><button data-j="" aria-pressed="false">Depuis toujours</button></div>
+<div class="puces segment" id="periode"><button data-j="7" aria-pressed="true">7 derniers jours</button><button data-j="" aria-pressed="false">Depuis toujours</button></div></div>
 <p class="alerte" id="autre-compte" hidden>Les records gardés sur cet appareil sont liés à un autre compte : ils ne sont pas envoyés sur celui-ci.</p>
 <section class="carte"><h2 id="titre"></h2><p class="note" id="legende"></p><div id="liste"></div></section>
 <details class="signaler" id="signaler" hidden><summary>Signaler un pseudo</summary><form id="f-signal"><input id="s-pseudo" maxlength="20" placeholder="Le pseudo à signaler" aria-label="Le pseudo à signaler" autocomplete="off" required><button>Signaler</button></form><p class="note" id="s-info" role="status"></p></details>''',r'''
@@ -714,7 +714,7 @@ moi().then(r=>{pseudo=r.pseudo; bourse();
   setInterval(()=>{if(!document.hidden&&!fiche.open)charger()},30000)});''')
 
 # ---------- Fiche d'un jeu ----------
-page('jeu.html','Fiche du jeu','''<article id="fiche"><figure class="affiche"><img id="f-img" alt=""></figure><div class="f-tete"><h1 id="f-nom"></h1><p class="sous" id="f-genre"></p><p id="f-desc"></p><p class="f-record" id="f-record" hidden></p><div class="f-actions"><a class="bouton plein gros" id="f-jouer" href="#">Jouer</a><button type="button" id="f-fav"></button><button type="button" id="f-defi" hidden>Défier un ami</button></div></div></article>
+page('jeu.html','Fiche du jeu','''<article id="fiche"><figure class="affiche"><img id="f-fond" alt="" aria-hidden="true"><img id="f-img" alt=""></figure><div class="f-tete"><h1 id="f-nom"></h1><p class="sous" id="f-genre"></p><p id="f-desc"></p><p class="f-record" id="f-record" hidden></p><div class="f-actions"><a class="bouton plein gros" id="f-jouer" href="#">Jouer</a><button type="button" id="f-fav"></button><button type="button" id="f-defi" hidden>Défier un ami</button></div></div></article>
 <section class="carte"><h2>Comment jouer</h2><ul class="regles" id="f-regles"></ul></section>
 <section class="carte"><div class="tete"><h2>Les meilleurs</h2><a class="bouton" id="f-tout" href="classements.html">Tout le classement</a></div><p class="note" id="f-unite"></p><div id="f-top"></div></section>
 <section><h2>Dans le même genre</h2><div class="voisins" id="f-voisins"></div></section>''',r'''
@@ -724,7 +724,7 @@ const src=n=>typeof IMG!=='undefined'?IMG[n]:`img/${n}.webp`;
 if(!Object.hasOwn(JEUX,id)) location.replace('index.html');
 else{
   const j=JEUX[id], mien=j.lire(); document.title=j.nom+' · Playzo';
-  $('f-img').src=src(id+'-h'); if(j.paysage)$('f-img').style.objectFit='contain';
+  $('f-img').src=$('f-fond').src=src(id+'-h'); if(j.paysage)$('f-img').parentNode.classList.add('large');
   $('f-nom').textContent=j.nom; $('f-genre').textContent=j.genre; $('f-desc').textContent=j.desc; $('f-jouer').href='jouer.html?j='+id;
   if(mien){$('f-record').hidden=false; $('f-record').textContent='Ton record : '+nombre(mien)+' ('+j.unite+')'; $('f-defi').hidden=false; $('f-defi').onclick=()=>defier(id,mien)}
   const fav=()=>{try{return JSON.parse(localStorage.getItem('playzo_favoris'))||[]}catch(e){return []}};
@@ -1298,11 +1298,13 @@ LECTEUR='''<header class="barre-jeu"><a class="bouton" id="sortir-jeu" href="ind
 <button type="button" id="plus" aria-label="Menu du jeu" aria-haspopup="true" hidden>⋯</button><div id="menu-jeu" role="dialog" aria-label="Menu du jeu" hidden></div>
 <aside id="panneau" hidden><button id="fermer" style="float:right">Fermer</button><h2>Classement</h2><p class="note" id="legende"></p><div id="liste"></div><button class="plein" id="defier" hidden>Défier un ami</button></aside>'''
 open('jouer.html','w').write(f'''{tete("Jouer · Playzo")}
-<style>body{{height:100dvh;padding:0;overflow:hidden;display:flex;flex-direction:column}}
+<style>html{{overflow:hidden;overscroll-behavior:none}}
+body{{height:100dvh;padding:0;overflow:hidden;overscroll-behavior:none;display:flex;flex-direction:column}}
 {STYLE_JEU}</style></head><body class="lecteur">
 {LECTEUR}
 {SCRIPTS}
 <script src="jouer.js"></script><script>
+document.querySelector('.scene-jeu').addEventListener('touchmove',e=>{{if(e.cancelable)e.preventDefault()}},{{passive:false}});
 const Q=new URLSearchParams(location.search), id=Q.get('j');
 if(!Object.hasOwn(JEUX,id)) location.replace('index.html');
 else {{

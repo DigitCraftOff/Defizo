@@ -7,9 +7,9 @@
 <div class="selecteur"><button type="button" id="general">Général</button><button type="button" id="ouvrir" aria-haspopup="dialog"><img id="o-img" alt="" hidden><span id="o-nom">Choisir un jeu</span></button></div>
 <div class="mes-jeux" id="mes-jeux" hidden><p class="note">Tes jeux</p><div class="puces" id="raccourcis"></div></div>
 <dialog id="catalogue-jeux" aria-labelledby="d-titre"><div class="d-tete"><h2 id="d-titre">Choisir un jeu</h2><button type="button" id="d-fermer">Fermer</button></div><input class="chercher" id="d-chercher" type="search" placeholder="Chercher un jeu" aria-label="Chercher un jeu" autocomplete="off"><div id="d-rayons"></div><p class="vide" id="d-aucun" hidden>Aucun jeu ne porte ce nom.</p></dialog>
-<div class="puces" id="portee"><button type="button" data-a="" aria-pressed="true">Tout le monde</button><button type="button" data-a="1" aria-pressed="false">Mes amis</button></div>
+<div class="filtres-c"><div class="puces segment" id="portee"><button type="button" data-a="" aria-pressed="true">Tout le monde</button><button type="button" data-a="1" aria-pressed="false">Mes amis</button></div>
 <p class="amis" id="amis" hidden><a class="bouton" href="amis.html">Gérer mes amis</a></p>
-<div class="puces" id="periode"><button data-j="7" aria-pressed="true">7 derniers jours</button><button data-j="" aria-pressed="false">Depuis toujours</button></div>
+<div class="puces segment" id="periode"><button data-j="7" aria-pressed="true">7 derniers jours</button><button data-j="" aria-pressed="false">Depuis toujours</button></div></div>
 <p class="alerte" id="autre-compte" hidden>Les records gardés sur cet appareil sont liés à un autre compte : ils ne sont pas envoyés sur celui-ci.</p>
 <section class="carte"><h2 id="titre"></h2><p class="note" id="legende"></p><div id="liste"></div></section>
 <details class="signaler" id="signaler" hidden><summary>Signaler un pseudo</summary><form id="f-signal"><input id="s-pseudo" maxlength="20" placeholder="Le pseudo à signaler" aria-label="Le pseudo à signaler" autocomplete="off" required><button>Signaler</button></form><p class="note" id="s-info" role="status"></p></details></main>

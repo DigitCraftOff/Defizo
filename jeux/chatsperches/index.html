@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Chats Perchés</title>
+<meta name="claude:search" content="Chats Perchés est un puzzle de logique sur les toits d'un village au soleil couchant. On place un chat par ligne, par colonne et par zone de couleur, sans que deux chats se touchent. 150 niveaux de 5×5 à 9×9, dans le genre des jeux Queens ou Star Battle.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<style>
+:root{--encre:#2b1635;--creme:#fff3dc;--tuile:#c8523a;--or:#ffc62b}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#3a1d4d;color:var(--creme);font-family:ui-rounded,"SF Pro Rounded","Nunito","Trebuchet MS",system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#ciel,#nuit{position:fixed;inset:0;width:100%;height:100%}
+#nuit{opacity:0;transition:opacity 1.2s;pointer-events:none}
+#feux{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:6}
+#feux i{position:absolute;width:7px;height:7px;border-radius:50%;background:var(--k);box-shadow:0 0 8px 2px var(--k);animation:eclate 1.1s cubic-bezier(.1,.7,.4,1) forwards;opacity:0}
+@keyframes eclate{0%{transform:translate(0,0);opacity:1}70%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
+.ecran{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 12px) calc(env(safe-area-inset-bottom) + 10px) calc(env(safe-area-inset-left) + 12px)}
+.ecran.on{display:flex}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.bois{background:var(--creme);color:var(--encre);border-radius:16px;font-weight:800;box-shadow:0 4px 0 #8e3b35,0 8px 18px #0004;min-height:52px;padding:8px 16px}
+.bois:active{transform:translateY(3px);box-shadow:0 1px 0 #8e3b35}
+.bois.fort{background:var(--tuile);color:#fff;box-shadow:0 5px 0 #7a2a25,0 10px 22px #0005}
+.bois:disabled{background:#b9a3ad;color:#4a3355;box-shadow:0 4px 0 #6d4a63}
+.rond{width:48px;height:48px;min-height:48px;padding:0;border-radius:50%;display:grid;place-items:center;flex:none}
+.rond svg{width:24px;height:24px}
+.haut{width:100%;max-width:620px;display:flex;align-items:center;gap:10px}
+.haut h2{flex:1;text-align:center;font-size:20px;text-shadow:0 2px 6px #2b1635}
+.haut h2 small{display:block;font-size:13px;font-weight:600;opacity:.9}
+
+/* titre */
+#titre{justify-content:space-between;text-align:center}
+#titre h1{font-size:clamp(46px,14vw,82px);line-height:.92;font-weight:900;letter-spacing:-1px;color:var(--creme);text-shadow:0 4px 0 #8e3b35,0 10px 28px #2b163599;transform:rotate(-3deg)}
+#titre h1 span{display:block;color:var(--or)}
+#perchoir{flex:1;min-height:0;width:100%;display:flex;align-items:flex-end;justify-content:center}
+#perchoir svg{width:min(78vw,340px);max-height:100%;overflow:visible}
+.actions{display:flex;flex-direction:column;gap:14px;width:min(100%,300px);align-items:stretch}
+#jouer{font-size:28px;min-height:70px}
+.ligne{display:flex;gap:12px;justify-content:center;align-items:center}
+.zo{width:54px;height:54px;flex:none}
+#son0{position:absolute;right:calc(env(safe-area-inset-right) + 12px);top:calc(env(safe-area-inset-top) + 10px)}
+
+#aide{position:absolute;left:calc(env(safe-area-inset-left) + 12px);top:calc(env(safe-area-inset-top) + 10px);font-size:24px;font-weight:900}
+#titre .actions small{display:block;font-size:12px;font-weight:700;opacity:.75}
+#titre .ligne button{flex:1;padding:6px}
+#dujour b{font-size:19px}
+#dujour.fait{background:var(--or)}
+.actions{gap:12px!important}
+#habitants{width:100%;max-width:620px;flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px;padding:12px 6px 20px;align-content:start}
+#habitants button{background:#2b1635d9;border:2px solid #fff3dc26;border-radius:56px 56px 18px 18px;padding:12px 6px 10px;font-weight:800;font-size:15px;min-height:140px}
+#habitants .chat{width:76px;height:76px;display:block;margin:0 auto 6px;overflow:visible}
+#habitants button small{display:block;font-size:11px;opacity:.75}
+#habitants button.choisi{background:var(--creme);color:var(--encre);box-shadow:0 0 0 3px var(--or),0 0 16px #ffe37a}
+#habitants button:disabled .chat{filter:brightness(0) opacity(.45)}
+#habitants button:disabled .chat *{animation:none}
+.regle{display:flex;gap:12px;align-items:center;text-align:left;font-weight:700;font-size:14px;margin:10px 0;line-height:1.3}
+.regle svg{width:62px;height:62px;flex:none}
+.eclair{animation:eclair .55s both}
+@keyframes eclair{40%{filter:brightness(1.45) saturate(1.2)}}
+.case.fautif{box-shadow:inset 0 0 0 4px #b0001e;animation:secoue .4s 2;z-index:2}
+#panneau .nouveau{background:#2b1635;color:#fff3dc;border-radius:16px;padding:8px;display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:4px;font-weight:800}
+#panneau .nouveau .chat{width:52px;height:52px}
+
+/* mouvement */
+.ecran.on{animation:entre .28s ease-out}
+@keyframes entre{from{opacity:0;transform:translateY(10px)}}
+.vol{position:fixed;z-index:4;pointer-events:none}
+.vol svg{width:100%;height:100%;overflow:visible}
+.case.attend svg.chat{visibility:hidden}
+.dodo .yeux{animation:none!important;transform:scaleY(.08)}
+.dodo .queue{animation-duration:5s}
+.zzz{position:absolute;right:2%;top:-8%;font-size:15px;font-weight:900;color:#fff;text-shadow:0 0 4px #2b1635;animation:zzz 2s ease-in-out infinite;pointer-events:none;z-index:3}
+@keyframes zzz{0%{opacity:0;transform:translate(-4px,6px) scale(.6)}50%{opacity:1}100%{opacity:0;transform:translate(5px,-10px) scale(1.1)}}
+#guirlande{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 27%);height:64px;width:100%;pointer-events:none}
+#guirlande circle{animation:lampe 2.4s ease-in-out infinite alternate}
+@keyframes lampe{from{opacity:.55}to{opacity:1}}
+#perchoir [data-miaou]{cursor:pointer;pointer-events:all}
+#perchoir .hop{animation:hop .5s ease-out}
+@keyframes hop{40%{translate:0 -22px}}
+.repere{position:absolute;left:8%;top:6%;width:26%;height:26%;fill:#2b1635;opacity:.62;pointer-events:none}
+.case svg.repere{position:absolute;width:26%;height:26%}
+#panneau .reglage{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#2b163512;border-radius:14px;padding:10px 12px;font-weight:800;font-size:14px;text-align:left}
+#panneau .reglage button{background:#2b1635;color:#fff3dc;border-radius:99px;min-width:58px;padding:8px 12px;font-weight:800}
+
+.suivant{font-weight:800;font-size:13px;margin:2px 0 6px}
+.suivant .jauge{margin-top:6px}
+#panneau .suivant .jauge{background:#2b16351f}
+#habitants .suivant{grid-column:1/-1;background:#2b1635d9;border-radius:16px;padding:12px;margin:0;text-align:center}
+
+/* niveaux */
+#liste{width:100%;max-width:620px;overflow-y:auto;flex:1;margin-top:8px;padding:4px 4px 20px}
+.quartier{background:#2b1635d9;border:2px solid #fff3dc26;border-radius:22px;padding:12px;margin-bottom:14px;box-shadow:0 8px 20px #0004}
+.quartier header{display:flex;align-items:center;gap:10px;margin:-12px -12px 13px;padding:11px 12px;border-radius:20px 20px 0 0;background:var(--ciel);text-shadow:0 1px 4px #000a}
+.quartier.fini{border-color:var(--or)}
+.quartier header b{display:block;font-size:18px}.quartier header small{font-size:12px;font-weight:700;opacity:.8}
+.quartier header>div{flex:1;min-width:0}
+.quartier header .chat{width:46px;height:46px;flex:none}
+.jauge{height:8px;border-radius:9px;background:#fff3dc26;margin-top:5px;overflow:hidden}
+.jauge i{display:block;height:100%;background:var(--or);border-radius:9px}
+.grappe{display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:10px}
+.grappe button{height:52px;min-height:52px;padding:0;font-size:17px;border-radius:26px 26px 12px 12px;position:relative}
+.grappe button.fait{background:var(--or)}
+.grappe button.ici{background:var(--tuile);color:#fff;animation:brille .9s ease-in-out infinite alternate;box-shadow:0 0 0 3px #fff3dc,0 0 14px 3px #ffe37a}
+.grappe button:disabled{background:#8d7390;box-shadow:0 3px 0 #4a3355}
+.grappe button small{display:block;font-size:9px;line-height:8px;letter-spacing:1px}
+
+/* jeu */
+#jeu{gap:8px}
+#zonejeu{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+#vies{display:flex;gap:8px;background:#2b1635cc;padding:5px 16px;border-radius:99px;align-items:center}
+#vies svg{width:24px;height:24px;transition:.3s}
+#vies svg.perdu{opacity:.22;filter:grayscale(1);transform:scale(.8)}
+#plateau{display:grid;background:#2b1635;padding:6px;border-radius:14px;box-shadow:0 0 0 4px #e9b98a,0 0 0 7px #8e4a3a,0 16px 34px 6px #0007;touch-action:none;flex:none;position:relative;margin:7px}
+.case{position:relative;border:0;padding:0;background:var(--c) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' preserveAspectRatio='none'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M0 13q10 12 20 0q10 12 20 0M-10 33q10 12 20 0q10 12 20 0q10 12 20 0' stroke='%232b1635' stroke-opacity='.17' stroke-width='3'/%3E%3Cpath d='M0 10q10 12 20 0q10 12 20 0M-10 30q10 12 20 0q10 12 20 0q10 12 20 0' stroke='%23fff' stroke-opacity='.2' stroke-width='1.6'/%3E%3Cpath d='M20 0v13M40 0v13M10 19v14M30 19v14M0 0v13' stroke='%232b1635' stroke-opacity='.09' stroke-width='1.4'/%3E%3C/g%3E%3C/svg%3E") 0 0/100% 100%;box-shadow:inset 0 0 0 .5px #2b163588,inset 0 2px 0 #ffffff30,inset 0 -3px 5px #2b163522;display:grid;place-items:center}
+.case.bh{border-top:3px solid #2b1635}.case.bg{border-left:3px solid #2b1635}.case.bb{border-bottom:3px solid #2b1635}.case.bd{border-right:3px solid #2b1635}
+.case svg{position:relative;width:100%;height:100%;pointer-events:none;overflow:visible}
+.case .x{width:48%;height:48%;opacity:.95;color:#2b1635;filter:drop-shadow(0 1px 0 #fff9)}
+.case .x.auto{opacity:.5;width:38%;height:38%}
+.case .x.faute{color:#b0001e;opacity:1;width:60%;height:60%}
+.case.voir{box-shadow:inset 0 0 0 3px #fff;z-index:1}
+.case.cible{animation:brille .9s ease-in-out infinite alternate;box-shadow:inset 0 0 0 4px #fff,0 0 14px 3px #ffe37a;z-index:2}
+.case.non{animation:secoue .4s}
+.arrive{animation:pose .35s cubic-bezier(.2,1.8,.4,1)}
+.fete svg.chat{animation:saute .6s ease-in-out infinite alternate}
+.chat .yeux{transform-box:fill-box;transform-origin:center;animation:cligne 5s infinite var(--d,0s)}
+.chat .queue{transform-origin:70px 86px;animation:balance 2.6s ease-in-out infinite alternate var(--d,0s)}
+@keyframes cligne{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}
+@keyframes balance{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+#troupe{display:flex;gap:5px;justify-content:center;flex-wrap:nowrap}
+#troupe span{width:var(--t,32px);height:var(--t,32px);border-radius:50%;background:var(--c);border:2.5px solid #2b1635;display:grid;place-items:center;box-shadow:0 2px 5px #0005}
+#troupe span svg{width:78%;height:78%;fill:#2b163555}
+#troupe span.la{box-shadow:0 0 0 2.5px #fff3dc,0 0 10px #ffe37a;animation:pose .35s}
+#troupe span.la svg{fill:#2b1635}
+#etat{display:flex;flex-direction:column;align-items:center;gap:8px}
+@keyframes brille{to{filter:brightness(1.3)}}
+@keyframes secoue{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@keyframes pose{from{transform:translateY(-60%) scale(.5);opacity:0}}
+@keyframes saute{to{transform:translateY(-14%)}}
+#bulle{width:100%;max-width:520px;min-height:62px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:15px;font-weight:700;line-height:1.3}
+#bulle span{position:relative;background:var(--creme);color:var(--encre);padding:10px 16px;border-radius:18px;box-shadow:0 6px 16px #0006;animation:monte .3s}
+#bulle span::before{content:"";position:absolute;left:50%;top:-7px;margin-left:-8px;border:8px solid transparent;border-top:0;border-bottom-color:var(--creme)}
+#bulle:empty{visibility:hidden}
+#outils{display:flex;gap:10px;width:100%;max-width:520px}
+#outils button{flex:1;font-size:15px;padding:6px 4px;line-height:1.1}
+#outils button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:64px;border-radius:20px;font-size:14px}
+#outils button>svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#outils small{font:inherit}
+#socle{position:relative;flex:none}
+#guetteur{display:none;position:absolute;right:14px;bottom:calc(100% - 10px);width:62px;height:62px;padding:0;z-index:2}
+#guetteur svg{width:100%;height:100%;overflow:visible}
+#guetteur.joie svg{animation:hop .5s ease-out 2}
+#guetteur.peur svg{animation:secoue .35s 3}
+#guetteur.peur .yeux{animation:none;transform:scale(1.25)}
+@media (orientation:portrait) and (min-height:700px){#guetteur{display:block}#socle{margin-top:44px}#zonejeu{gap:10px}}
+
+/* fin */
+#fin{position:fixed;inset:0;display:none;align-items:flex-end;justify-content:center;padding:14px 14px calc(env(safe-area-inset-bottom) + 14px);background:#2b163544;z-index:5}
+#fin.on{display:flex}
+#panneau{background:var(--creme);color:var(--encre);border-radius:24px;padding:16px 20px 20px;width:min(100%,380px);text-align:center;box-shadow:0 20px 50px #0008;animation:monte .4s;max-height:100%;overflow:auto}
+@keyframes monte{from{transform:translateY(40px);opacity:0}}
+#panneau h2{font-size:27px;margin:4px 0}
+#panneau p{font-weight:700;margin:4px 0 14px}
+#panneau p.temps{margin:-8px 0 10px;font-size:14px;opacity:.75}
+#panneau .zo{width:70px;height:70px}
+#etoiles{font-size:32px;color:#e8992a;letter-spacing:6px}
+#panneau .bois{display:block;width:100%;margin-top:12px}
+
+@media (orientation:landscape) and (max-height:640px){
+  #guirlande{display:none}
+  #titre{display:none;flex-direction:row;flex-wrap:nowrap;justify-content:center;gap:24px}
+  #titre.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr;align-items:center;justify-items:center}
+  #titre h1{font-size:clamp(40px,8vw,68px);grid-column:1;grid-row:1}
+  #perchoir{grid-column:1;grid-row:2;height:100%}
+  #titre .actions{grid-column:2;grid-row:1/3;gap:9px!important;margin-top:30px;min-width:0}
+  #titre .ligne{gap:8px}
+  #titre .ligne .zo{width:42px;height:42px}
+  #titre .ligne button{min-width:0}
+  #jouer{min-height:54px;font-size:24px}
+  #titre .actions button{min-height:46px}
+  #aide{left:auto;right:calc(env(safe-area-inset-right) + 70px)}
+  #habitants{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}
+  #jeu.on{display:grid;grid-template-columns:auto minmax(220px,320px);grid-template-rows:auto auto 1fr auto;justify-content:center;column-gap:22px}
+  #jeu .haut{grid-column:2;grid-row:1}
+  #zonejeu{display:contents}
+  #socle{grid-column:1;grid-row:1/5;align-self:center}
+  #etat{grid-column:2;grid-row:2;justify-self:center}
+  #troupe{--t:24px;gap:4px}
+  #etat{gap:5px}
+  #bulle{grid-column:2;grid-row:3}
+  #outils{grid-column:2;grid-row:4}
+  #fin{align-items:center;justify-content:flex-end}
+  #panneau{width:min(48%,340px);padding:10px 18px 14px}
+  #panneau .zo{width:46px;height:46px}
+  #panneau .bois{margin-top:8px;min-height:44px}
+}
+@media (orientation:landscape) and (max-width:640px){#troupe{--t:20px;gap:3px}#troupe span{border-width:2px}}
+@media (min-width:700px) and (min-height:700px){
+  #titre h1{font-size:110px}
+  #perchoir svg{width:520px}
+  .actions{width:400px}
+  #outils,#bulle{max-width:600px}
+  .haut{max-width:720px}
+  #panneau{width:440px}
+  #fin{align-items:center}
+}
+@media (orientation:landscape) and (max-height:420px){
+  #panneau{width:min(52%,340px)!important;padding:6px 14px 10px!important}
+  #panneau .zo{width:34px!important;height:34px!important}
+  #panneau h2{font-size:19px;margin:0}
+  #panneau p,#panneau p.temps{margin:1px 0 4px;font-size:12px}
+  #etoiles{font-size:20px!important}
+  #panneau .nouveau{padding:3px;font-size:12px}
+  #panneau .nouveau .chat{width:30px;height:30px}
+  #panneau .suivant{margin:0;font-size:11px}
+  #panneau .regle{margin:3px 0;font-size:12px}
+  #panneau .regle svg{width:34px;height:34px}
+  #panneau .reglage{padding:4px 10px;font-size:12px}
+  #panneau .boutons{display:flex;gap:8px;position:sticky;bottom:-10px;background:var(--creme);padding:2px 0 6px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="ciel" aria-hidden="true"></canvas>
+<canvas id="nuit" aria-hidden="true"></canvas>
+<div id="feux" aria-hidden="true"></div>
+
+<section class="ecran on" id="titre">
+  <button class="bois rond" id="son0" data-son aria-label="Son"></button>
+  <button class="bois rond" id="aide" aria-label="Comment jouer">?</button>
+  <svg id="guirlande" viewBox="0 0 400 64" preserveAspectRatio="none" aria-hidden="true"></svg>
+  <h1>Chats<span>Perchés</span></h1>
+  <div id="perchoir"></div>
+  <div class="actions">
+    <button class="bois fort" id="jouer">Jouer</button>
+    <button class="bois" id="dujour"><b>Toit du jour</b><small></small></button>
+    <div class="ligne"><span data-zo></span><button class="bois" id="voirniveaux">Niveaux<small id="compte"></small></button><button class="bois" id="voiralbum">Chats<small id="compte2"></small></button></div>
+  </div>
+</section>
+
+<section class="ecran" id="niveaux">
+  <div class="haut"><button class="bois rond" data-retour="titre" aria-label="Retour"></button><h2>Les toits</h2><button class="bois rond" data-son aria-label="Son"></button></div>
+  <div id="liste"></div>
+</section>
+
+<section class="ecran" id="album">
+  <div class="haut"><button class="bois rond" data-retour="titre" aria-label="Retour"></button><h2>Les chats du village<small>Touche un chat pour le mettre à l'honneur</small></h2><button class="bois rond" data-son aria-label="Son"></button></div>
+  <div id="habitants"></div>
+</section>
+
+<section class="ecran" id="jeu">
+  <div class="haut"><button class="bois rond" data-retour="niveaux" aria-label="Niveaux"></button><h2 id="nom"></h2><button class="bois rond" data-son aria-label="Son"></button></div>
+  <div id="zonejeu">
+    <div id="etat"><div id="troupe" role="img"></div><div id="vies" role="status"></div></div>
+    <div id="socle"><button id="guetteur" aria-label="Le chat à l'honneur"></button><div id="plateau"></div></div>
+    <div id="bulle" aria-live="polite"></div>
+    <div id="outils">
+      <button class="bois" id="annuler"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5L4 10l5 5M4 10h10a6 6 0 010 12h-3"/></svg>Annuler</button>
+      <button class="bois fort" id="indice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 00-4 12.700V16h8v-1.300A7 7 0 0012 2z"/></svg>Indice</button>
+      <button class="bois" id="auto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg><span>Auto : <small></small></span></button>
+    </div>
+  </div>
+</section>
+
+<div id="fin"><div id="panneau" role="dialog" aria-modal="true"></div></div>
+
+<script>
+// Logique pure : partagée entre le générateur et le jeu.
+function preparer(n, reg){
+  const lignes=[],cols=[],zones=[],voisins=[];
+  for(let i=0;i<n;i++){lignes.push([]);cols.push([]);zones.push([]);}
+  for(let c=0;c<n*n;c++){lignes[c/n|0].push(c);cols[c%n].push(c);zones[reg[c]].push(c);}
+  for(let c=0;c<n*n;c++){
+    const l=c/n|0,k=c%n,v=[];
+    for(let d=0;d<n*n;d++){
+      if(d===c)continue;
+      const l2=d/n|0,k2=d%n;
+      if(l2===l||k2===k||reg[d]===reg[c]||(Math.abs(l2-l)<=1&&Math.abs(k2-k)<=1))v.push(d);
+    }
+    voisins.push(v);
+  }
+  return {n,reg,lignes,cols,zones,voisins};
+}
+function combinaisons(liste,k){
+  const r=[],t=[];
+  (function f(d){ if(t.length===k){r.push(t.slice());return;}
+    for(let i=d;i<=liste.length-(k-t.length);i++){t.push(liste[i]);f(i+1);t.pop();} })(0);
+  return r;
+}
+// etat : tableau de 0 (libre), 1 (croix), 2 (chat)
+function unites(G){
+  const u=[];
+  for(let i=0;i<G.n;i++)u.push({t:'zone',i,cases:G.zones[i]});
+  for(let i=0;i<G.n;i++)u.push({t:'ligne',i,cases:G.lignes[i]});
+  for(let i=0;i<G.n;i++)u.push({t:'colonne',i,cases:G.cols[i]});
+  return u;
+}
+// Renvoie la prochaine déduction possible, ou null.
+function deduire(G,etat){
+  const {n}=G, U=unites(G);
+  // 0 : ce que les chats posés interdisent
+  for(let c=0;c<n*n;c++) if(etat[c]===2){
+    const x=G.voisins[c].filter(d=>etat[d]===0);
+    if(x.length) return {niveau:0,type:'autour',voir:[c],croix:x};
+  }
+  const libres=u=>u.cases.filter(c=>etat[c]===0);
+  const faite=u=>u.cases.some(c=>etat[c]===2);
+  // 1 : une seule place
+  for(const u of U){ if(faite(u))continue; const l=libres(u);
+    if(l.length===1) return {niveau:1,type:'seule',u:u.t,voir:u.cases,chat:l[0]}; }
+  const confinement=(k)=>{
+    for(const [A,B] of [['zone','ligne'],['zone','colonne'],['ligne','zone'],['colonne','zone']]){
+      const dispo=U.filter(u=>u.t===A&&!faite(u));
+      if(dispo.length<=k)continue;
+      const idx=c=>B==='ligne'?(c/n|0):B==='colonne'?c%n:G.reg[c];
+      for(const groupe of combinaisons(dispo,k)){
+        const cases=[].concat(...groupe.map(libres));
+        const cibles=[...new Set(cases.map(idx))];
+        if(cibles.length!==k)continue;
+        const dedans=new Set(cases);
+        const x=[];
+        for(const v of U) if(v.t===B&&cibles.includes(v.i))
+          for(const c of v.cases) if(etat[c]===0&&!dedans.has(c))x.push(c);
+        if(x.length) return {niveau:k===1?2:3+k,type:'reserve',k,a:A,b:B,voir:cases,croix:x};
+      }
+    }
+    return null;
+  };
+  let r=confinement(1); if(r)return r;
+  // 3 : un chat ici ne laisserait plus de place ailleurs
+  for(let c=0;c<n*n;c++){
+    if(etat[c]!==0)continue;
+    const pris=new Set(G.voisins[c]);
+    for(const u of U){
+      if(faite(u)||u.cases.includes(c))continue;
+      const l=libres(u);
+      if(l.length&&l.every(d=>pris.has(d)))
+        return {niveau:3,type:'etouffe',u:u.t,voir:l,croix:[c]};
+    }
+  }
+  for(let k=2;k<=3;k++){ r=confinement(k); if(r)return r; }
+  return null;
+}
+// Résout par pure logique ; renvoie {ok, effort, max}
+function resoudre(G){
+  const etat=new Array(G.n*G.n).fill(0); let chats=0,effort=0,max=0;
+  while(chats<G.n){
+    const d=deduire(G,etat); if(!d)return {ok:false};
+    if(d.chat!==undefined){etat[d.chat]=2;chats++;}
+    else for(const c of d.croix)etat[c]=1;
+    effort+=[0,1,3,5,0,9,14][d.niveau]; max=Math.max(max,d.niveau);
+  }
+  return {ok:true,effort,max,sol:etat.map((v,i)=>v===2?i:-1).filter(i=>i>=0)};
+}
+
+const NIVEAUX=["0000302213424334444344444","1000010004113241334433344","0222222122222222334223344","0112211122331223312233142","0011100111024440444344443","0000011100444243444444444","0000010033222332233344333","1000010020100221300033304","4140041400444203442444444","3100231222332223322233442","2022122221222213322432244","1110211122331223332233442","0333311113122334243344433","3022230221332223322434444","1110011120331203312233422","1120011200112231122314223","1000012223442334423344443","2220024110243302433324443","0001102211332113221133441","1000011002132224332244222","223000223100223333223343524444555444","111100111155211155251153555455555555","000222001222003222033225044455044555","110011111111121111111133551433551333","000322133322333224333344333344333544","000000000001233311553114555444554444","000000310000333002345555444555445555","110000112044442444444443444444454444","011115011115221115233335534355555555","031111333111332111333331445531445551","130332133332333332433333443353443355","000001200111211111244311444441444445","333000313000333220333333443335333355","001111021111525111555311555544555555","003111003111323331333334333344335444","110022111222311222333222333442334445","100000140000442000440030440335440335","122220122222422222422333444333444555","000000000110230100333154555554555555","100223122233122223433333443333445553","000333000133244333444435444435444555","003333333331332333433333433333443553","122220122222222223222333242553245555","113330113333122333444433444333445533","000000112200135200535000555540555544","001133411333441332443333444335444555","330011332011332441333344333444355555","022222000221002222332222335444355544","001112011112001112333342334444533444","021111021111224111424431444335444555","1111000111110011211331441113144155515555551166555","0111111111111111111223355544555555455555665555666","1100000111000013000253330435333443533333353333666","0001111011111102111112223411222241422524442252266","0333332011332266333226633333644333366666536666666","0055555005555100025516002533645553366555566666666","0000011000111120011112001133200443355444435544446","0011111111111111111241331114133114453344445556666","2000000222000144233334443355444555546455554645555","0011111011122200111423334442336446653666666666666","1110022111100211333221133333113333415533445553664","0044444000114423054442335444335544433554443444446","0022221303221130332243333344333444435544445556444","0222211222221122223352242335224233522226352226655","2222200112220513522255355555555544555555555555556","4441100421113042233334443333444333344553334455536","0444411244441422244143333444334444435544443556644","0000111000311622331662333366236634656666465666666","0111111341111134442223344444444444444444554444665","1111110114411524411552443355444455546465554666555","0000222331322233333223336322666645566664556666555","2200000222211652221165553566555554655555465555666","1111110111112011111201431300443330044455554645555","1112000111222653322265632666566446656666666666666","1122220112132241113224443332466355566635556666665","1122200112255552225555335555555554555555445555664","1222000122220013222403335540555554455555445555556","0000111011112302222230556333055646300566666666666","0011222111122211222221122223442222344444554466666","4400000441000244130224443222444445264444526444555","2222260123226613326663322666334446655566665556666","1111022111122211442223144442314444261654446665444","0000000100000014000021443322443335544363554436335","2000003200111322033332233334223333433355663333566","2111110211111122231445553334555334455336645336666","3322001132221111332211463344444644444446454444464544466644447666","2222005122220551422225534225553344225553462555554665555544657555","0000011130001111330002223500022235577422557777267777777677777777","0222211132221114333244443354444455546466555666665566666655666677","3111110031111111334111123444411164444151664445556644445566774445","0000002200002221000222220000223340000233400552337055566677555666","2000033322222313222333332222223342223333422225534622255546227755","1113330312223333422443334444433344444353664443556644777764477777","3333022233330221333222223444266634444666554666667766766677777766","3300044430000142344000423444444644456666444556667555666677755555","0000000000000011023330003333000033333304355333347753664477666444","0000113333331333333313323333333353333346533366467333666677366666","1111144011114444223111442235444462554444625554446665444466657744","3300022233100222334442223334444233344442355444423544446634444776","0021111102211111222211112261113146661131666551316666511166666771","0000661120006661200666112036666620366466777566667775666677777666","0111112211111122144133224433366244446655466667754776677777777777","3300311133333331332333333353333335573443555777465555766655577776","0000006600000016502000165520033655440366555506665777066657776666","3224444032211440322224443335544455555444555555446655544455555477","1100222211222222112222461312224611125446111157761111777611117777","1112200211222222322222223222255544442555446625554446555544465755","5555200155522111555221445333544455555444555554446555554466575555","2200111122211111252313115553331155533344555553465555554655557666","0221111122221113222222332243333344443333444566634455666644776666","3333302213333022333344425533444655344446555464665566666755566677","4420003142200331442223334444233344443336444456364444566647445666","0000004400111444024444430555444305544447055444470004666700066777","0000022200015222040155220444355555433555555555555555556675555666","2211101122411111244131114444331144444551466447514464777144667777","1111155011115555211155552233555522444555622555556665555566555777","1111000011111002111111223111111231141111614411156647115566677155","4220111142222211442221114222233144422222422255664222255647777756","1113220013332220333344243334444433544644535446445557766455776666","2222110022211000222111332231333322333334223355546665577766655777","006666666222666661424466663422466633444466553444665577464665577666666777666688877","144444402144444422444444322444443323544444333554444333557466633577448883774444888","111111000311111110313111122333161111455166611555561111555566611577566881557566681","033333334333333114332233334333333334333333444558664444888666664886666667888666667","000000002100000022100000022330002222330075224333775228366677888367777788377778888","002221111522221141523322444533332244556666444656666666666666666666667666666667668","332220000312220000332200060333664066636664666666666665666666665677668666888888666","000066611000466661244466661244466636446666636646666566666666666667768666666888866","111120000111222220112222222354222222554444424555554444555555556555555766885557766","011111111111111111111112211111133221441133275661113775666111777666111177666688777","110000000112022000112220000132222000332244400377444566777444666777444488777744488","333333304333122204333111204333333344338333444538366444888868844778888844888888888","503332211533332114533332444533333444555555444555556644555566447555566677555886677","334444000334444100332441155334444555334444855777764858777768858777768888777778888","222220003222222013222222213222222223224525233625555533626666333666667733668888888","300222211333221111333222211333322115443522155633555555638855555668885557688885555","000001111000000001020001111423301111433311111433331511333367111333667777333338877","221114008221144888222444488222443358444444458448444458788668888788688888888888888","111100333111133333211133333241113333241153333245553333245666663226667668222668888","111110111111111111211111111211133334111113334111133554116133577116666777888666677","112222000122222300222522333555554443555544443555555447555556777555577777558877777","001111111201111155244111155444115335444455555444445555444446555444776855447776855","111112000111112220111122222341112222344111555666611855666888877668888887688888888","111110007111111207132221277332222277632422577666455577666477777777777777787777777","441111022441111222443333222443333262444433566444435556444488556747778556777788888","444000000144000000134422000334420000333440000333440005333646005377666665333336688","550000111255001113255411333255443337555543777855567777855667777885867777888887777","033332222333322211332222222332322222333322444733368554777768884777778888778888888","222222011424222111444241114344444414344444444344444554777464555776665555777888855","122002222122222222333422225333442425333444425666444555776654445777755555777775558"];
+const JOURS=["1000022111022211122221332222433222243335226666666","1111000111111031122113322212352422235222663322226","1000222112022222222223225222222544422255442666444","0000002310022230002223344562554556655555665556666","0000011004401120444112444431444444455444444446644","0444444424444142443314443336444666644466554446665","1000000110000055000023504402554444455544465554466","0001113001131362433336646333644635566665556666555","0011111000111102111110043311004333500033350066355","2222220112222022222226223322646552266655226665555","3300111330111133322113333315333341533555553665555","0000000100000014030204443300444330044445504444566","0000000100666014662204446653444465544666554446665","2001111221111122211132233333224433322445334444666","2203311222333122233332223333254433325333335566633","0000066000112600003260033326033646605566660056666","0000055000015526601536660653446665566655556666555","0100000011000000002000000223444022344455234655555","1110022331222253322225322222555442255544225555562","3300331333334133222413334444533444453334445364444","2201111220111122211112221136522413652226662222266","1100005113555513325551332555336645566665556666666","2220111222011122222112222231422553366255556655555","0013332441332244433234443333444453344445334444466","0333331323333132333333333333333344433534443353664","0222441332241133324413334444533444455554465544446","0222221003211133324413333444335444435544443355446","2200011220000122220114222311443333544333556333333","0003332144333244433224445355444555544655556666555","0444433044413322441334444433444643366664566666666","3033333303321133332553333555433555533555563335566","1112022111222213122221333222433322244332256633225","4001133444133344413324443333444443344553334444466","4444000444100044414423441142444444444445446666544","0000000100000210004421300444655064465556646666664","0222211222221122222112222311522234455666445666644","1111100211133322333334443333444336333335663333666","4444000244113324433334466636446666644665564666666","1111330211133323333334333333443333344553664433366","0006111000661122663114666331466663146666656666666","2001111221111122441115224443555544455554445554466","1002222142222244422224433322444665566466656666666","0000000010000001330025333332555544455554445555644","1133303113333322223332223333224436325444635544666","0000044001324433332443334444355544435655443666664","1110022111022211122221322222144422214445251166555","0006555100662510065253366555666645566666556666655","1111110211111121441111144133444411166645516644451","0000000100002230022223332222333242533334553336655","0011333211133323333333333333333343333534663336666","1100000132000033222003335250335555433555443655554","2222240123224033332453334445444444544445556666555","0000000200100020616602666364226666455566665566666","4220221422222142222224222332443333244555554455566","0000000111000011000223130000333440033334556333555","3300333133333333335223366554333655433665663666666","0000333200331124033334443333445533344555534456553","2221100222130422223042223344224444452244445222664","1111003111133321113331111333111443355546335544633","0033333003331102333343333334333333433335546663544","1133330113333312233331463333146665366665556666665","1111101111111111122411332241133444415544441554664","0000011000001130002113300111644111166665516611111","0112222041112244443224444355444555544445554465555","0011111111142233334253344455666455566665556666665","1110002111022213332265333226533324656666666666666","3311000331100033300203333000333444433544446654444","0122222011222222222222222233225433325566632266666","2200111223311324433332444335444435544445554464555","2001111211111122333113333341333664136566443666664","1011111111111122311113231111333544635555665566666","6666000226110042666634446663444666354466664466666","0003331333333133233314333333435533344553334555366","0003344200344123334443333444335344433554443336644","2222202111222211122224133222433322265555526655552","1122220112222232222223222422325542235556665555666","1111002661112266652223665422666544266655526666555","0001111552111155221135422113544111155555115565511","2200001220001122030002233066426666642666656666666","2211000211111021222002222243552644655566665556666","0001111022111102211110223144222344422665442266444","0000111342211134421113544444354444455444445444464","0222211222221122232332223333442663346665564666666","2222004241134424333444443344444444464444456644444","0000000110000211100421314444111444455546445554644","0000111000111100111124441312641135566666556666665","0001166522116654211365444436544446656666666666666","5555550155550015255535524433555443355544445554664","0000000102000012220003332200333264033556003336600","1223330122233344223334443333444333344455334466333","0000011000111203344420334444033444433554443355464","2221100222211122233114223333444333344533334453366","5000000532200153220445330044553044455544445566444","5511100556111152611135261133556413355666666666666","1100244110022411122441311644131666465566666666666","2200114224014424444444444434444443444444454664444","1333220133322233332223333222553342255564225556422","0000001000011123331112233111543355555355555555566","0111111011111122331112333344333344455554445555446","2222031222333122333552433355243335563335556663555","0222223002221344423334433333445555544455556666555","0000111000111120011330001433000543600556660006666","2200114222011422204443244444644444564445556645555","3100022311122231552423555544555554455555555555655","0003331023333102333334233333422233344253334446666","0011111222111322222332263333246653366665336666533","0000022011012201111220311425001444500065550006555","1444400114440034442223664444666444466644546666655","2200000222310022233052223305244335523333556666655","1111004111144425511445533344555444455554645555464","1130000133002213333225533554555555455555555556555","0000001000031122333112233311444335544433354644355","1000223112222333323333333333443333343335633335566","2221110222113322213332223344224444522444552664455","2220011222221122223114222335422222566222256622225","2220011222111122211312222133555413356666335666633","1112202113320213332221333222134422233442553362255","1100000111100021110005114433514446655444665444446","2011116201111622311663333166533354653355665555566","1111220111122211122225312222531422255446225444622","0003331000333100233364003336433333633356363355666","1333300133322263322226333322633333466553346666334","1000006100000611152261535556555554655556465566666","1100222113322254432425543244554444455666445566666","0444113544411352244435524443554444455554465544466","0000333001133323133335333333555543355554335555663","1100044114442411344241134444444444454444445544446","1110222112222212222221112233111446615544661555666","2111103221133322233334222333422233342553334256663","0111111001111122231116623111666111466665146666614","4220013422311344233334423333444435544443556444555","0000000022222102222310442531044255504455550645555","1144440311444433322443333244353344435666663366666","0333311223333122223332233333333334433556446666666","1110000111000011100201113330144333044466554466655","1100003110000311120035555433555544355555335555566","1111000113111023330003333300333354433335556633555","1112220112222233222224324422444455244644554466555","2111100223311123333112233311444331146663514666661","0000000110000022200004200003440000000005500066550","0022222022222155242245334244554444465566666666666","0011112601132266133226613333666355466635556666655","0222222002221322222132222333646633366665536666553","1111000511112255532225553322445333364553336455333","2001111222213122222314425533444555544455554465555","0441111442221342223334222333444553344665334463333","0031111003311102311116333411636344466665556666666","0000033000113302011330200333444433344444354444665","1110222111112213132221333555443355533365553366655","1111105112225513322551364455666455566645556666555","1111000111112211111241341444144444455544664444466","0000001000003102303310233334033334405566440556644","1112066111206611622663666664555666455556445555666","0000111000001102403330043333044443344466654446665","0000033000113320013330044433444445544446554444666","1100022111102211110521133552433555246355556635555","1110000111100011112401332244133255433555543555564","1110000111105021135554333555444355546665554466655","1111000111300011133221333324133332455333346663334","0000113000011302011132204133240443544444354466635","0333333003333100323443332444555546655554665555566","1111006111100611122061111336444333645566666666666","0000000000111004233114423311466311144633156663355","0000111001111100000223300022550406650046660006666","0011112011112201311223333442333344455534445664444","2113303211133321113332113333243353324335563333356","1111100111110041111224411333444433344455336555533","0444411044411122443114444311444433344446654466655","0001111241111124313112433313444333355453535555556","0011111111111111113321553332555544455566665556666","1111606251166625116665533466533346655544665666666","0111111333111233332223343255334455566655556665555","3333220133320033322203322440332246633555663355666","2021222202125522222554233335424453544445554444655","1110044111224453122245332244552224452222265222226","0222222022221222222135222233554424355444445446664","1444402134440213344223334444354444455564465566666","3330000113300033334203333420333440035664443566444","0003311203331120344442333444336644433365443366666","0211111222211122331112253144255333422553342253366","0011111111111311112234141133444153344455554444666","1110000131120033312003334222333446533346653366666","1000000112205033225553225555364445566445556666555","1333303311333333122233333333333334333333343335533336377733366777","3333330013333302333333023333333333334477333544776655477765577777","1322220213322222332222223333224433332244553644445336444753377777","0044111122441111222411312444443144444433444444454646444566667445","0111112233111122311112223344222234442225364425556664755566777555","4000022241100222441222224433222244442222444225224446652244466672","2220222322202213222222332222223344422223745566337777666377776663","5511660025516666253366665533666655544666555566665555666655556667","2333333022333110233334443336444477764444766644557666644477766444","0000111200011112000111220303112203334425033355550003655507777555","0412222344114223444442235444444354444444555444645554466477555564","1000332213333322443333224443335264433352664335526633335566333337","2222000022115003222255532554555322544553555555557765555577555555","0001111250511222555555525335555255555444555555555655555566555575","1100023311102223144222334444433344444353444455554455555644555777","0222222122222221222222332222223324444443554444774446447744667777","1111200011112222111222223112222233116624335776247777767777777777","0033311130332114333324443333344433334444353364446666667466666677","1100033314003333142444334444443744444437444445774664457744444777","4044444444114223444442234444444354544444555566675566666756666677","2224444022144440224444334444443344444455444445556644455566677555","1111055511110555111255556335555566664455666555556665557566657775","1110033314112233444222334444233344442333444625556466655566667555","1003333313333355333333523333555233355455335554553377776633377776","0000000100000011002224110022447300557477007577770677777766777777","1100222211112222661122226663342266666422556666665566666666666667","4140222241442222444422224444443344444444445567774446677744447777","0222221222222212222222222222322222423222224222552222666522776666","0000000000000001200003312000053344555533466555556666555566667555","2000011520055155220555532005555324055553225555556665557766555777","1111110011111111211111112111111351111444551114445516664457764444","3333303123333331233333332663333326445333666655336677333366773333","0332222203333211333322443333334455333444555366665556666677566666","0555511155555511555522113355461155554661555556665577556655575566","0000011100111111000021113004211600045566000055560006666677006666","3322200033222201333222553334455533444555334445553644555566647777","0000022201112222002222220422223304422535004665550066655500666575","3111100231152222335552663554466655444666555466665666666666667666","0000331100003313220033332203333322333433533337735533667733337777","2250000022555001233555046335544466655545677555556677555566675555","4440000024400111244000034400000344000006444566664445666644776666","2220000122220331223233374433373774757737777577777777776777777777","0000000000000112000000123500002255004462550046665770006677766666","1222000212222022132222221322222213222442555277775555767755555777","0011114400114443266144436666443366664433666644536666645366666777","0000000031111200366222003666600066665504655550006655500066775500","1111100211112222111122227132222277362422577662225766622277772222","0114442201114422011544243355444435555554555555555667755556677555","1111004411133444213344442333444433333744366357443633777477777774","1110012211111112111133221155333211155364115555641155566617756666","3333000013330332333303223333333373333334733335447776655477776644","0000000010000402144444023344444434444444444644554446445544444775","0000033300000133233301334333333344333333444336656663366566666677","1100000011110050111120551111225314411155441115554461555544617755","1130333313333332113332224433333344435555555555557555555677555556","0033333300033311003332210033355504633555666735556667755566777755","3333302213330022633344256333444564444445644774556677775577777777","4222222041222220442222234422223344422223445553334445766644477666","2220000022000013222223334222555342225555622225556262755566667755","0222211122222221222222222222223322242233555466335544666657766666","0111116633311266333332663333326633556446335566667777666677777666","2222220021122220222222222422223244422233446665634666666366667766","4444000411444444133334243333344434444444356666443566644477766664","0011112244111122444122224411232244442322454423224444476244447766","4444400144444111444222514435555544455555445555554665555546775555","0221115522311555223335556633345566666455666667556666677566666777","2222033122220311222233332222333322443333255333337555333677553333","1130000013330030333200333332333333333435333333553336666677776666","1333330413333004333332243333344433334444335444447366644477666444","1000111111111111111221111131111133311114751111117511661177116661","2002221122222311222523362225533624555336255555665555555655557766","2000333120333331233333333333333333333344553333335556333355577777","2222005522211055224410554444335554445555555455555655555555557775","3114002231144222366644223666442236665442366654627666666677777666","2201111122255111425555334455555344555555745755567777566677776666","2200111122211155222233552222333522444355444443556444555566444755","0000000010000000112200001322040066620445666000056666007566660077","0233344402333114223333442443344444435444444454447444444677777466","2222005122222551224435554444355544443555447555556777555577775555","0222333302223331222223332222333344223333444445336666753366677333","5200111152222131555244335554433654444556554545565555456675555566","1111111022141133224413336644443366444333666645336666753366667333","4444440041444400444442003344420444444444445544444455446444777764","2000111122001313220033132224433322444555224444452266555526667555","1111022211112222111122221112223341122333467223536677555567777775","1100222212222322444223224444232244466552444666554466665546666675","1114440311144433422443334444333344463333446633556666337766663777","0222222200222211222222552222335524225555246265552666655522666657","3322000133222201332226003336266656366646566666666666666666677666","0331111133311111332211113355544466555446666654666666666666667776","1111111011131111213311442333114423333444553333345573336655733366","2220000012200000222236602266366622266664655666646666666666667766","0333222203311122333333243333444435444464555446665754446677444466","3333000513330225333362253334662534446665366666653666667736666677","2222000022222011222220332222233342522233775222237776622277766222","0266111102664414226344446663544466655444666557446665777766677777","3330000013332000333420003334400044444400446445704464457046647770","4444400044441166444241663444466635444666554446665574666657744666","0000000011030000132303004333333044666660446665506666777066666670","0222233302222311222333332224333325246666255666666666666666666676","2220002212222022222222222222222322224223262444552622475526244755","0000111100011111001112210411322204111652444166557777666677777777","0444444400411444111112445333224455566446556666465556666655667666","1120000311222333622223336622233366643333666655336666753366667533","1003333310023333122233332233333466655774655555776677577767777777","0022222201152222015544220354422233544444355574443755744677777444","2333055523330515243355554443555544444655477466557744666677776666","0000006600000166020001660003666603333664055666640577666605577766","0111111111111111221311111113331111114441661647556666475566666775","3310000033110000333327703357777033577744355777665577776777777777","0000000000000111000002113000111130555444705666667756666677776666","0223333302233331222333332223333622443366224456662227566622276666","0004444401142444444424443344444455544444555554445555546655555777","0033333102333331023333337333333377733343777536337775666377776666","5544111055441111552443665524436655444666544666665747666657776666","0000000010000003100020036000040366000443665504446666644466666777","0222221122222211222552114222533144525336545555565555557655557776","0003222211033222133322223333335233333354333635543336355433335577","0001111101111111233111113333333333335346333354463333776633337776","2222111022222111222223112244533122455551266655552667555566677555","5001111150011111552111115522333155224331555266317555666177776666","1111022211112222113422221134222211444444144444556444455567774444","3333004433333414223334443333444433334444335544443665547466666677","1111100066111000666666326566633245556336555566665555666677556666","1112200011122222111122221115222341152223411552224675522266775522","0211111102111111221111112244333344444666444556664444566644455766","0222222300222213222222332222523366255443666555436655744366657777","3344000033441102354466623544466655444666556666665556666657766666","1110005521133055211330553333335533333455336555556665555566655577","1111110041117120431172204337772244777727444775776677777766777777","0000001100004112000441224444312244444112554444165444446655477666","1344440213444222334442223345442233554446555544465577744655577444","0000000100000101020221113222411166224551662277556677755566667755","0002222200032221000322225663622256666442566666666666666677666666","0111114431111444333122443366666433566664335336443333666633337766","0004444400011442034144420344444404444444444445444464454444444477","0000000100222001303220773332777734447777566777776666777766777777","2223111022333111222334112533344455344444556666445566664455666677","0033333103333441333244413632444536334445663344556666666666666777","3333320013333220333332223333352233333524333355446666754466677444","1100000310000033000023330500233605042266555726665757766677777666","0222233302222311442233314442333377453533775555337773333677733333","1122055511222255133222251322225513664455666665556665555566665577","6666600316666203166622234446663344444633656666636666633377766666","0000111100221331000223334453333347555553775555567555556677555556","0011222200111222301312223333662264366625666666256667766666667776","2200001122202111222021212322222163222241665522446655544477755444","4111100041111110422444004444440344444446454446665544666677666666","0011111360113133622333336333334366333544663365476666677766667777","2000000021111000222110002233000022666640522666665226666766666777","2001111122011135222443352444453544444555444455554466555546677555","2200221122222111222111112222111364777533667775336777773366777773","0000000120000331220003335243333355444433757444337774644377777733","5500441352044413520443335554436355544466555466665554676755555777","5022226650222216522422665524266355444463556664667556666677766666","4111111044113111422331114443333344443333445433334557636645576666","0422111144221111442222134442251346455555665555556666555566655577","1110000511105555112255532225555324555555555565555555666655577666","0000000000000001244333552444355544555555465655556656677566666755","0000002214000222444302224433352244435522444555524446675546667755","1000022210333222003332220007327244477776777557767777777677777777","1112222012222222222223332222243322244433224445536644447766447777","0001111111111221111112221111322241113322776663557776665577766555","0022222102222211022222110022223142222333446665534467777346667733","1111120611112206333322663333666644333666445555666656666676666666","0000222200144222031444220344542405545444555554645555746457777444","1110000011113300221113004213330046333300665553306665573366665773","1122005512220005122222556332225566366455666665556666667566666675","2220011122221111422211114222113144441111444615514466555566667775","1111100011111102111111021131144411551444111555446167554466675555","0022222202222221333222243332222433335244333352223673555266777222","3333000022310000223000003330000033330400633604756666077566777755","0000000002222111022211660253366422553664225557642225576622557766","1222222011222200312222223344266643442266444456664447666644476666","2220000122222001426223334266663344666533446665556666655566667555","0111111131111333322213333333333455533334555355665555556657755556","1110000012224444122244443322244432272444337755443367774466677444","1100002211110002111100223100022431000224355555446565557466665774","1100333310033333113333231133333344433355444335556644555544447755","2202222222222212222222112222223325442236554442665556666657777666","0000111200111412305554223055444455544444555444445554674455556774","0000111103333311000223310042333177463331774635517766111176611111","2111111022311111233135112433355544477555777775557777665577777555"];
+</script>
+<script>
+const CLE='playzo.chatsperches';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const lire=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d;}catch(e){return d;}};
+const ecrire=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+const calme=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let faits=lire(CLE+'.faits',{}); if(!faits||typeof faits!=='object'||Array.isArray(faits))faits={};
+for(const k in faits)if(![1,2,3].includes(faits[k]))delete faits[k];
+let reperes=lire(CLE+'.reperes',false)===true,rapide=lire(CLE+'.rapide',false)===true,dernier={c:-1,t:0};
+let son=lire(CLE+'.son',true)!==false, auto=lire(CLE+'.croix',true)!==false;
+const grille=i=>i>=1000?JOURS[i-1000]:NIVEAUX[i];
+const nbFaits=()=>Object.keys(faits).filter(k=>NIVEAUX[k]).length;
+function record(){const a=lire(CLE,{}),n=Math.min(NIVEAUX.length,Math.max(nbFaits(),Number.isInteger(a?.record)?a.record:0));ecrire(CLE,{record:n});return n;}
+
+/* ---------- dessins ---------- */
+const E='#2b1635';
+const PELAGES=[['#2f2a3a','#4a4358','#ffd23f'],['#e8893a','#b95f1f','#7ac943'],['#fff6ea','#e3cdb4','#4fb3d9'],['#9b98a8','#6c687c','#ffd23f'],['#f0dcc0','#5a3d35','#4fb3d9'],['#fff6ea','#e8893a','#7ac943'],['#7a5638','#4f3523','#c9e04a'],['#3b3446','#fff6ea','#7ac943'],['#d9b48a','#9a7250','#ffb02e']];
+const HABITANTS=[['Caramel',1,'',0],['Réglisse',0,'grelot',3],['Flocon',2,'noeud',6],['Brume',3,'',10],['Praline',5,'fleur',15],['Muscade',6,'echarpe',20],['Sésame',4,'lunettes',30],['Pirate',7,'bandeau',40],['Biscotte',8,'beret',50],['Cerise',1,'noeud',65],['Minuit',0,'sorciere',80],['Nougat',2,'echarpe',95],['Ardoise',3,'lunettes',110],['Sultane',4,'fleur',130],['Sa Majesté',5,'couronne',150]];
+const T=`stroke="${E}" stroke-width="3" stroke-linejoin="round"`;
+const ACC={grelot:`<path d="M29 66q21 12 42 0" fill="none" stroke="#d7263d" stroke-width="6" stroke-linecap="round"/><circle cx="50" cy="74" r="7" fill="#ffc62b" ${T}/>`,
+noeud:`<path d="M50 70L33 62v17zM50 70l17-8v17z" fill="#e0457b" ${T}/><circle cx="50" cy="70" r="5" fill="#e0457b" ${T}/>`,
+echarpe:`<path d="M27 64q23 14 46 0l1 10q-24 13-48 0z" fill="#2f8f83" ${T}/><path d="M62 72l5 20h12l-6-23z" fill="#2f8f83" ${T}/>`,
+fleur:`<g ${T} fill="#ff9fb2">${[0,72,144,216,288].map(a=>`<circle cx="${77+8*Math.sin(a*Math.PI/180)}" cy="${18-8*Math.cos(a*Math.PI/180)}" r="6.5"/>`).join('')}</g><circle cx="77" cy="18" r="5" fill="#ffc62b"/>`,
+lunettes:`<g fill="none" stroke="${E}" stroke-width="3.5"><circle cx="36" cy="43" r="12"/><circle cx="64" cy="43" r="12"/><path d="M48 42h4M24 41l-6-3M76 41l6-3"/></g>`,
+bandeau:`<path d="M20 30L78 50" stroke="${E}" stroke-width="4"/><ellipse cx="64" cy="44" rx="11" ry="10" fill="${E}"/>`,
+beret:`<ellipse cx="50" cy="19" rx="28" ry="10" fill="#d7263d" ${T}/><path d="M50 10v-7" stroke="${E}" stroke-width="4" stroke-linecap="round"/>`,
+sorciere:`<path d="M27 22Q45 14 55-16q4 24 18 38z" fill="#5b3a8e" ${T}/><ellipse cx="50" cy="22" rx="33" ry="6" fill="#5b3a8e" ${T}/><path d="M35 17q15-5 31 0" stroke="#ffc62b" stroke-width="4" fill="none"/>`,
+couronne:`<path d="M30 22L26-2l13 11 11-17 11 17 13-11-4 24z" fill="#ffc62b" ${T}/><circle cx="50" cy="13" r="4" fill="#d7263d"/>`};
+let favori=lire(CLE+'.favori',0);
+const debloque=i=>nbFaits()>=HABITANTS[i][3];
+if(!HABITANTS[favori]||!debloque(favori))favori=0;
+const prochainChat=()=>HABITANTS.findIndex((_,i)=>!debloque(i));
+function annonce(){const i=prochainChat();if(i<0)return '';const r=HABITANTS[i][3]-nbFaits(),avant=i?HABITANTS[i-1][3]:0;
+  return `<div class="suivant"><span>Prochain chat dans ${r} niveau${r>1?'x':''}</span><div class="jauge"><i style="width:${(nbFaits()-avant)/(HABITANTS[i][3]-avant)*100}%"></i></div></div>`;}
+const portrait=i=>chat(HABITANTS[i][1],HABITANTS[i][2]);
+function chat(i,acc){const [p,m,y]=PELAGES[i%PELAGES.length];
+return `<svg class="chat" viewBox="0 0 100 100" aria-hidden="true" style="--d:-${(Math.random()*5).toFixed(1)}s">
+<ellipse cx="50" cy="93" rx="32" ry="6" fill="#0004"/>
+<g class="queue"><path d="M70 86C96 90 98 62 84 56" fill="none" stroke="${E}" stroke-width="15" stroke-linecap="round"/><path d="M70 86C96 90 98 62 84 56" fill="none" stroke="${m}" stroke-width="8" stroke-linecap="round"/></g>
+<path d="M26 92C20 66 32 52 50 52S80 66 74 92Z" fill="${p}" stroke="${E}" stroke-width="4" stroke-linejoin="round"/>
+<path d="M19 40L17 9 40 21C47 19 53 19 60 21L83 9 81 40C85 58 70 68 50 68S15 58 19 40Z" fill="${p}" stroke="${E}" stroke-width="4" stroke-linejoin="round"/>
+<path d="M22 17l13 7-12 9zM78 17l-13 7 12 9z" fill="${m}"/>
+<path d="M42 23l3 10M50 21v11M58 23l-3 10" stroke="${m}" stroke-width="4" stroke-linecap="round" fill="none"/>
+<g class="yeux"><ellipse cx="36" cy="43" rx="7.5" ry="8.5" fill="${y}" stroke="${E}" stroke-width="2.5"/><ellipse cx="64" cy="43" rx="7.5" ry="8.5" fill="${y}" stroke="${E}" stroke-width="2.5"/>
+<ellipse cx="36" cy="44" rx="3.2" ry="6.5" fill="${E}"/><ellipse cx="64" cy="44" rx="3.2" ry="6.5" fill="${E}"/><circle cx="38" cy="40" r="2" fill="#fff"/><circle cx="66" cy="40" r="2" fill="#fff"/></g>
+<ellipse cx="50" cy="57" rx="13" ry="8" fill="#fff6ea"/><path d="M46 53h8l-4 5z" fill="#e66a7a"/><path d="M50 58q-3 5-8 2M50 58q3 5 8 2" fill="none" stroke="${E}" stroke-width="2" stroke-linecap="round"/>
+<path d="M30 55L8 52M30 60L10 64M70 55l22-3M70 60l20 4" stroke="${E}" stroke-width="1.8" stroke-linecap="round"/>
+<ellipse cx="40" cy="90" rx="8" ry="6" fill="${p}" stroke="${E}" stroke-width="3"/><ellipse cx="60" cy="90" rx="8" ry="6" fill="${p}" stroke="${E}" stroke-width="3"/>
+${ACC[acc]||''}</svg>`;}
+const TETE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11L3.5 2.5 9 6.5q3-1 6 0l5.500-4L20 11c1.500 6-3 10-8 10S2.500 17 4 11z"/></svg>';
+const FORMES=['M10 2a8 8 0 100 16 8 8 0 000-16z','M10 2l9 16H1z','M3 3h14v14H3z','M10 1l9 9-9 9-9-9z','M7 2h6v5h5v6h-5v5H7v-5H2V7h5z','M10 1l2.6 6 6.4.6-4.8 4.3 1.4 6.4L10 15l-5.6 3.300 1.4-6.4L1 7.600 7.4 7z','M10 18C1 12 0 7 3 4s6-1 7 2c1-3 4-5 7-2s2 8-7 14z','M13 2a9 9 0 100 16 7 7 0 010-16z','M2 5h16v4H2zM2 12h16v4H2z'];
+const repere=z=>`<svg class="repere" viewBox="0 0 20 20" aria-hidden="true"><path d="${FORMES[z]}"/></svg>`;
+const croix=cl=>`<svg class="x ${cl}" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" fill="none"/></svg>`;
+const ZO=`<svg class="zo" viewBox="0 0 100 100" aria-label="Zo"><circle cx="50" cy="50" r="46" fill="#ffc62b" stroke="#12153a" stroke-width="5"/><circle cx="50" cy="50" r="37" fill="none" stroke="#12153a" stroke-width="2.5" stroke-dasharray="5 6"/><circle cx="37" cy="43" r="6" fill="#12153a"/><circle cx="63" cy="43" r="6" fill="#12153a"/><circle cx="39" cy="41" r="2" fill="#fff"/><circle cx="65" cy="41" r="2" fill="#fff"/><path d="M36 60q14 16 28 0" fill="none" stroke="#12153a" stroke-width="5" stroke-linecap="round"/><circle cx="27" cy="58" r="6" fill="#ff7f93" opacity=".8"/><circle cx="73" cy="58" r="6" fill="#ff7f93" opacity=".8"/></svg>`;
+const IC={retour:'<svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+son:'<svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M15.5 8.5q3 3.5 0 7M18.5 6q5 6 0 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
+muet:'<svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>'};
+
+/* ---------- décor ---------- */
+// Un ciel par quartier : [dégradé, hauteur du soleil, place du soleil, collines]
+const CIELS={5:[['#4a4a8f','#a86a9a','#f0917a','#ffc078','#ffe6a0'],.58,.78,'#a85a72'],
+6:[['#3a1d4d','#7b3567','#d45a5a','#f8924a','#ffc86b'],.64,.72,'#9a4468'],
+7:[['#35215c','#8a3f85','#d9608f','#f59a8a','#ffcfa0'],.67,.24,'#8f4278'],
+8:[['#2a1038','#6e1f4a','#b8323f','#e8622f','#ffa640'],.69,.6,'#7e2f4f'],
+9:[['#141138','#2e2a6b','#5c4590','#a8609a','#ef9a86'],.73,.34,'#5a3a72']};
+let ciel=6;
+function ambiance(n){if(n!==ciel){ciel=n;peindre($('#ciel'),false);}}
+function decor(){peindre($('#ciel'),false);peindre($('#nuit'),true);}
+function peindre(c,nuit){
+  const r=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;
+  c.width=W*r;c.height=H*r;const g=c.getContext('2d');g.scale(r,r);
+  let s=7;const R=()=>(s=(s*16807)%2147483647)/2147483647;
+  const d=g.createLinearGradient(0,0,0,H);
+  (nuit?[[0,'#0d0a28'],[.4,'#1d1a4a'],[.68,'#3d2f68'],[.8,'#7a4a78']]:CIELS[ciel][0].map((k,i)=>[[0,.3,.52,.68,.8][i],k])).forEach(a=>d.addColorStop(...a));
+  g.fillStyle=d;g.fillRect(0,0,W,H);
+  if(!nuit){
+  const sx=W*CIELS[ciel][2],sy=H*CIELS[ciel][1],sr=Math.min(W,H)*.13;
+  const h=g.createRadialGradient(sx,sy,sr*.6,sx,sy,sr*3.4);h.addColorStop(0,'#ffe9a0aa');h.addColorStop(1,'#ffe9a000');g.fillStyle=h;g.fillRect(0,0,W,H);
+  g.fillStyle='#ffe59a';g.beginPath();g.arc(sx,sy,sr,0,7);g.fill();
+  g.fillStyle='#ffd0a02e';for(let i=0;i<9;i++){const x=R()*W,y=H*(.08+R()*.42),w=60+R()*170;g.beginPath();g.ellipse(x,y,w,5+R()*7,0,0,7);g.fill();}
+  }else{
+    for(let i=0;i<110;i++){g.globalAlpha=.3+R()*.7;g.fillStyle='#fff3dc';g.beginPath();g.arc(R()*W,R()*H*.68,R()*1.5+.3,0,7);g.fill();}g.globalAlpha=1;
+    const mx=W*.8,my=H*.13,m=Math.min(W,H)*.06;const h=g.createRadialGradient(mx,my,m*.8,mx,my,m*4);h.addColorStop(0,'#cfd8ff55');h.addColorStop(1,'#cfd8ff00');g.fillStyle=h;g.fillRect(0,0,W,H);
+    g.fillStyle='#fff3cf';g.beginPath();g.arc(mx,my,m,0,7);g.fill();g.fillStyle='#e8d9a8';[[-.3,-.2,.22],[.35,.15,.16],[-.05,.45,.12]].forEach(([x,y,r])=>{g.beginPath();g.arc(mx+x*m,my+y*m,r*m,0,7);g.fill();});
+    s=991;
+  }
+  s=4242;
+  g.fillStyle=nuit?'#3a2a5c':CIELS[ciel][3];g.beginPath();g.moveTo(0,H);for(let x=0;x<=W+20;x+=20)g.lineTo(x,H*.72+Math.sin(x/130)*H*.025+Math.sin(x/47)*4);g.lineTo(W,H);g.fill();
+  const toits=(base,coul,tuile,larg,fen)=>{
+    let x=-20;while(x<W){const w=larg*(.7+R()*.7),y=base+R()*H*.04,p=w*(.22+R()*.14);
+      g.fillStyle=coul;g.fillRect(x+4,y,w-8,H-y);
+      if(R()<.6)g.fillRect(x+w*.68,y-p*.95,w*.11,p*.9),g.fillRect(x+w*.66,y-p*.95-4,w*.15,6);
+      g.fillStyle=tuile;g.beginPath();g.moveTo(x-6,y+3);g.lineTo(x+w/2,y-p);g.lineTo(x+w+6,y+3);g.closePath();g.fill();
+      g.save();g.clip();g.strokeStyle='#00000026';g.lineWidth=1.4;
+      for(let ty=y-p+8,j=0;ty<y+6;ty+=8,j++)for(let tx=x-6+(j%2)*5;tx<x+w+6;tx+=10){g.beginPath();g.arc(tx,ty,5,0,Math.PI);g.stroke();}g.restore();
+      if(fen||nuit)for(let k=0;k<2;k++)if(R()<(nuit?.85:.7)){const fx=x+w*(.2+k*.42),fy=y+16+R()*14;g.fillStyle='#ffd36b';g.fillRect(fx,fy,11,15);g.fillStyle=coul;g.fillRect(fx+5,fy,1.5,15);g.fillRect(fx,fy+7,11,1.5);}
+      x+=w-2;}
+  };
+  const tx=W*.18,ty=H*.6;g.fillStyle=nuit?'#2c2150':'#723159';g.fillRect(tx-20,ty,40,H-ty);g.beginPath();g.moveTo(tx-26,ty+2);g.lineTo(tx,ty-62);g.lineTo(tx+26,ty+2);g.fill();g.fillRect(tx-1,ty-80,2,20);g.fillRect(tx-6,ty-74,12,2);
+  g.fillStyle='#ffd36b';g.beginPath();g.arc(tx,ty+22,8,0,7);g.fill();
+  toits(H*.76,nuit?'#261c48':'#62294f',nuit?'#332456':'#7d3352',80,false);
+  toits(H*.85,nuit?'#1b143a':'#452047',nuit?'#3d2650':'#9a3f42',115,true);
+  toits(H*.95,nuit?'#120d2a':'#2b1635',nuit?'#2d1c40':'#6d2a3c',160,true);
+  if(nuit)return;
+  g.strokeStyle='#2b1635';g.lineWidth=2;g.lineCap='round';for(let i=0;i<5;i++){const x=W*(.1+R()*.8),y=H*(.12+R()*.3),a=5+R()*5;g.beginPath();g.moveTo(x-a,y-a*.3);g.quadraticCurveTo(x-a*.3,y-a*.6,x,y);g.quadraticCurveTo(x+a*.3,y-a*.6,x+a,y-a*.3);g.stroke();}
+}
+
+/* ---------- son ---------- */
+let ac;
+function audio(){if(!son)return null;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();return ac;}catch(e){return null;}}
+function note(f,d,type='sine',v=.12,quand=0,f2){const a=audio();if(!a)return;const t=a.currentTime+quand,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.05);}
+function miaou(q=0,h=1){const a=audio();if(!a)return;const t=a.currentTime+q,o=a.createOscillator(),f=a.createBiquadFilter(),g=a.createGain();o.type='sawtooth';
+  o.frequency.setValueAtTime(520*h,t);o.frequency.linearRampToValueAtTime(760*h,t+.12);o.frequency.linearRampToValueAtTime(480*h,t+.4);
+  f.type='bandpass';f.Q.value=4;f.frequency.setValueAtTime(900,t);f.frequency.linearRampToValueAtTime(1800,t+.15);f.frequency.linearRampToValueAtTime(800,t+.4);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22,t+.07);g.gain.exponentialRampToValueAtTime(.0001,t+.42);o.connect(f).connect(g).connect(a.destination);o.start(t);o.stop(t+.5);}
+
+/* ---------- écrans ---------- */
+function montrer(id){$$('.ecran').forEach(e=>e.classList.toggle('on',e.id===id));$('#fin').classList.remove('on');
+  if(id!=='jeu'){$('#nuit').style.opacity=0;ambiance(6);}if(id==='titre')majTitre(); if(id==='niveaux')liste();if(id==='album')album(); if(id==='jeu')tailler();}
+const taille=i=>Math.sqrt(grille(i).length)|0;
+// Toit du jour : la même grille pour tous à une date donnée.
+const cleJour=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const indexJour=()=>{const d=new Date(),n=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);return 1000+(d.getDay()%6===0?183+n%183:n%183);};
+function etatJour(){const j=lire(CLE+'.jour',{}),h=new Date();h.setDate(h.getDate()-1);
+  const fait=j.dernier===cleJour(new Date());return {fait,serie:fait||j.dernier===cleJour(h)?j.serie|0:0};}
+const prochain=()=>{const i=NIVEAUX.findIndex((_,i)=>!faits[i]);return i<0?0:i;};
+const ouvert=i=>faits[i]||i===0||faits[i-1]||taille(i-1)!==taille(i);
+function majTitre(){$('#compte').textContent=nbFaits()+' / '+NIVEAUX.length+' réussis';
+  const s=lire(CLE+'.partie',null);$('#jouer').textContent=s&&grille(s.n)?'Reprendre':'Jouer';
+  const j=etatJour();$('#dujour').classList.toggle('fait',j.fait);$('#dujour small').textContent=(j.fait?'Réussi ! Reviens demain':'Une nouvelle grille chaque jour')+(j.serie?` · série : ${j.serie}`:'');
+  $('#compte2').textContent=HABITANTS.filter((_,i)=>debloque(i)).length+' / '+HABITANTS.length;perchoir();}
+function album(){const z=$('#habitants');z.innerHTML=annonce();HABITANTS.forEach(([nom,,,seuil],i)=>{const ok=debloque(i),b=document.createElement('button');b.disabled=!ok;b.className=i===favori?'choisi':'';
+  b.innerHTML=portrait(i)+(ok?nom:'???')+`<small>${ok?(i===favori?"à l'honneur":'au village'):seuil+' niveaux'}</small>`;
+  b.onclick=()=>{favori=i;ecrire(CLE+'.favori',i);miaou(0,.8+i*.04);album();};z.append(b);});}
+const QUARTIERS={5:'Les Lucarnes',6:'La rue des Tuiles',7:'La place du Clocher',8:'Les Cheminées',9:'Le Grand Faîte'};
+function liste(){const l=$('#liste');l.innerHTML='';let g,cur,ici;const suivant=prochain();
+  NIVEAUX.forEach((_,i)=>{const n=taille(i);
+    if(n!==cur){cur=n;const ids=NIVEAUX.map((_,j)=>j).filter(j=>taille(j)===n),ok=ids.filter(j=>faits[j]).length;
+      const q=document.createElement('div');q.className='quartier'+(ok===ids.length?' fini':'');
+      const k=CIELS[n][0];q.style.setProperty('--ciel',`linear-gradient(135deg,${k[0]},${k[1]} 55%,${k[2]})`);
+      q.innerHTML=`<header>${chat(n-5)}<div><b>${QUARTIERS[n]}</b><small>${ok===ids.length?'✓ Quartier terminé · ':''}Toits ${n}×${n} · ${ok} / ${ids.length} · ★ ${ids.reduce((s,j)=>s+(faits[j]||0),0)}</small><div class="jauge"><i style="width:${ok/ids.length*100}%"></i></div></div></header><div class="grappe"></div>`;
+      l.append(q);g=q.lastElementChild;}
+    const b=document.createElement('button');b.className='bois'+(faits[i]?' fait':'');b.disabled=!ouvert(i);
+    if(i===suivant&&!faits[i]){b.classList.add('ici');ici=b;}
+    b.setAttribute('aria-label','Niveau '+(i+1));
+    b.innerHTML=(i+1)+(faits[i]?`<small>${'★'.repeat(faits[i])}</small>`:'');b.onclick=()=>charger(i);g.append(b);});
+  requestAnimationFrame(()=>{l.scrollTop=ici?Math.max(0,ici.closest('.quartier').offsetTop-l.offsetTop-4):0;});}
+
+/* ---------- partie ---------- */
+const COUL=['#e9785a','#f2b84b','#8fb8de','#a9c77a','#c39bd3','#f3a0b2','#6fc3b2','#e8d3ae','#b69a8a'];
+let G,P=null; // P={n:index, etat:[0|1|2], faute:[], vies, histo:[], indiceUtilise, fini}
+let indiceCourant=null, cases=[];
+function solution(G){return resoudre(G).sol;}
+function charger(i,garde){
+  const reg=[...grille(i)].map(Number),n=taille(i);G=preparer(n,reg);G.sol=new Set(solution(G));
+  const s=lire(caseSave(i),null);
+  P=(!garde&&valide(s,i,n))?{n:i,etat:s.etat,faute:Array.isArray(s.faute)?s.faute.filter(c=>s.etat[c]===1&&!G.sol.has(c)):[],vies:s.vies,temps:Math.max(0,+s.temps||0),aide:s.aide===true,histo:[],fini:false}
+    :{n:i,etat:Array(n*n).fill(0),faute:[],vies:3,temps:0,histo:[],fini:false};
+  depuis=performance.now();$('#guetteur').innerHTML=portrait(favori);guette();
+  indiceCourant=null;
+  const pl=$('#plateau');pl.innerHTML='';pl.className='';pl.style.gridTemplateColumns=`repeat(${n},1fr)`;
+  cases=reg.map((z,c)=>{const b=document.createElement('button'),l=c/n|0,k=c%n;b.className='case';b.dataset.c=c;b.style.setProperty('--c',COUL[z]);
+    if(l&&reg[c-n]!==z)b.classList.add('bh');if(k&&reg[c-1]!==z)b.classList.add('bg');if(l<n-1&&reg[c+n]!==z)b.classList.add('bb');if(k<n-1&&reg[c+1]!==z)b.classList.add('bd');
+    pl.append(b);return b;});
+  $('#nom').innerHTML=`${i>=1000?'Toit du jour':'Niveau '+(i+1)}<small>${n} chats · ${n}×${n}</small>`;
+  montrer('jeu');ambiance(n);dire('');dessiner();guide();
+}
+const caseSave=i=>CLE+(i>=1000?'.partiejour':'.partie');
+// Temps de jeu : ne compte que lorsque la grille est à l'écran.
+let depuis=0;
+const chrono=()=>{const t=performance.now();if(P&&!P.fini&&depuis&&!document.hidden&&$('#jeu').classList.contains('on'))P.temps+=Math.min(t-depuis,1500);depuis=t;};
+setInterval(chrono,1000);
+const duree=ms=>{const s=Math.max(1,Math.round(ms/1000));return `${s/60|0}:${String(s%60).padStart(2,'0')}`;};
+function guette(etat){const g=$('#guetteur');g.classList.remove('joie','peur');void g.offsetWidth;if(etat)g.classList.add(etat);}
+// Une partie enregistrée n'est reprise que si elle est cohérente avec la grille.
+const valide=(s,i,n)=>!!s&&s.n===i&&Array.isArray(s.etat)&&s.etat.length===n*n&&[1,2,3].includes(s.vies)&&s.etat.every((v,c)=>v===0||v===1||(v===2&&G.sol.has(c)))&&s.etat.filter(v=>v===2).length<n;
+const sauver=()=>{if(P&&!P.fini)ecrire(caseSave(P.n),{n:P.n,etat:P.etat,faute:P.faute,vies:P.vies,temps:Math.round(P.temps),aide:!!P.aide});};
+function interdites(){const s=new Set();P.etat.forEach((v,c)=>{if(v===2)G.voisins[c].forEach(d=>s.add(d));});return s;}
+function dessiner(neuf){
+  const x=auto?interdites():new Set();
+  cases.forEach((b,c)=>{const v=P.etat[c];
+    const h=(reperes?repere(G.reg[c]):'')+(v===2?chat(G.reg[c]):P.faute.includes(c)?croix('faute'):v===1?croix(''):x.has(c)?croix('auto'):'');
+    if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h;}
+    b.classList.toggle('arrive',c===neuf);
+    b.setAttribute('aria-label',`Ligne ${(c/G.n|0)+1}, colonne ${c%G.n+1}, zone ${G.reg[c]+1} : ${v===2?'chat':v===1||x.has(c)||P.faute.includes(c)?'croix':'vide'}`);});
+  $('#vies').innerHTML=[0,1,2].map(i=>`<svg class="${i<P.vies?'':'perdu'}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C4 15 2.5 10.5 4.5 7.5S10 5 12 8c2-3 5.5-3.5 7.5-.5S20 15 12 20.5z" fill="#ff6b72" stroke="#fff3dc" stroke-width="1.6"/></svg>`).join('');
+  $('#vies').setAttribute('aria-label',P.vies+' essais restants');
+  const poses=new Set();P.etat.forEach((v,c)=>{if(v===2)poses.add(G.reg[c]);});
+  $('#troupe').innerHTML=Array.from({length:G.n},(_,z)=>{const la=poses.has(z),neuve=neuf!==undefined&&G.reg[neuf]===z;return `<span class="${la?'la':''}" style="--c:${COUL[z]};${la&&!neuve?'animation:none':''}">${TETE}</span>`;}).join('');
+  $('#troupe').setAttribute('aria-label',poses.size+' chats posés sur '+G.n);
+  $('#nuit').style.opacity=poses.size/G.n;
+  $('#annuler').disabled=!P.histo.length||P.fini;$('#indice').disabled=P.fini;
+  $('#auto small').textContent=auto?'oui':'non';
+}
+function dire(t){$('#bulle').innerHTML=t?`<span>${t}</span>`:'';}
+function effacerIndice(){indiceCourant=null;cases.forEach(b=>b.classList.remove('voir','cible'));dire('');}
+const NOM={zone:'cette zone',ligne:'cette ligne',colonne:'cette colonne'},PL={zone:'zones',ligne:'lignes',colonne:'colonnes'},ART={zone:'la même zone',ligne:'la même ligne',colonne:'la même colonne'};
+function trouverIndice(){
+  const mauvaise=P.etat.findIndex((v,c)=>v===1&&G.sol.has(c));
+  if(mauvaise>=0)return {retire:mauvaise,voir:[],cibles:[mauvaise],texte:'Cette croix cache un chat : retire-la.'};
+  const etat=P.etat.slice();interdites().forEach(c=>{if(auto&&etat[c]===0)etat[c]=1;});
+  const d=deduire(G,etat);
+  if(!d){const c=[...G.sol].find(c=>P.etat[c]!==2);return {chat:c,voir:[],cibles:[c],texte:'Un chat se plaît ici.'};}
+  if(d.chat!==undefined)return {chat:d.chat,voir:d.voir,cibles:[d.chat],texte:`Il ne reste qu'une place dans ${NOM[d.u]} : touche deux fois pour poser le chat.`};
+  let t;
+  if(d.type==='autour')t="Autour d'un chat (ligne, colonne, zone et cases voisines), plus personne : mets des croix.";
+  else if(d.type==='etouffe')t=`Un chat ici ne laisserait aucune place à ${d.u==='zone'?'la zone':'la '+d.u} entourée : mets une croix.`;
+  else if(d.k===1)t=`Le chat de ${NOM[d.a]} est forcément dans ${ART[d.b]} : croix sur le reste.`;
+  else t=`Ces ${d.k} ${PL[d.a]} n'ont de place que dans ${d.k} ${PL[d.b]} : croix sur le reste.`;
+  return {croix:d.croix,voir:d.voir,cibles:d.croix,texte:t};
+}
+function montrerIndice(h){effacerIndice();indiceCourant=h;h.voir.forEach(c=>cases[c].classList.add('voir'));h.cibles.forEach(c=>cases[c].classList.add('cible'));dire(h.texte);}
+// Niveau 1 : le jeu montre chaque geste.
+function guide(){
+  if(P.fini)return;
+  cases.forEach(b=>b.classList.remove('fautif'));
+  if(P.n===0&&!faits[0]){
+    const w=P.etat.findIndex((v,c)=>v===1&&G.sol.has(c));
+    if(w>=0){montrerIndice({voir:[],cibles:[w],texte:rapide?'Touche deux fois vite : le chat arrive.':'Encore un toucher sur cette croix : le chat arrive.'});return;}
+    const h=trouverIndice();const chats=P.etat.filter(v=>v===2).length;
+    if(!chats&&P.etat.every(v=>!v))h.texte='Un chat par ligne, colonne et couleur. Ici une couleur n\'a qu\'une case : touche-la deux fois !';
+    if(!(h.chat!==undefined&&G.zones[G.reg[h.chat]].length===1)&&!chats&&P.etat.every(v=>!v))h.texte='Un chat par ligne, colonne et couleur, sans se toucher. '+h.texte;
+    if(h.croix)h.texte=h.texte.replace('mets des croix','touche une fois les cases qui brillent').replace('croix sur le reste','une croix sur les cases qui brillent').replace('mets une croix','touche-la une fois');
+    montrerIndice(h);}
+  else if(P.n===1&&!faits[1]&&P.etat.every(v=>!v))dire('À toi ! Glisse le doigt pour tracer plusieurs croix.');
+}
+function memoriser(){P.histo.push(P.etat.slice());if(P.histo.length>200)P.histo.shift();}
+function croixSur(c,val){if(P.etat[c]===2||P.etat[c]===val)return false;P.etat[c]=val;note(val?430:300,.07,'triangle',.08);return true;}
+function poser(c){
+  if(G.sol.has(c)){P.etat[c]=2;P.histo=[];miaou(0,.85+Math.random()*.35);try{navigator.vibrate?.(20)}catch(e){}
+    effacerIndice();dessiner(c);onde(c);voler(c);guette('joie');
+    if(P.etat.filter(v=>v===2).length===G.n)return gagner();
+  }else{P.etat[c]=1;P.faute.push(c);P.vies--;P.histo=[];note(190,.3,'sawtooth',.14,0,90);try{navigator.vibrate?.([60,40,60])}catch(e){}
+    effacerIndice();dessiner();guette('peur');cases[c].classList.remove('non');void cases[c].offsetWidth;cases[c].classList.add('non');
+    if(P.vies<=0)return perdre();
+    const d=P.etat.findIndex((v,d)=>v===2&&G.voisins[d].includes(c));let pourquoi='Un chat ici bloquerait les autres.';
+    cases.forEach(b=>b.classList.remove('fautif'));
+    if(d>=0){cases[d].classList.add('fautif');const n=G.n,l=Math.abs((d/n|0)-(c/n|0)),k=Math.abs(d%n-c%n);
+      pourquoi=l<=1&&k<=1?'Trop près de ce chat !':l===0?'Il y a déjà un chat sur cette ligne.':k===0?'Il y a déjà un chat dans cette colonne.':'Cette couleur a déjà son chat.';}
+    dire(`${pourquoi}<br><small>Encore ${P.vies} erreur${P.vies>1?'s':''} et c'est fini.</small>`);
+  }
+  sauver();if(P.n===0&&!faits[0])guide();
+}
+function onde(c){if(calme)return;const n=G.n;G.voisins[c].forEach(d=>{const b=cases[d],t=Math.max(Math.abs((d/n|0)-(c/n|0)),Math.abs(d%n-c%n));b.classList.remove('eclair');void b.offsetWidth;b.style.animationDelay=t*45+'ms';b.classList.add('eclair');setTimeout(()=>{b.classList.remove('eclair');b.style.animationDelay='';},600+t*45);});}
+function voler(c){if(calme)return;const b=cases[c],s=b.querySelector('.chat'),depart=$('#troupe').children[G.reg[c]];if(!s||!depart||!b.animate)return;
+  const a=depart.getBoundingClientRect(),z=b.getBoundingClientRect(),v=document.createElement('div');v.className='vol';v.innerHTML=chat(G.reg[c]);
+  v.style.cssText=`left:${z.left}px;top:${z.top}px;width:${z.width}px;height:${z.height}px`;document.body.append(v);b.classList.remove('arrive');b.classList.add('attend');
+  const dx=a.left+a.width/2-z.left-z.width/2,dy=a.top+a.height/2-z.top-z.height/2;
+  const an=v.animate([{transform:`translate(${dx}px,${dy}px) scale(.45)`},{transform:`translate(${dx*.4}px,${dy*.5-46}px) scale(1.35) rotate(-10deg)`,offset:.55},{transform:'translate(0,0) scale(1.15,.82)',offset:.88},{transform:'none'}],{duration:430,easing:'ease-in-out'});
+  const fin=()=>{v.remove();b.classList.remove('attend');};an.onfinish=fin;an.oncancel=fin;setTimeout(fin,700);}
+// Victoire : la nuit est là, les chats s'endorment.
+function dodo(){cases.forEach((b,c)=>{if(P.etat[c]!==2)return;b.querySelector('.chat')?.classList.add('dodo');const z=document.createElement('span');z.className='zzz';z.textContent='z';z.style.animationDelay=(c%7)*.23+'s';b.append(z);});}
+function toucher(c){
+  if(P.fini||P.etat[c]===2||P.faute.includes(c))return;
+  const t=performance.now(),double=dernier.c===c&&t-dernier.t<500;dernier={c,t};
+  if(P.etat[c]===1){if(!rapide||double){dernier.c=-1;return poser(c);}memoriser();croixSur(c,0);effacerIndice();dessiner();sauver();guide();return;}
+  memoriser();croixSur(c,1);effacerIndice();dessiner();sauver();guide();
+}
+let geste=null;
+const sous=e=>{const el=document.elementFromPoint(e.clientX,e.clientY)?.closest('.case');return el?+el.dataset.c:null;};
+$('#plateau').addEventListener('pointerdown',e=>{const c=sous(e);if(c===null||P.fini||geste)return;e.preventDefault();
+  geste={id:e.pointerId,c,glisse:false,val:P.etat[c]===1?0:1};try{$('#plateau').setPointerCapture(e.pointerId)}catch(x){}});
+$('#plateau').addEventListener('pointermove',e=>{if(!geste||e.pointerId!==geste.id)return;const c=sous(e);if(c===null)return;
+  if(!geste.glisse){if(c===geste.c)return;geste.glisse=true;memoriser();if(!P.faute.includes(geste.c))croixSur(geste.c,geste.val);}
+  if(!P.faute.includes(c)&&croixSur(c,geste.val))dessiner();});
+const lacher=e=>{if(!geste||e.pointerId!==geste.id)return;const g=geste;geste=null;
+  if(g.glisse){effacerIndice();dessiner();sauver();guide();}else if(e.type==='pointerup')toucher(g.c);};
+addEventListener('pointerup',lacher);addEventListener('pointercancel',lacher);
+$('#plateau').addEventListener('click',e=>{if(e.detail===0){const b=e.target.closest('.case');if(b)toucher(+b.dataset.c);}});
+
+function gagner(){
+  chrono();P.fini=true;const etoiles=Math.max(1,P.vies-(P.aide?1:0));const temps=Math.max(1000,P.temps),meilleurs=lire(CLE+'.temps',{})||{},ancien=+meilleurs[P.n]||0,mieux=!ancien||temps<ancien;
+  if(mieux&&P.n<1000){meilleurs[P.n]=Math.round(temps);ecrire(CLE+'.temps',meilleurs);}
+  const chronoTxt=`<p class="temps">${etoiles<3?'3 étoiles : sans erreur ni indice<br>':''}⏱ ${duree(temps)}${P.n>=1000?'':!ancien?'':mieux?' · nouveau meilleur temps !':' · meilleur : '+duree(ancien)}</p>`;
+  const jour=P.n>=1000,avant=nbFaits(),premier=!faits[P.n];
+  const connus=HABITANTS.map((_,i)=>debloque(i));let serie=0;
+  if(jour){const e=etatJour();serie=e.serie;if(!e.fait&&P.n===indexJour()){serie=e.serie+1;ecrire(CLE+'.jour',{dernier:cleJour(new Date()),serie});}}
+  else{faits[P.n]=Math.max(faits[P.n]||0,etoiles);ecrire(CLE+'.faits',faits);}
+  ecrire(caseSave(P.n),null);const r=record(),nouveau=HABITANTS.findIndex((_,i)=>!connus[i]&&debloque(i));
+  dessiner();effacerIndice();$('#plateau').classList.add('fete');feux();const partie=P;setTimeout(()=>{if(P===partie){$('#plateau').classList.remove('fete');dodo();}},calme?100:1100);
+  [523,659,784,1047].forEach((f,i)=>note(f,.35,'triangle',.11,.15+i*.11));miaou(.7,1.1);miaou(1,.85);
+  const n=P.n,suite=!jour&&NIVEAUX[n+1]?n+1:prochain();
+  const invite=nouveau<0?(jour?'':annonce()):`<div class="nouveau">${portrait(nouveau)}<span>${HABITANTS[nouveau][0]} rejoint le village !</span></div>`;
+  // Dernier niveau d'un quartier : on le fête.
+  const quartier=!jour&&premier&&NIVEAUX.every((_,i)=>taille(i)!==taille(n)||faits[i])?QUARTIERS[taille(n)]:'';
+  if(quartier&&!calme){const partie=P;[900,1700,2500].forEach(t=>setTimeout(()=>{if(P===partie)feux();},t));}
+  setTimeout(()=>{if(P.n!==n||!P.fini||!$('#jeu').classList.contains('on'))return;
+    fin(`${ZO}<div id="etoiles" aria-label="${etoiles} étoiles">${'★'.repeat(etoiles)}${'☆'.repeat(3-etoiles)}</div><h2>${quartier?'Quartier terminé !':'Tous perchés !'}</h2>${quartier?`<p class="temps">${quartier} : tous les toits sont habités.</p>`:''}<p>${jour?'Toit du jour réussi'+(serie?' · série : '+serie:''):(premier&&nbFaits()>avant?'Niveau réussi':'Réussi de nouveau')+' · record : '+r+' niveau'+(r>1?'x':'')}</p>${chronoTxt}${invite}`,
+      jour?['Accueil',()=>montrer('titre')]:nbFaits()===NIVEAUX.length?['Voir les toits',()=>montrer('niveaux')]:['Niveau suivant',()=>charger(suite)],['Les niveaux',()=>montrer('niveaux')]);},calme?300:1300);
+}
+function feux(){if(calme)return;const z=$('#feux'),C=['#ffd23f','#ff7f93','#8fe0ff','#b8ff9a','#fff3dc'];
+  for(let k=0;k<5;k++){const x=15+Math.random()*70,y=8+Math.random()*30;
+    for(let i=0;i<18;i++){const e=document.createElement('i'),a=i/18*6.283,r=45+Math.random()*40;
+      e.style.cssText=`left:${x}%;top:${y}%;--k:${C[k]};--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r+22}px;animation-delay:${k*.22}s`;z.append(e);}}
+  setTimeout(()=>z.textContent='',2600);}
+function perdre(){
+  P.fini=true;ecrire(caseSave(P.n),null);dessiner();miaou(.25,.55);
+  const n=P.n;setTimeout(()=>{if(P.n!==n||!P.fini||!$('#jeu').classList.contains('on'))return;
+    fin(`${ZO}<h2>Partie terminée</h2><p>3 erreurs : les chats ont filé.<br>Record : ${record()} réussi${record()>1?'s':''}</p>`,['Rejouer',()=>charger(n,true)],['Les niveaux',()=>montrer('niveaux')]);},calme?300:800);
+}
+function fin(html,a,b){const p=$('#panneau');p.innerHTML=html;const boutons=document.createElement('div');boutons.className='boutons';p.append(boutons);[a,b].filter(Boolean).forEach(([t,f],i)=>{const x=document.createElement('button');x.className='bois'+(i?'':' fort');x.textContent=t;x.onclick=f;boutons.append(x);});p.scrollTop=0;$('#fin').classList.add('on');p.querySelector('button').focus({preventScroll:true});}
+
+$('#indice').onclick=()=>{if(P.fini)return;
+  if(indiceCourant&&indiceCourant.applique){const h=indiceCourant;effacerIndice();
+    if(h.retire!==undefined){memoriser();P.etat[h.retire]=0;}
+    else if(h.croix){memoriser();h.croix.forEach(c=>P.etat[c]=1);}
+    else return poser(h.chat);
+    dessiner();sauver();guide();return;}
+  P.aide=true;const h=trouverIndice();h.applique=true;h.texte+='<br><small>Touche encore « Indice » pour le faire.</small>';montrerIndice(h);sauver();note(880,.18,'sine',.09);};
+$('#annuler').onclick=()=>{const e=P.histo.pop();if(!e||P.fini)return;P.etat=e;effacerIndice();dessiner();sauver();guide();};
+$('#auto').onclick=()=>{auto=!auto;ecrire(CLE+'.croix',auto);effacerIndice();dessiner();guide();};
+const majSon=()=>$$('[data-son]').forEach(b=>{b.innerHTML=son?IC.son:IC.muet;b.setAttribute('aria-pressed',!son);b.setAttribute('aria-label',son?'Couper le son':'Remettre le son');});
+$$('[data-son]').forEach(b=>b.onclick=()=>{son=!son;ecrire(CLE+'.son',son);majSon();if(son)note(660,.12);});
+$$('[data-retour]').forEach(b=>{b.innerHTML=IC.retour;b.onclick=()=>{sauver();montrer(b.dataset.retour==='niveaux'?'niveaux':'titre');};});
+$('#jouer').onclick=()=>{audio();const s=lire(CLE+'.partie',null);charger(s&&grille(s.n)?s.n:prochain());};
+$('#dujour').onclick=()=>{audio();charger(indexJour());};
+$('#voiralbum').onclick=()=>montrer('album');
+const mini=(c)=>`<svg viewBox="0 0 60 60" aria-hidden="true">${c}</svg>`,carre=(x,y,f)=>`<rect x="${x}" y="${y}" width="18" height="18" rx="3" fill="${f}" stroke="${E}" stroke-width="2"/>`,tete=(x,y)=>`<g transform="translate(${x} ${y}) scale(.7)"><path d="M4 11L3.5 2.5 9 6.5q3-1 6 0l5.5-4L20 11c1.5 6-3 10-8 10S2.5 17 4 11z" fill="${E}"/></g>`;
+$('#aide').onclick=()=>{const g=(f)=>[0,1,2].map(y=>[0,1,2].map(x=>carre(x*20+1,y*20+1,f(x,y))).join('')).join('');
+  fin(`<h2>Comment jouer</h2>
+  <div class="regle">${mini(g((x,y)=>y===1?'#f2b84b':'#e8d3ae')+tete(1,21))}<span>Un seul chat par ligne et par colonne.</span></div>
+  <div class="regle">${mini(g((x,y)=>x+y<2?'#8fb8de':'#e8d3ae')+tete(1,1))}<span>Un seul chat par zone de couleur.</span></div>
+  <div class="regle">${mini(g((x,y)=>x===1&&y===1?'#e8d3ae':'#f3a0b2')+tete(21,21))}<span>Aucun chat autour d'un autre, même en diagonale.</span></div>
+  <p>Un toucher : une croix.<br>Deux touchers : un chat.</p>
+  <div class="reglage"><span>Repères sur les couleurs<br><small>Un symbole par zone</small></span><button id="rep"></button></div>
+  <div class="reglage" style="margin-top:8px"><span>Double toucher rapide<br><small>Un toucher seul efface la croix</small></span><button id="rap"></button></div>`,['Compris',()=>$('#fin').classList.remove('on')]);
+  const b=$('#rep'),maj=()=>{b.textContent=reperes?'oui':'non';b.setAttribute('aria-pressed',reperes);};maj();b.onclick=()=>{reperes=!reperes;ecrire(CLE+'.reperes',reperes);maj();};
+  const q=$('#rap'),mq=()=>{q.textContent=rapide?'oui':'non';q.setAttribute('aria-pressed',rapide);};mq();q.onclick=()=>{rapide=!rapide;ecrire(CLE+'.rapide',rapide);mq();};};
+$('#voirniveaux').onclick=()=>montrer('niveaux');
+
+function tailler(){
+  if(!G||!$('#jeu').classList.contains('on'))return;
+  const paysage=innerWidth>innerHeight&&innerHeight<=640;
+  const dispo=paysage?Math.min(innerHeight-20,innerWidth-270):Math.min(innerWidth-20,innerHeight-(innerHeight>=700?360:310),720);
+  const c=Math.floor((Math.max(220,dispo)-12)/G.n);const t=c*G.n+12+'px';$('#plateau').style.width=t;$('#plateau').style.height=t;
+}
+$$('[data-zo]').forEach(e=>e.outerHTML=ZO);
+function perchoir(){const [,pel,acc]=HABITANTS[favori];$('#perchoir').innerHTML=`<svg viewBox="0 0 340 210" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+<g stroke="#2b1635" stroke-width="4" stroke-linejoin="round"><path d="M232 118V64h30v72" fill="#a94b45"/><path d="M226 54h42v12h-42z" fill="#c8523a"/><path d="M8 210L170 96l162 114z" fill="#c8523a"/></g>
+<g stroke="#8e3b35" stroke-width="2.5" fill="none">${[0,1,2,3,4].map(j=>{const y=125+j*19,d=(y-96)*1.36;let s='';for(let x=170-d+14;x<170+d-20;x+=22)s+=`M${x} ${y}q11 13 22 0`;return `<path d="${s}"/>`;}).join('')}</g>
+<g transform="translate(118 8) scale(1.04)"><g data-miaou="1">${chat(pel,acc)}</g></g><g transform="translate(214 -8) scale(.68)"><g data-miaou="1.3">${chat(0)}</g></g><g transform="translate(46 76) scale(.72)"><g data-miaou="1.6">${chat(2)}</g></g></svg>`.replace(/<svg class="chat"/g,'<svg width="100" height="100" overflow="visible" class="chat"');}
+$('#perchoir').addEventListener('click',e=>{const g=e.target.closest('[data-miaou]');if(!g)return;miaou(0,+g.dataset.miaou*.85);g.classList.remove('hop');void g.getBBox();g.classList.add('hop');});
+$('#guirlande').innerHTML=`<path d="M0 6Q100 58 200 22T400 8" fill="none" stroke="#2b1635" stroke-width="2" vector-effect="non-scaling-stroke"/>`+[[25,19],[65,32],[108,37],[150,32],[235,18],[275,19],[320,18],[368,13]].map(([x,y],i)=>`<g><circle cx="${x}" cy="${y+8}" r="5.5" fill="${i%3===0?'#ff9fb2':i%3===1?'#ffd36b':'#9fe0d0'}" style="animation-delay:-${i*.37}s"/><path d="M${x} ${y}v4" stroke="#2b1635" stroke-width="2"/></g>`).join('');
+$('#guetteur').onclick=()=>{miaou(0,1.2);guette('joie');};
+majSon();record();
+addEventListener('resize',()=>{decor();tailler();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){sauver();try{ac?.suspend()}catch(e){}}});
+decor();majTitre();
+
+</script>
+</body>
+</html>

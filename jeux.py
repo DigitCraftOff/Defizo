@@ -42,13 +42,18 @@ JEUX = [
   dict(id='deneige', nom='Déneige', cat='reflexion', genre='Chasse-neige', desc='Glisse le doigt : le chasse-neige file jusqu’au mur. Dégage toutes les rues.', unite='niveaux réussis', c='#3a5bb8', pos='50%', plafond=100, lire="() => num(json('playzo.deneige').record)"),
   dict(id='lacueillette', nom='La Cueillette', cat='reflexion', genre='Démineur aux champignons', desc='Cueille les feuilles, lis les chiffres et marque les champignons vénéneux d’un appui long.', unite='points', c='#d98a1f', pos='50%', plafond=4570, lire="() => num(json('playzo.lacueillette').record)"),
   dict(id='jardindesneuf', nom='Jardin des Neuf', cat='reflexion', genre='Sudoku', desc='Remplis lignes, colonnes et carrés avec les chiffres de 1 à 9 et fais fleurir le jardin.', unite='points', c='#6e8f45', pos='50%', plafond=5000000, lire="() => num(json('playzo.jardindesneuf').record)"),
+  dict(id='chatsperches', nom='Chats Perchés', cat='reflexion', genre='Logique sur les toits', desc='Un chat par ligne, par colonne et par couleur, sans que deux chats se touchent.', unite='niveaux réussis', c='#e8743b', pos='50%', plafond=150, lire="() => num(json('playzo.chatsperches').record)"),
+  dict(id='tousabord', nom='Tous à Bord', cat='reflexion', genre='Gare routière', desc='Fais monter les voyageurs dans le bus de leur couleur sans remplir le banc.', unite='niveaux réussis', c='#1f9fc4', pos='50%', plafond=100, lire="() => num(json('playzo.tousabord').record)"),
+  dict(id='porteaporte', nom='Porte à Porte', cat='reflexion', genre='Blocs à sortir', desc='Fais glisser chaque bloc jusqu’à la porte de sa couleur avant la fin du temps.', unite='niveaux réussis', c='#b8772f', pos='50%', plafond=100, lire="() => num(json('playzo.porteaporte').record)"),
+  dict(id='demontage', nom='Démontage', cat='reflexion', genre='Vis et plaques', desc='Dévisse les vis libres et remplis les boîtes de leur couleur.', unite='niveaux réussis', c='#2f8f63', pos='50%', plafond=100, lire="() => num(json('playzo.demontage').record)"),
+  dict(id='triomarche', nom='Trio du Marché', cat='reflexion', genre='Tuiles par trois', desc='Réunis trois tuiles pareilles sans remplir les 7 cases du panier.', unite='niveaux réussis', c='#8a5fc0', pos='50%', plafond=100, lire="() => num(json('playzo.triomarche').record)"),
 ]
 
 # Les familles : le rangement affiché sur le site (« cat » sert seulement aux missions).
 FAMILLES = {'arcade':'lame glow gloup gouache sablefort letroquet', 'course':'zephyr voltige zenith enretard coincoin',
-  'puzzle':'verger miettes vitrail n2048 envol alambic sirops estran deneige lacueillette jardindesneuf',
+  'puzzle':'verger miettes vitrail n2048 envol alambic sirops estran deneige lacueillette jardindesneuf chatsperches tousabord porteaporte demontage triomarche',
   'cartes':'lareussite belote tarot rami president chromo escalier plusbas', 'societe':'grandgalop yams dames morpion alignes petitbac troistours'}
-RECENTS = ['letroquet', 'grandgalop', 'jardindesneuf', 'deneige', 'lacueillette']   # étiquette « Nouveau », du plus récent au moins récent
+RECENTS = ['triomarche', 'demontage', 'porteaporte', 'tousabord', 'chatsperches']   # étiquette « Nouveau », du plus récent au moins récent
 for j in JEUX:
     j['fam'] = next((f for f, l in FAMILLES.items() if j['id'] in l.split()), None)
     assert j['fam'], 'sans famille : ' + j['id']

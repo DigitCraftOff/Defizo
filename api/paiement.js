@@ -34,6 +34,12 @@ export async function POST(request) {
     'metadata[objet]': objet.id,
     'metadata[accord]': new Date().toISOString(),  // accès immédiat demandé, et accord parental pour un mineur
   };
+  // confirmation sur support durable : la facture que Stripe envoie par e-mail reprend l'accord
+  const conditions = new URL('cgv.html', site).href;
+  champs['invoice_creation[enabled]'] = 'true';
+  champs['invoice_creation[invoice_data][footer]'] = `Contenu numérique livré immédiatement : à la commande, tu as demandé cette livraison, `
+    + `renoncé à ton droit de rétractation et confirmé avoir 18 ans ou l’accord d’un parent. Conditions de vente : ${conditions}`;
+  champs['custom_text[submit][message]'] = `En payant, tu acceptes les [conditions de vente](${conditions}).`;
   if (!champs.customer_email) delete champs.customer_email;
   const r = await fetch('https://api.stripe.com/v1/checkout/sessions', {
     method: 'POST', headers: { authorization: `Bearer ${stripe}`, 'content-type': 'application/x-www-form-urlencoded' },

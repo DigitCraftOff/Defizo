@@ -306,3 +306,6 @@ async function rattacher() {
   }, 1500);
 })();
 presence(); setInterval(presence, 30000); document.addEventListener('visibilitychange', presence);
+
+/* La vente n'ouvre que si tout est rempli dans config.js. */
+function venteOuverte() { const c = window.PLAYZO || {}; return !!(sb && c.paiement && c.mediateur?.nom && c.tva); }

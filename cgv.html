@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Conditions de vente · Playzo</title><meta name="theme-color" content="#2a3bd6"><link rel="icon" href="icones/icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icones/180.png"><link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css"></head><body>
+<header class="haut"><div><a class="logo" href="index.html" data-logo aria-label="Playzo, accueil"></a><nav><a href="index.html" data-ic="jeux">Jeux</a><a href="defis.html" data-ic="cible">Défis</a><a href="boutique.html" data-ic="sac">Boutique</a><a href="classements.html" data-ic="coupe">Classements</a><a href="compte.html" data-ic="compte">Profil</a></nav><div class="bourse" id="bourse"></div></div></header>
+<main class="etroit"><h1>Conditions de vente</h1><p class="sous" id="v-etat"></p>
+<section class="carte texte"><h2>Vendeur</h2><p>Julien Larrazet, entrepreneur individuel (EI), sous le nom Digitcraft, 47 impasse des Champs, 40090 Bascons. SIRET 895 269 389 00014. E-mail : <a href="mailto:contact@digitcraft.fr">contact@digitcraft.fr</a>.</p></section>
+<section class="carte texte"><h2>Ce qui est vendu</h2><p>Des articles numériques qui décorent ton profil sur Playzo : avatars, cadres, fonds et titres, seuls ou en pack. Ils ne donnent aucun avantage de jeu et ne contiennent pas de jetons. Ils sont liés à ton compte, sans valeur en argent, et ne se revendent ni ne s’échangent. Il n’y a ni tirage au sort ni abonnement. Jouer reste gratuit.</p>
+<h2>Prix et paiement</h2><p>Les prix sont en euros, toutes taxes comprises, affichés avant le paiement. <span id="v-tva"></span> Le paiement se fait en une fois sur la page sécurisée de Stripe : Playzo ne voit jamais ta carte.</p>
+<h2>Commande et livraison</h2><p>Tu choisis un article, tu coches la case, tu paies : l’article arrive aussitôt dans ta collection. Tu reçois par e-mail la confirmation de ton achat, et tu le retrouves dans « Mes achats » sur la page Profil.</p>
+<h2>Droit de rétractation</h2><p>Un achat en ligne ouvre en principe un délai de rétractation de 14 jours. Pour un contenu numérique livré immédiatement, ce droit s’éteint si tu demandes la livraison tout de suite et reconnais le perdre (article L221-28, 13° du Code de la consommation). C’est la case à cocher avant de payer. Sans la cocher, l’achat n’est pas possible.</p>
+<h2>Mineurs</h2><p>Si tu as moins de 18 ans, demande l’accord d’un parent avant tout achat. Un parent peut nous écrire pour faire rembourser un achat fait sans son accord.</p></section>
+<section class="carte texte"><h2>Garanties et réclamations</h2><p>Tu bénéficies de la garantie légale de conformité des contenus numériques (articles L224-25-12 et suivants du Code de la consommation). Un article manquant ou qui ne s’affiche pas : écris à <a href="mailto:contact@digitcraft.fr">contact@digitcraft.fr</a> avec ton pseudo et la date d’achat. Il sera corrigé ou remboursé, et un article remboursé est retiré de ta collection.</p>
+<h2>Compte et arrêt du service</h2><p>Supprimer ton compte efface ta collection, articles achetés compris. Un compte suspendu pour triche ou insultes peut perdre l’accès au site. Si Playzo devait fermer, les joueurs seraient prévenus à l’avance.</p>
+<h2>Médiation et litiges</h2><p>Écris-nous d’abord. Sans solution, tu peux saisir gratuitement un médiateur de la consommation. <span id="v-mediateur"></span> Ces conditions relèvent du droit français.</p></section></main>
+<footer class="pied"><span data-logo></span><p>Des petits jeux faits maison.</p><a href="conditions.html">Conditions et confidentialité</a> <a href="cgv.html">Conditions de vente</a></footer>
+<nav class="onglets" aria-label="Navigation"><a href="index.html" data-ic="jeux">Jeux</a><a href="defis.html" data-ic="cible">Défis</a><a href="boutique.html" data-ic="sac">Boutique</a><a href="classements.html" data-ic="coupe">Classements</a><a href="compte.html" data-ic="compte">Profil</a></nav>
+<script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="catalogue.js"></script><script src="jeux.js"></script><script src="fiches.js"></script><script src="essai.js"></script><script src="marque.js"></script><script src="commun.js"></script>
+<script>
+(()=>{
+
+const $=i=>document.getElementById(i), c=window.PLAYZO||{}, m=c.mediateur;
+$('v-etat').textContent=venteOuverte()?'':'La vente n’est pas encore ouverte : rien ne peut être débité.';
+$('v-tva').textContent=c.tva?c.tva+'.':'';
+if(m?.nom){const a=el('a','',m.nom); a.href=/^https:\/\//.test(m.site||'')?m.site:'#'; $('v-mediateur').append('Médiateur : ',a,m.adresse?', '+m.adresse+'.':'.')}
+else $('v-mediateur').textContent='Le nom du médiateur sera indiqué ici avant l’ouverture de la vente.';
+})();
+</script></body></html>

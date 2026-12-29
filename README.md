@@ -9,7 +9,7 @@ Sans configuration : mode essai. XP, éclairs, boutique et classements fonctionn
 
 ## Mise en ligne
 1. **Supabase** : créer un projet (région Europe). SQL Editor > coller `supabase/schema.sql` > Run.
-   Puis, dans cet ordre : `maj-amis-tournoi.sql`, `maj-moderation.sql`, `maj-personnage.sql`, `maj-accueil.sql`, `maj-social.sql`, `maj-parrainage.sql`, `maj-amis-plus.sql` (dossier `supabase/`).
+   Puis, dans cet ordre : `maj-amis-tournoi.sql`, `maj-moderation.sql`, `maj-personnage.sql`, `maj-accueil.sql`, `maj-social.sql`, `maj-parrainage.sql`, `maj-amis-plus.sql`, `maj-paiement.sql` (dossier `supabase/`).
 2. **config.js** : mettre l'URL du projet et la clé publique « anon » / « publishable »
    (Project Settings > API). Jamais la clé « service_role ».
 3. **Vercel** : importer le dossier (ou `npx vercel --prod`). Framework : « Other », aucune commande de build.
@@ -29,20 +29,7 @@ Sans configuration : mode essai. XP, éclairs, boutique et classements fonctionn
 - Boutique : modifier `catalogue.py` puis `python3 catalogue.py` (met à jour `catalogue.js` et `schema.sql`).
 
 ## Paiement par carte (désactivé par défaut)
-Seuls des articles décoratifs sont vendus. Aucun jeton ni avantage de jeu.
-
-**Avant d'activer** : avoir un statut qui permet de vendre (micro-entreprise par exemple), compléter et faire
-relire `conditions.html` (éditeur, médiateur de la consommation, confidentialité), vérifier l'obligation de
-bouton de rétractation en ligne (juin 2026) et l'envoi d'une confirmation d'achat par e-mail, prévoir la
-protection des mineurs.
-
-1. Stripe : créer le compte, rester en **mode test**.
-2. Vercel > Environment Variables : `SUPABASE_URL`, `SUPABASE_SERVICE_KEY` (clé service_role, ici seulement),
-   `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `SITE_URL` (avec https://).
-3. Stripe > Webhooks : `https://ton-site/api/stripe-webhook`, événements `checkout.session.completed`
-   et `checkout.session.async_payment_succeeded`.
-4. `config.js` : `paiement: true`. Tester avec la carte 4242 4242 4242 4242.
-5. Passer aux clés réelles seulement ensuite. Un remboursement dans Stripe ne retire pas l'article tout seul.
+Tout est dans `PAIEMENT.md`.
 
 ## Limites à connaître
 - Les scores viennent du navigateur : un joueur motivé peut tricher. La base plafonne les valeurs

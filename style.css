@@ -608,3 +608,4 @@ a.ban-tournoi{display:flex;gap:12px;align-items:center;background:var(--encre);c
 .puces.onglets-amis{display:grid;grid-template-columns:repeat(4,auto);gap:4px;overflow:visible}.puces.onglets-amis button{padding-left:4px;padding-right:4px;font-size:clamp(12px,3.4vw,15px);min-width:0}.onglets-amis button em{margin-left:3px}
 [data-vue=nouvelles] .qui b{white-space:normal;overflow-wrap:anywhere}
 @media(max-width:370px){.liste-amis .ligne{flex-wrap:wrap}.liste-amis .actions{width:100%}.liste-amis .portrait+.qui{min-width:120px}}
+.achats{list-style:none;padding:0;margin:0}.achats li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:2px solid var(--fond)}.achats small{display:block;color:var(--doux)}.achats span{font-weight:800;white-space:nowrap}.pied a{margin-right:12px}

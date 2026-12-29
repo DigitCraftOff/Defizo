@@ -14,9 +14,10 @@
 <section class="carte"><h2>Récompenses du carnet et de la série</h2><p class="note" id="pa-info"></p><ul class="paliers" id="paliers"></ul></section>
 <section class="carte" id="installer" hidden><h2>Playzo sur ton écran d’accueil</h2><p class="note" id="i-info">Une icône, plein écran, comme une application.</p><button class="plein" id="i-bouton">Installer</button></section>
 <form class="carte" id="f-pseudo" hidden><label>Ton pseudo (visible dans les classements, 3 à 20 caractères)<input id="pseudo" minlength="3" maxlength="20" required></label><button class="plein">Enregistrer</button></form>
+<section class="carte" id="mes-achats" hidden><h2>Mes achats</h2><ul class="achats" id="achats"></ul><p class="note">Un problème avec un achat : contact@digitcraft.fr. <a href="cgv.html">Conditions de vente</a></p></section>
 <div id="actions" hidden><button id="sortir">Se déconnecter</button> <button id="effacer">Supprimer mon compte</button></div>
 <p class="note" style="margin-top:24px">Playzo garde ton e-mail (pour te connecter), ton pseudo, tes records et ton temps de jeu. La connexion passe par Google ou Discord : le service peut aussi transmettre ton nom et ta photo : ils sont gardés avec ton compte, sans être affichés. Seuls le pseudo, le personnage, les records et le temps de jeu sont visibles des autres.</p></main>
-<footer class="pied"><span data-logo></span><p>Des petits jeux faits maison.</p><a href="conditions.html">Conditions et confidentialité</a></footer>
+<footer class="pied"><span data-logo></span><p>Des petits jeux faits maison.</p><a href="conditions.html">Conditions et confidentialité</a> <a href="cgv.html">Conditions de vente</a></footer>
 <nav class="onglets" aria-label="Navigation"><a href="index.html" data-ic="jeux">Jeux</a><a href="defis.html" data-ic="cible">Défis</a><a href="boutique.html" data-ic="sac">Boutique</a><a href="classements.html" data-ic="coupe">Classements</a><a href="compte.html" data-ic="compte" aria-current=page>Profil</a></nav>
 <script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="catalogue.js"></script><script src="jeux.js"></script><script src="fiches.js"></script><script src="essai.js"></script><script src="marque.js"></script><script src="commun.js"></script>
 <script>
@@ -102,6 +103,9 @@ async function montrer(){
   if(!sb){$('connexion').hidden=false;connexion();etat('Mode essai : ta progression reste sur cet appareil.');return}
   const {user,pseudo}=await moi();
   if(pseudo)await offrirDepart().catch(()=>{});
+  if(pseudo)sb.rpc('mes_achats').then(({data})=>{ $('mes-achats').hidden=!data?.length;
+    $('achats').replaceChildren(...(data||[]).map(a=>{const li=el('li'), d=el('div'); d.append(el('b','',a.nom),el('small','',`${new Date(a.quand).toLocaleDateString('fr-FR')}, réf. ${a.ref}${a.rembourse?', remboursé':''}`));
+      li.append(d,el('span','',(a.cents/100).toLocaleString('fr-FR',{style:'currency',currency:'EUR'}))); return li})) });
   $('connexion').hidden=!!user; if(!user)connexion(); $('f-pseudo').hidden=!user; $('actions').hidden=!user;
   $('pseudo').value=pseudo||'';
   etat(!user?(refus?'La connexion a été annulée ou refusée. Réessaie.':'Connecte-toi pour entrer dans les classements.'):pseudo?`Salut ${pseudo}, tes parties comptent.`:'Dernière étape : choisis ton pseudo.');
@@ -109,7 +113,7 @@ async function montrer(){
 $('f-pseudo').onsubmit=async e=>{e.preventDefault();const {error}=await sb.rpc('choisir_pseudo',{p:$('pseudo').value});
   if(error){etat(error.code==='23505'?'Ce pseudo est déjà pris.':error.code==='P0001'?'Ce pseudo n’est pas autorisé. Choisis-en un autre.':'Pseudo refusé : lettres, chiffres, espaces, . _ - uniquement.');return}montrer()};
 $('sortir').onclick=async()=>{await sb.auth.signOut();montrer()};
-$('effacer').onclick=async()=>{if(!confirm('Supprimer définitivement ton compte, tes records et tes achats ?'))return;const {error}=await sb.rpc('supprimer_mon_compte');if(error){etat('La suppression a échoué.');return}await sb.auth.signOut({scope:'local'});montrer()};
+$('effacer').onclick=async()=>{if(!confirm('Supprimer définitivement ton compte, tes records et tes achats ? Les articles payés seront perdus.'))return;const {error}=await sb.rpc('supprimer_mon_compte');if(error){etat('La suppression a échoué.');return}await sb.auth.signOut({scope:'local'});montrer()};
 montrer();
 })();
 </script></body></html>

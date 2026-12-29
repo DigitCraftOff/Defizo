@@ -8,7 +8,7 @@
 <div class="mes-jeux" id="mes-jeux" hidden><p class="note">Tes jeux</p><div class="puces" id="raccourcis"></div></div>
 <dialog id="catalogue-jeux" aria-labelledby="d-titre"><div class="d-tete"><h2 id="d-titre">Choisir un jeu</h2><button type="button" id="d-fermer">Fermer</button></div><input class="chercher" id="d-chercher" type="search" placeholder="Chercher un jeu" aria-label="Chercher un jeu" autocomplete="off"><div id="d-rayons"></div><p class="vide" id="d-aucun" hidden>Aucun jeu ne porte ce nom.</p></dialog>
 <div class="puces" id="portee"><button type="button" data-a="" aria-pressed="true">Tout le monde</button><button type="button" data-a="1" aria-pressed="false">Mes amis</button></div>
-<section class="carte amis" id="amis" hidden><h2>Mes amis</h2><form id="f-ami"><input id="a-pseudo" maxlength="20" placeholder="Pseudo de ton ami" aria-label="Pseudo de ton ami" autocomplete="off" required><button class="plein">Ajouter</button></form><p class="note" id="a-info" role="status"></p><div class="bande" id="a-liste"></div><button type="button" id="a-inviter" hidden>Envoyer mon lien d’ami</button></section>
+<p class="amis" id="amis" hidden><a class="bouton" href="amis.html">Gérer mes amis</a></p>
 <div class="puces" id="periode"><button data-j="7" aria-pressed="true">7 derniers jours</button><button data-j="" aria-pressed="false">Depuis toujours</button></div>
 <p class="alerte" id="autre-compte" hidden>Les records gardés sur cet appareil sont liés à un autre compte : ils ne sont pas envoyés sur celui-ci.</p>
 <section class="carte"><h2 id="titre"></h2><p class="note" id="legende"></p><div id="liste"></div></section>
@@ -22,6 +22,7 @@
 const $=i=>document.getElementById(i), periode=$('periode'), liste=$('liste'), dialogue=$('catalogue-jeux');
 let jeu=new URLSearchParams(location.search).get('j'), jours=7, tour=0, mes={}, entreAmis=false, pseudo=null;
 const invitation=new URLSearchParams(location.search).get('ami');
+if(invitation)location.replace('amis.html?ami='+encodeURIComponent(invitation));
 if(!Object.hasOwn(JEUX,jeu)) jeu='';
 const RAYONS={arcade:'Arcade et adresse',course:'Courses et sauts',puzzle:'Casse-têtes',cartes:'Cartes',societe:'Société et plateau'};
 const plat=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -73,30 +74,13 @@ async function actualiser(){
   try{ $('autre-compte').hidden=await synchroniser(); if(api){const s=await api.rpc('mes_stats'); mes=s.data?.records||{}} }catch(e){}
   raccourcis(); montrer();
 }
-async function amis(){
-  $('amis').hidden=!entreAmis||!pseudo; if($('amis').hidden)return;
-  $('a-inviter').hidden=false;
-  const {data,error}=await sb.rpc('mes_amis');
-  if(error){$('a-info').textContent='Les amis ne sont pas encore disponibles.';return}
-  $('a-liste').replaceChildren(...data.map(a=>{const d=el('div','ami'), f=el('span'), x=el('button','','Retirer'); f.innerHTML=persoSVG(a.avatar,a.perso); x.type='button'; x.setAttribute('aria-label','Retirer '+a.pseudo);
-    x.onclick=async()=>{await sb.rpc('retirer_ami',{p_pseudo:a.pseudo}); $('a-info').textContent=a.pseudo+' n’est plus dans tes amis.'; amis(); montrer()};
-    d.append(f,el('b','',a.pseudo),el('small','','Niveau '+a.niveau),x); return d}));
-  if(!data.length&&!$('a-info').textContent)$('a-info').textContent='Ajoute un pseudo, ou envoie ton lien à un ami.';
-}
-async function ajouter(nom){
-  const {data,error}=await sb.rpc('ajouter_ami',{p_pseudo:nom});
-  $('a-info').textContent=error?(error.code==='P0001'?error.message[0].toUpperCase()+error.message.slice(1)+'.':'Les amis ne sont pas encore disponibles.'):data+' fait partie de tes amis.';
-  if(!error)$('a-pseudo').value=''; await amis(); montrer();
-}
+function amis(){ $('amis').hidden=!entreAmis||!pseudo; }
 function portee(oui){entreAmis=oui; $('portee').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',!!x.dataset.a===oui)); amis(); montrer()}
 $('portee').querySelectorAll('button').forEach(b=>b.onclick=()=>portee(!!b.dataset.a));
-$('f-ami').onsubmit=e=>{e.preventDefault(); ajouter($('a-pseudo').value)};
 $('f-signal').onsubmit=async e=>{e.preventDefault(); const {error}=await sb.rpc('signaler',{p_pseudo:$('s-pseudo').value});
   $('s-info').textContent=error?(error.code==='P0001'?error.message[0].toUpperCase()+error.message.slice(1)+'.':'Le signalement n’est pas encore disponible.'):'Merci, c’est noté.'; if(!error)$('s-pseudo').value=''};
-$('a-inviter').onclick=async()=>{const u=new URL('classements.html?ami='+encodeURIComponent(pseudo),location.href).href;
-  try{if(navigator.share)await navigator.share({title:'Playzo',text:'Ajoute-moi sur Playzo',url:u});else{await navigator.clipboard.writeText(u);$('a-info').textContent='Lien copié.'}}catch(e){}};
 raccourcis(); montrer(); actualiser();
-moi().then(r=>{pseudo=r.pseudo; $('signaler').hidden=!(sb&&pseudo); if(!sb)$('portee').hidden=true; if(invitation&&sb){portee(true); if(!pseudo){$('a-info').textContent='';return} $('a-pseudo').value=invitation; $('a-info').textContent='Touche Ajouter pour devenir amis avec '+invitation+'.'}});
+moi().then(r=>{pseudo=r.pseudo; $('signaler').hidden=!(sb&&pseudo); if(!sb)$('portee').hidden=true; amis(); });
 addEventListener('pageshow',e=>{if(e.persisted)actualiser()});
 })();
 </script></body></html>

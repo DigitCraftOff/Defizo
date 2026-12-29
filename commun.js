@@ -108,7 +108,8 @@ async function bourse() {
   const b = document.getElementById('bourse'); if (!b || !api) return;
   const { data: e, error } = await api.rpc('mon_etat');
   if (error || !e) return;
-  b.innerHTML = `<span role="button" tabindex="0" title="Jetons : comment ça marche">${ICONES.jeton}<b></b></span><span role="button" tabindex="0" title="Éclairs : comment ça marche">${ICONES.eclair}<b></b></span><a href="compte.html" aria-label="Mon compte">${avatarSVG(e.avatar, e.cadre, e.perso)}</a>`;
+  b.innerHTML = `<span role="button" tabindex="0" title="Jetons : comment ça marche">${ICONES.jeton}<b></b></span><span role="button" tabindex="0" title="Éclairs : comment ça marche">${ICONES.eclair}<b></b></span>${sb ? `<a href="amis.html" id="lien-amis" aria-label="Amis">${ICONES.amis}<em></em></a>` : ''}<a href="compte.html" aria-label="Mon compte">${avatarSVG(e.avatar, e.cadre, e.perso)}</a>`;
+  pastilleAmis();
   const [j, c] = b.querySelectorAll('b'); compter(j, avant.jetons ?? e.pieces, e.pieces); compter(c, avant.eclairs ?? e.eclairs, e.eclairs);
   avant.jetons = e.pieces; avant.eclairs = e.eclairs;
 }
@@ -254,3 +255,30 @@ addEventListener('click', ev => {
   const danses = ['saut', 'toupie', 'balance'], d = danses[c.dataset.tour = (+c.dataset.tour + 1 || 0) % 3];
   c.classList.remove(...danses); void c.offsetWidth; c.classList.add(d);
 });
+
+/* ---------- Amis : « je suis là », demandes et invitations ---------- */
+const enLigneDepuis = a => a.en_ligne ? 'En ligne' : a.vu == null ? 'Pas encore vu' : a.vu < 3600 ? `Vu il y a ${Math.max(2, Math.round(a.vu / 60))} min`
+  : a.vu < 86400 ? `Vu il y a ${Math.round(a.vu / 3600)} h` : `Vu il y a ${Math.round(a.vu / 86400)} j`;
+const codeSalon = () => Array.from(crypto.getRandomValues(new Uint8Array(5)), x => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x % 32]).join('');
+let demandes = 0;
+function pastilleAmis() {
+  const a = document.getElementById('lien-amis'); if (!a) return;
+  a.querySelector('em').textContent = demandes || ''; a.setAttribute('aria-label', demandes ? `Amis, ${demandes} demande${demandes > 1 ? 's' : ''}` : 'Amis');
+}
+function proposerPartie(i) {
+  if (document.getElementById('invite') || !JEUX[i.jeu] || !/^[A-Z0-9]{5}$/.test(i.code) || location.search.includes('code=' + i.code)) return;
+  const b = el('div', 'invite'); b.id = 'invite'; b.setAttribute('role', 'alertdialog');
+  const oui = el('button', 'plein', 'Jouer'), non = el('button', '', 'Plus tard'); oui.type = non.type = 'button';
+  const fini = () => sb.rpc('effacer_invitation', { p_pseudo:i.pseudo });
+  oui.onclick = async () => { await fini(); location.href = 'duel.html?' + new URLSearchParams({ j:i.jeu, code:i.code }); };
+  non.onclick = async () => { b.remove(); await fini(); };
+  b.append(el('p', '', `${i.pseudo} t’invite à une partie de ${JEUX[i.jeu].nom}.`), oui, non); document.body.append(b);
+}
+async function presence() {
+  if (!sb || document.hidden) return;
+  const { data:s } = await sb.auth.getSession(); if (!s.session) return;
+  const { data, error } = await sb.rpc('presence'); if (error || !data) return;
+  demandes = data.demandes; pastilleAmis();
+  if (data.invitations.length) proposerPartie(data.invitations[0]); else document.getElementById('invite')?.remove();
+}
+presence(); setInterval(presence, 30000); document.addEventListener('visibilitychange', presence);

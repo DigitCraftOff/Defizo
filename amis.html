@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Amis · Playzo</title><meta name="theme-color" content="#2a3bd6"><link rel="icon" href="icones/icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icones/180.png"><link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css"></head><body>
+<header class="haut"><div><a class="logo" href="index.html" data-logo aria-label="Playzo, accueil"></a><nav><a href="index.html" data-ic="jeux">Jeux</a><a href="defis.html" data-ic="cible">Défis</a><a href="boutique.html" data-ic="sac">Boutique</a><a href="classements.html" data-ic="coupe">Classements</a><a href="compte.html" data-ic="compte">Profil</a></nav><div class="bourse" id="bourse"></div></div></header>
+<main class="etroit"><h1>Mes amis</h1><p class="sous">Vois qui est là, et propose une partie.</p>
+<div id="a-corps" hidden>
+<section class="carte"><form id="f-ami" class="ligne-ami"><input id="a-pseudo" maxlength="20" placeholder="Pseudo de ton ami" aria-label="Pseudo de ton ami" autocomplete="off" required><button class="plein">Ajouter</button></form><p class="note" id="a-info" role="status"></p><button type="button" id="a-inviter">Envoyer mon lien d’ami</button></section>
+<section class="carte" id="a-demandes" hidden><h2>Ils veulent être tes amis</h2><div class="liste-amis" id="d-liste"></div></section>
+<section class="carte"><h2 id="a-titre">Tes amis</h2><div class="liste-amis" id="a-liste"></div></section>
+<p class="note">Ta présence et ta fiche ne sont visibles que par les joueurs que tu as acceptés.</p></div>
+<p class="vide" id="a-hors" hidden></p>
+<dialog id="fiche-ami" aria-labelledby="fa-nom"></dialog></main>
+<footer class="pied"><span data-logo></span><p>Des petits jeux faits maison.</p><a href="conditions.html">Conditions et confidentialité</a></footer>
+<nav class="onglets" aria-label="Navigation"><a href="index.html" data-ic="jeux">Jeux</a><a href="defis.html" data-ic="cible">Défis</a><a href="boutique.html" data-ic="sac">Boutique</a><a href="classements.html" data-ic="coupe">Classements</a><a href="compte.html" data-ic="compte">Profil</a></nav>
+<script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="catalogue.js"></script><script src="jeux.js"></script><script src="fiches.js"></script><script src="essai.js"></script><script src="marque.js"></script><script src="commun.js"></script>
+<script>
+(()=>{
+
+const $=i=>document.getElementById(i), fiche=$('fiche-ami'), invite=new URLSearchParams(location.search).get('ami'); let pseudo=null, liste=[];
+const phrase=e=>e?.code==='P0001'?e.message[0].toUpperCase()+e.message.slice(1)+'.':'Les amis ne sont pas encore disponibles.';
+const bouton=(t,c,f)=>{const b=el('button',c,t);b.type='button';b.onclick=f;return b};
+function ligne(a,...actions){const d=el('div','ligne'+(a.en_ligne?' la':'')), f=el('span','portrait'), t=el('div','qui'), s=el('div','actions');
+  f.innerHTML=persoSVG(a.avatar,a.perso); t.append(el('b','',a.pseudo),el('small','',a.mutuel===false?'En attente de sa réponse':a.mutuel?enLigneDepuis(a):'Niveau '+a.niveau)); s.append(...actions); d.append(f,t,s); return d}
+async function charger(){
+  const [m,d]=await Promise.all([sb.rpc('mes_amis'),sb.rpc('demandes_amis')]);
+  if(m.error||d.error){$('a-info').textContent=phrase(m.error||d.error);return}
+  liste=m.data;
+  $('a-demandes').hidden=!d.data.length;
+  $('d-liste').replaceChildren(...d.data.map(a=>ligne(a,bouton('Accepter','plein',()=>ajouter(a.pseudo)),bouton('Refuser','',async()=>{await sb.rpc('refuser_ami',{p_pseudo:a.pseudo}); charger()}))));
+  const ici=liste.filter(a=>a.en_ligne).length; $('a-titre').textContent=ici?`Tes amis, ${ici} en ligne`:'Tes amis';
+  $('a-liste').replaceChildren(...liste.map(a=>a.mutuel?ligne(a,...(a.en_ligne?[bouton('Jouer','plein',()=>proposer(a))]:[]),bouton('Fiche','',()=>ouvrir(a)))
+    :ligne(a,bouton('Annuler','',()=>retirer(a.pseudo)))));
+  if(!liste.length)$('a-liste').append(el('p','vide','Personne pour l’instant. Ajoute un pseudo ou envoie ton lien.'));
+}
+async function ajouter(nom){const {data,error}=await sb.rpc('ajouter_ami',{p_pseudo:nom});
+  if(error){$('a-info').textContent=phrase(error);return}
+  $('a-pseudo').value=''; await charger(); $('a-info').textContent=liste.find(a=>a.pseudo===data)?.mutuel?data+' fait partie de tes amis.':'Demande envoyée à '+data+'.'; presence()}
+async function retirer(nom){await sb.rpc('retirer_ami',{p_pseudo:nom}); $('a-info').textContent=''; fiche.close(); charger()}
+function tete(a){const h=el('div','d-tete'), t=el('h2','',a.pseudo); t.id='fa-nom'; h.append(t,bouton('Fermer','',()=>fiche.close())); return h}
+function proposer(a){
+  const jeux=el('div','choix-duel');
+  jeux.append(...DUELS.map(j=>bouton(JEUX[j].nom,'gros',async()=>{const code=codeSalon(), {error}=await sb.rpc('inviter',{p_pseudo:a.pseudo,p_jeu:j,p_code:code});
+    if(error){$('a-info').textContent=phrase(error);fiche.close();return}
+    try{sessionStorage.setItem('duel_hote_'+code,'1')}catch(e){} location.href='duel.html?'+new URLSearchParams({j,code})})));
+  fiche.replaceChildren(tete(a),el('p','','À quoi voulez-vous jouer ?'),jeux); if(!fiche.open)fiche.showModal();
+}
+async function ouvrir(a){
+  const {data:p,error}=await sb.rpc('profil_ami',{p_pseudo:a.pseudo}); if(error){$('a-info').textContent=phrase(error);return}
+  const zo=el('div','fa-zo'); zo.innerHTML=persoSVG(p.avatar,p.perso);
+  const infos=el('p','fa-infos'); infos.append(el('b','',p.titre||rangDe(p.niveau)),el('span','',`Niveau ${p.niveau}`),el('span',p.en_ligne?'la':'',enLigneDepuis(p)),
+    el('span','',`Sur Playzo depuis le ${new Date(p.depuis).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}`),
+    el('span','',`${duree(p.secondes)} de jeu, ${p.jeux} jeu${p.jeux>1?'x':''} essayé${p.jeux>1?'s':''}`));
+  const rec=el('div','fa-records');
+  for(const r of p.records){ if(!JEUX[r.jeu])continue; const l=el('a'), img=el('img'), moi=p.mes_records[r.jeu]; l.href='jouer.html?j='+r.jeu; img.src=vignetteJeu(r.jeu); img.alt='';
+    l.append(img,el('b','',JEUX[r.jeu].nom),el('span','',nombre(r.score)),el('small','',moi?`Toi : ${nombre(moi)}`:'Pas encore joué')); rec.append(l)}
+  if(!rec.children.length)rec.append(el('p','vide','Aucun record pour l’instant.'));
+  const bas=el('div','fa-actions'); if(p.en_ligne)bas.append(bouton('Jouer ensemble','plein gros',()=>proposer(p)));
+  bas.append(bouton('Retirer de mes amis','',()=>{if(confirm(`Retirer ${p.pseudo} de tes amis ?`))retirer(p.pseudo)}));
+  fiche.replaceChildren(tete(p),zo,infos,el('h3','','Ses records'),rec,bas); if(!fiche.open)fiche.showModal();
+}
+$('f-ami').onsubmit=e=>{e.preventDefault(); ajouter($('a-pseudo').value)};
+$('a-inviter').onclick=async()=>{const u=new URL('amis.html?ami='+encodeURIComponent(pseudo),location.href).href;
+  try{if(navigator.share)await navigator.share({title:'Playzo',text:'Ajoute-moi sur Playzo',url:u});else{await navigator.clipboard.writeText(u);$('a-info').textContent='Lien copié.'}}catch(e){}};
+moi().then(r=>{pseudo=r.pseudo; bourse();
+  if(!sb||!pseudo){const p=$('a-hors'); p.hidden=false; if(!sb){p.textContent='Les amis sont disponibles sur le site en ligne.';return}
+    const a=el('a','bouton plein','Me connecter'); a.href='compte.html'; p.textContent='Connecte-toi et choisis un pseudo pour avoir des amis. '; p.append(a); return}
+  $('a-corps').hidden=false; charger(); if(invite){$('a-pseudo').value=invite; $('a-info').textContent='Touche Ajouter pour devenir amis avec '+invite+'.'}
+  setInterval(()=>{if(!document.hidden&&!fiche.open)charger()},30000)});
+})();
+</script></body></html>

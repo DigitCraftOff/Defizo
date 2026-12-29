@@ -72,6 +72,10 @@
   function appliquer(s, siege, coup) {
     const R = { morpion:R_MORPION, alignes:R_ALIGNES, dames:R_DAMES }[jeu];
     if (fin(s) || !coup) return null;
+    const dans = (v, max) => Number.isInteger(v) && v >= 0 && v < max;
+    if (jeu === 'morpion' && !dans(coup.index, 9)) return null;
+    if (jeu === 'alignes' && !dans(coup.col, 7)) return null;
+    if (jeu === 'dames' && !R_DAMES.legalMoves(s.board, siege === 'A' ? 'human' : 'ai').some(m => JSON.stringify([m.from, m.path]) === JSON.stringify([coup.from, coup.path]))) return null;
     let n;
     try { n = R.jouer(s, jeu === 'dames' ? { type:'move', seat:siege, from:coup.from, path:coup.path } : { type:'play', seat:siege, index:coup.index, col:coup.col }); } catch (e) { return null; }
     if (n === s) return null;
@@ -90,12 +94,27 @@
     return s.calme >= 50 ? 'nul' : null;   // 25 coups de dames chacun sans prise : match nul
   }
 
+  // L’invité ne croit pas l’hôte sur parole : chaque état reçu doit découler des règles et du précédent.
+  function honnete(avant, p, mien) {
+    const pareil = (a, b) => JSON.stringify(a) === JSON.stringify(b), manche = p.manche;
+    if (!Number.isInteger(manche) || !Array.isArray(p.scores) || !p.s) return false;
+    if (!avant || !pareil(avant.ids, p.ids) || p.v < avant.v && manche === 0) return manche === 0 && pareil(p.scores, [0, 0]) && pareil(p.s, neuve(0));
+    if (manche === avant.manche + 1) return !!fin(avant.s) && pareil(p.scores, avant.scores) && pareil(p.s, neuve(manche));
+    if (manche !== avant.manche) return false;
+    if (pareil(p.s, avant.s)) return pareil(p.scores, avant.scores);
+    const siege = avant.s.turn, n = p.coup && appliquer(avant.s, siege, p.coup);
+    if (!n || !pareil(n, p.s) || siege === 'B' && !pareil(p.coup, mien)) return false;
+    const g = fin(n);
+    return pareil(p.scores, [avant.scores[0] + (g === 'A'), avant.scores[1] + (g === 'B')]);
+  }
+
   async function salon(code, hote, enLigne = false) {
     await fermer(); adresse(enLigne ? { mode:'ligne' } : { code });
     if (hote) garde('duel_hote_' + code, '1');
     const memoire = 'duel_' + jeu + '_' + code;
     let partie = null;   // { v, manche, ids:[hôte, invité], scores:[0,0], s, gens:{id:profil} }
-    if (hote) try { partie = JSON.parse(garde(memoire)); } catch (e) {}
+    try { partie = JSON.parse(garde(memoire)); } catch (e) {}   // les deux côtés s’en souviennent après un rechargement
+    let envoye = null; try { envoye = JSON.parse(garde(memoire + '_coup')); } catch (e) {}
     let la = new Set(), choix = null;
 
     const attendre = () => {
@@ -106,7 +125,14 @@
         const partager = bouton('Envoyer le lien à un ami', 'plein gros', async () => {
           try { if (navigator.share) await navigator.share({ title:'Playzo', text:`Une partie de ${info.nom} ? Code ${code}`, url:lien }); else { await navigator.clipboard.writeText(lien); partager.textContent = 'Lien copié'; } } catch (e) {}
         });
-        bloc.append(el('h2', '', 'Ton salon est ouvert'), el('p', '', 'Donne ce code à ton ami :'), el('p', 'code', code), partager, el('p', 'note', 'La partie commence dès qu’il arrive.'));
+        const amis = el('div', 'amis-salon');
+        bloc.append(el('h2', '', 'Ton salon est ouvert'), el('p', '', 'Donne ce code à ton ami :'), el('p', 'code', code), partager, amis, el('p', 'note', 'La partie commence dès qu’il arrive.'));
+        sb.auth.getSession().then(({ data:s }) => s.session && sb.rpc('mes_amis')).then(r => {
+          for (const a of (r && r.data) || []) if (a.en_ligne) {
+            const b = bouton('Inviter ' + a.pseudo, 'gros', async () => { b.disabled = true; const { error } = await sb.rpc('inviter', { p_pseudo:a.pseudo, p_jeu:jeu, p_code:code }); b.textContent = error ? 'Invitation impossible' : a.pseudo + ' est invité'; });
+            amis.append(b);
+          }
+        });
       } else bloc.append(el('h2', '', 'Salon ' + code), el('p', '', 'Connexion au salon…'));
       bloc.append(bouton('Annuler', '', () => accueil())); ecran(bloc);
     };
@@ -118,10 +144,10 @@
     function agir(siege, action) {   // côté hôte seulement
       if (action.revanche) { if (fin(partie.s)) { partie.manche++; partie.s = neuve(partie.manche); diffuser(); } return; }
       const n = appliquer(partie.s, siege, action.coup); if (!n) return;
-      partie.s = n; const g = fin(n); if (g === 'A') partie.scores[0]++; if (g === 'B') partie.scores[1]++;
+      partie.s = n; partie.coup = action.coup; const g = fin(n); if (g === 'A') partie.scores[0]++; if (g === 'B') partie.scores[1]++;
       diffuser();
     }
-    const demander = action => { if (hote) agir('A', action); else emettre('action', { id:moiId, ...action }); };
+    const demander = action => { if (hote) return agir('A', action); if (action.coup) { envoye = action.coup; garde(memoire + '_coup', JSON.stringify(envoye)); } emettre('action', { id:moiId, ...action }); };
 
     function presence() {
       if (canal !== c) return;
@@ -141,8 +167,9 @@
       .on('broadcast', { event:'etat' }, ({ payload:p }) => {
         if (hote || !p?.ids) return;
         if (!p.ids.includes(moiId)) { if (!partie) accueil('Ce salon est déjà complet.'); return; }
-        if (partie && p.v < partie.v && p.ids[0] === partie.ids[0]) return;
-        partie = p; dessiner();
+        if (partie && p.v < partie.v && p.ids[0] === partie.ids[0] && p.manche > 0) return;
+        if (!honnete(partie, p, envoye)) { garde(memoire, 'null'); accueil('Partie arrêtée : les coups reçus ne respectent pas les règles.'); return; }
+        partie = p; garde(memoire, JSON.stringify(p)); dessiner();
       })
       .subscribe(s => {
         if (canal !== c) return;

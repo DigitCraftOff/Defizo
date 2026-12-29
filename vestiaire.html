@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vestiaire · Playzo</title><meta name="theme-color" content="#2a3bd6"><link rel="icon" href="icones/icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icones/180.png"><link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css"></head><body>
+<header class="haut"><div><a class="logo" href="index.html" data-logo aria-label="Playzo, accueil"></a><nav><a href="index.html" data-ic="jeux">Jeux</a><a href="defis.html" data-ic="cible">Défis</a><a href="boutique.html" data-ic="sac">Boutique</a><a href="classements.html" data-ic="coupe">Classements</a><a href="compte.html" data-ic="compte">Profil</a></nav><div class="bourse" id="bourse"></div></div></header>
+<main class="etroit"><h1>Vestiaire</h1><p class="sous" id="etat">Chargement…</p><div id="contenu" hidden>
+<section class="joueur garde-robe" id="joueur" aria-label="Ton personnage"><span id="j-av"></span><div><strong id="j-nom"></strong><span id="j-titre"></span><small id="j-niveau"></small></div><a class="bouton" id="vers" href="boutique.html">La boutique</a></section>
+<div class="essayage" id="essayage" hidden><span id="e-av"></span><div><b id="e-nom"></b><small id="e-info"></small></div><button id="e-action"></button></div>
+<section id="legendes" aria-labelledby="t-leg"><h2 id="t-leg">Les légendaires</h2><p>Des skins animés et des montures rares, à gagner en jouant.</p><div class="rail-leg" id="rail-leg"></div></section><div class="puces" id="ensembles"></div><div class="puces" id="onglets-b" role="tablist"></div><p class="note" id="collection"></p>
+<div class="grille-b" id="rayon"></div>
+<p class="note" style="margin-top:20px">Les jetons se gagnent en jouant et ne s’achètent pas. Les articles payés par carte sont décoratifs : ils ne donnent aucun avantage dans les classements.</p></div>
+<div class="feuille" id="feuille" hidden><form><h2 id="p-nom"></h2><p id="p-prix"></p><p class="note" id="p-info"></p>
+<label class="case" id="p-case"><input type="checkbox" id="p-accord" required><span>Je veux l’article tout de suite et je renonce à mon droit de rétractation. J’ai 18 ans, ou l’accord d’un parent.</span></label>
+<button class="plein gros" id="p-payer">Payer par carte</button><button type="button" id="p-fermer">Fermer</button></form></div></main>
+<footer class="pied"><span data-logo></span><p>Des petits jeux faits maison.</p><a href="conditions.html">Conditions et confidentialité</a></footer>
+<nav class="onglets" aria-label="Navigation"><a href="index.html" data-ic="jeux">Jeux</a><a href="defis.html" data-ic="cible">Défis</a><a href="boutique.html" data-ic="sac">Boutique</a><a href="classements.html" data-ic="coupe">Classements</a><a href="compte.html" data-ic="compte">Profil</a></nav>
+<script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="catalogue.js"></script><script src="jeux.js"></script><script src="fiches.js"></script><script src="essai.js"></script><script src="marque.js"></script><script src="commun.js"></script>
+<script>
+(()=>{
+const VESTIAIRE=true;
+
+const $=i=>document.getElementById(i);
+const RAYONS={avatar:'Personnages',tete:'Expressions',dos:'Dos',cou:'Cou',pelage:'Pelages',costume:'Costumes',monture:'Montures',visage:'Visage',tenue:'Hauts',bas:'Bas',chaussures:'Chaussures',chapeau:'Chapeaux',lunettes:'Lunettes',objet:'Objets',compagnon:'Compagnons',aura:'Effets',pack:'Packs',cadre:'Cadres',fond:'Fonds',couleur:'Couleurs',titre:'Titres',recharge:'Éclairs'};
+const THEMES={p_fondateur:['or','Le premier pack de Playzo'],p_cosmos:['nuit','La tête dans les étoiles'],p_feerie:['arcenciel','Licorne et petits cœurs'],p_depart:['damier','Pour bien commencer, en jetons']};
+const paiement=!!(sb&&window.PLAYZO?.paiement);
+let rayon=new URLSearchParams(location.search).get('r'); if(!Object.hasOwn(RAYONS,rayon||''))rayon=VESTIAIRE?'costume':'avatar';
+let cible=new URLSearchParams(location.search).get('o'), invite_=false;
+if(window.VISE&&!VESTIAIRE){[rayon,cible]=window.VISE; window.VISE=null} let essai=null, E=null, occupe=false, neuf=true, essaye='';
+const retour=new URLSearchParams(location.search).get('paiement');
+if(VESTIAIRE){ $('contenu').classList.add('vestiaire'); $('legendes').hidden=true; }
+for(const [k,n] of Object.entries(RAYONS)){const b=el('button','',n);b.dataset.r=k;b.setAttribute('role','tab');b.onclick=()=>{rayon=k;essai=null;neuf=true;dessiner()};$('onglets-b').append(b)}
+habiller($('onglets-b'));
+// Deux niveaux d’onglets : la grande famille, puis le rayon.
+const ENSEMBLES={Personnage:['avatar','tete','visage','pelage'],Habits:['costume','tenue','bas','chaussures'],Accessoires:['chapeau','lunettes','cou','dos','objet'],Aventure:['monture','compagnon','aura'],Profil:['cadre','fond','couleur','titre','pack','recharge']};
+const ensemble=()=>Object.keys(ENSEMBLES).find(k=>ENSEMBLES[k].includes(rayon));
+if(VESTIAIRE){ delete ENSEMBLES.Profil; if(!ensemble())rayon='costume'; }
+for(const [n,l] of Object.entries(ENSEMBLES)){const b=el('button','',n);b.type='button';b.onclick=()=>{rayon=l[0];essai=null;neuf=true;dessiner()};$('ensembles').append(b)}
+const VISAGE={peau:'Couleur de peau',coiffure:'Coiffure',teinte:'Couleur des cheveux'};
+// Une créature peut rester pattes nues : pantalon et chaussures s’enlèvent.
+const fixe=o=>o.type==='avatar'||o.type in DEFAUTS&&!(CORPS[E.avatar]&&(o.type==='bas'||o.type==='chaussures'));
+const EXPR={yeux:'Les yeux',bouche:'La bouche'}, GROUPES={visage:VISAGE,tete:EXPR};
+const porte=o=>porteur(o,E.avatar)!==E.avatar?false:PERSO.includes(o.type)?(E.perso?.[o.type]||(fixe(o)?DEFAUTS[o.type]:''))===o.valeur&&(!(o.type in VISAGE)||E.avatar==='perso'):E[o.type]===o.valeur, aMoi=o=>o.type==='pack'?o.valeur.split(',').every(i=>E.possede.includes(i)):E.possede.includes(o.id);
+const rarete=o=>o.type==='tenue'&&COSTUMES[o.valeur]?.leg||o.type==='monture'&&o.prix>=8000?'mythique legende':o.cents?'or':o.prix>=2000||o.niveau>=14?'legende':o.prix>=800||o.niveau>=7?'epique':o.prix>=350||o.niveau>=4?'rare':'';
+const sur=(o,a)=>porteur(o,a)!==a?'zo':o.type in VISAGE?'perso':o.type==='yeux'&&!aLesYeux(a)||o.type==='bouche'&&!aLaBouche(a)?'zo':o.type==='pelage'&&!recolorable(a)?'zo':a;
+function carte(){
+  const lot=essai&&essai.type==='pack'?essai.valeur.split(',').map(i=>E.boutique.find(o=>o.id===i)):essai?[essai]:[];
+  const v={avatar:E.avatar,cadre:E.cadre,fond:E.fond,couleur:E.couleur,titre:E.titre}, habits={...E.perso};
+  for(const o of lot) if(PERSO.includes(o.type)){ habits[o.type]=o.valeur; v.avatar=sur(o,v.avatar); } else if(o.type in v) v[o.type]=o.valeur;
+  $('joueur').className='joueur garde-robe fond-'+(v.fond||'bleu');
+  $('j-av').innerHTML=persoSVG(v.avatar,habits)+avatarSVG(v.avatar,v.cadre,habits);
+  $('j-nom').textContent=E.pseudo; $('j-nom').style.color=v.couleur||''; $('j-nom').classList.toggle('colore',!!v.couleur);
+  $('j-titre').textContent=v.titre||''; $('j-niveau').textContent=`Niveau ${E.niveau}, ${rangDe(E.niveau)}`;
+  const cle=JSON.stringify([v,habits]); if(essaye&&cle!==essaye&&!calme()){const c=$('joueur');void c.offsetWidth;c.classList.add('change')} essaye=cle;
+}
+// Ce qu'on peut faire avec l'article essayé.
+function action(o){
+  const b=$('e-action'); b.disabled=false; b.className=''; delete b.dataset.sur;
+  $('essayage').hidden=!o; if(!o)return;
+  $('e-av').innerHTML=o.type==='avatar'?persoSVG(o.valeur,E.perso):PERSO.includes(o.type)?persoSVG(sur(o,E.avatar),{...E.perso,[o.type]:o.valeur}):$('j-av').lastElementChild.outerHTML; $('e-nom').textContent=o.nom;
+  const info=t=>$('e-info').textContent=t;
+  if(o.type!=='recharge'&&aMoi(o)){
+    if(o.type==='pack'){info('Tout le pack est à toi.');b.textContent='Obtenu';b.disabled=true}
+    else if(porte(o)){info('Tu le portes.');b.textContent=fixe(o)?'Porté':'Retirer';b.disabled=fixe(o);b.onclick=()=>agir('equiper',{p_objet:o.id,p_retirer:true})}
+    else{info(o.type in VISAGE&&E.avatar!=='perso'?'Ton visage remplacera ta tête actuelle.':o.type==='yeux'&&!aLesYeux(E.avatar)||o.type==='bouche'&&!aLaBouche(E.avatar)?'Cette tête garde la sienne : essaie avec la patate.':o.type==='pelage'&&!recolorable(E.avatar)?'Prends la patate ou un animal coloré pour le voir.':'Dans ta collection.');b.textContent='Porter';b.className='plein';b.onclick=()=>agir('equiper',{p_objet:o.id})}
+  }else if(o.cents===-2){info(A_GAGNER[o.id]||'À gagner en jouant.');b.textContent='À gagner';b.disabled=true}
+  else if(o.cents===-1){info('Seulement dans le Pack Fondateur.');b.textContent='Voir le pack';b.onclick=()=>{rayon='pack';essai=E.boutique.find(x=>x.type==='pack'&&x.valeur.split(',').includes(o.id));neuf=true;dessiner()}}
+  else if(o.cents>0){info(o.type==='pack'?'Les '+o.valeur.split(',').length+' objets, pour toujours.':'Payé par carte, une seule fois.');b.textContent=euros(o.cents);b.className='plein';b.onclick=()=>payer(o)}
+  else if(E.niveau<o.niveau){info(o.prix?`Se débloque au niveau ${o.niveau}.`:`Offert au niveau ${o.niveau}.`);b.textContent='Niveau '+o.niveau;b.disabled=true}
+  else{
+    info(E.pieces<o.prix?`Il te manque ${nombre(o.prix-E.pieces)} jetons.`:o.type==='recharge'?'XP et jetons doublés.':'Tu l’essaies.');
+    b.textContent=o.prix+' jetons';b.className='plein';b.disabled=E.pieces<o.prix||(o.type==='recharge'&&E.eclairs>=50);
+    b.onclick=()=>{if(b.dataset.sur){agir('acheter',{p_objet:o.id});return}b.dataset.sur=1;b.textContent='Confirmer ?'};
+  }
+}
+const trouve=i=>E.boutique.find(o=>o.id===i);
+const prix=o=>{const p=el('span','prix');
+  if(o.type!=='recharge'&&aMoi(o)){p.innerHTML=ICONES.coche;p.append(porte(o)?'Porté':'À toi')}
+  else if(o.cents===-1)p.textContent='En pack';
+  else if(o.cents===-2)p.textContent='À gagner';
+  else if(o.cents>0)p.textContent=euros(o.cents);
+  else if(E.niveau<o.niveau)p.textContent='Niveau '+o.niveau;
+  else{p.innerHTML=ICONES.jeton;p.append(nombre(o.prix))}
+  return p};
+// Un pack : son décor, ce qu'il contient, son prix.
+function vitrine(o){
+  const lot=o.valeur.split(',').map(trouve), [theme,phrase]=THEMES[o.id], un=t=>lot.find(x=>x.type===t);
+  const a=el('button','pack-v fond-'+theme+(essai?.id===o.id?' choisi':'')), sc=el('span','scene'), av=el('span','vedette');
+  av.innerHTML=avatarSVG(un('avatar').valeur,un('cadre')?.valeur); sc.append(av);
+  if(un('fond')){const f=el('span','flotte f1');f.innerHTML=vignette(un('fond'));sc.append(f)}
+  if(un('cadre')){const c=el('span','flotte f2');c.innerHTML=vignette(un('cadre'));sc.append(c)}
+  if(un('titre'))sc.append(el('span','flotte ruban',un('titre').valeur));
+  const bas=el('span','bas'), t=el('span','noms'), liste=el('span','contient');
+  t.append(el('b','',o.nom),el('small','',phrase)); liste.append(...lot.map(x=>el('i','',x.nom)));
+  const p=prix(o); p.classList.add('etiquette'); bas.append(t,p,liste); a.append(sc,bas);
+  a.setAttribute('aria-pressed',essai?.id===o.id); a.onclick=()=>{essai=o;dessiner()}; return a;
+}
+const CADENAS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><rect x="5" y="10" width="14" height="11" rx="3" fill="currentColor"/></svg>';
+function article(o){
+  const ferme=VESTIAIRE&&!aMoi(o), mis=VESTIAIRE&&!ferme&&porte(o);
+  const a=el('button','article '+rarete(o)+(essai?.id===o.id||mis?' choisi':'')+(ferme?' ferme':'')), v=el('span','apercu');
+  v.innerHTML=vignette(o,E.avatar);
+  a.append(v,el('b','',o.nom),prix(o)); a.setAttribute('aria-pressed',essai?.id===o.id||mis);
+  if(ferme){const c=el('span','cadenas'); c.innerHTML=CADENAS; a.append(c); a.setAttribute('aria-label',o.nom+', verrouillé, voir en boutique')}
+  a.onclick=VESTIAIRE?()=>enfiler(o):()=>{essai=o;dessiner()}; return a;
+}
+// Au vestiaire : ce qui est à toi s’enfile d’un toucher, le reste t’emmène à la boutique.
+async function enfiler(o){
+  if(!aMoi(o)){ if(window.APERCU){window.VISE=[rayon,o.id];aller('boutique.html')} else location.href=invite_?'compte.html':'boutique.html?r='+rayon+'&o='+o.id; return }
+  const mis=porte(o); if(mis&&fixe(o))return;
+  essai=o; await agir('equiper',{p_objet:o.id,p_retirer:mis}); essai=null; dessiner();
+}
+// Ce qu’on vise sur la durée : chaque légendaire montre où tu en es.
+const LEGENDES=['v_solaire','m_phenix','v_galaxie','m_baleine','v_givre','v_cyber','v_ombre','m_dragonor'];
+function legendes(){
+  $('rail-leg').replaceChildren(...LEGENDES.map(trouve).filter(Boolean).map(o=>{
+    const b=el('button','legende-v'+(essai?.id===o.id?' choisi':'')), v=el('span','scene'), jauge=el('span','jauge'), barre=el('i');
+    v.innerHTML=persoSVG(porteur(o,E.avatar),{[o.type]:o.valeur});
+    const part=aMoi(o)?1:Math.min(1,(Math.min(1,E.niveau/o.niveau)+Math.min(1,E.pieces/o.prix))/2);
+    barre.style.width=Math.round(part*100)+'%'; jauge.append(barre);
+    b.append(v,el('b','',o.nom),el('small','',aMoi(o)?'À toi':E.niveau<o.niveau?`Niveau ${o.niveau} et ${nombre(o.prix)} jetons`:`${nombre(o.prix)} jetons`),jauge);
+    b.onclick=()=>{rayon=o.type==='monture'?'monture':'costume';essai=o;neuf=true;dessiner();$('joueur').scrollIntoView({behavior:calme()?'auto':'smooth',block:'start'})};
+    return b}));
+}
+function dessiner(){
+  const fam=ensemble(); $('ensembles').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===fam));
+  $('onglets-b').querySelectorAll('button').forEach(b=>b.hidden=!ENSEMBLES[fam].includes(b.dataset.r));
+  $('onglets-b').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.r===rayon);b.setAttribute('aria-selected',b.dataset.r===rayon)});
+  const dans=o=>GROUPES[rayon]?o.type in GROUPES[rayon]:rayon==='costume'?o.type==='tenue'&&o.valeur in COSTUMES:rayon==='tenue'?o.type==='tenue'&&!(o.valeur in COSTUMES):o.type===rayon;
+  const liste=E.boutique.filter(dans), tous=E.boutique.filter(o=>!['recharge','pack'].includes(o.type));
+  if(rayon==='pack') liste.sort((a,b)=>b.cents-a.cents);
+  if(rayon==='avatar') liste.sort((a,b)=>(b.valeur==='zo')-(a.valeur==='zo'));
+  if(rayon==='avatar') {} else if(['dos','cou','pelage','costume','monture','aura','bas','chaussures'].includes(rayon)) liste.sort((a,b)=>a.niveau-b.niveau||a.prix-b.prix);
+  $('collection').textContent=rayon==='pack'?(paiement?'Les paiements par carte se font sur la page sécurisée de Stripe.':'Le paiement par carte n’est pas encore ouvert. Tu peux déjà essayer les packs.'):`Ta collection : ${tous.filter(aMoi).length} sur ${tous.length}`;
+  const r=$('rayon'); r.className=rayon==='pack'?'packs':'grille-b';
+  if(VESTIAIRE){ liste.sort((a,b)=>aMoi(b)-aMoi(a));
+    $('collection').textContent=`${RAYONS[rayon]} : ${liste.filter(aMoi).length} sur ${liste.length} débloqués. En tout, ${tous.filter(o=>!['cadre','fond','couleur','titre'].includes(o.type)&&aMoi(o)).length} sur ${tous.filter(o=>!['cadre','fond','couleur','titre'].includes(o.type)).length}.`; }
+  r.replaceChildren(...GROUPES[rayon]?Object.entries(GROUPES[rayon]).flatMap(([t,n])=>[el('h3','groupe',n),...liste.filter(o=>o.type===t).map(article)]):liste.map(rayon==='pack'?vitrine:article));
+  if(neuf){entree(r.children);neuf=false}
+  carte(); action(VESTIAIRE?null:essai); if(!VESTIAIRE)legendes();
+}
+async function montrer(){
+  let e=api&&(await api.rpc('mon_etat')).data;
+  // pas encore de compte : le vestiaire se visite quand même, tout sous cadenas sauf la tenue choisie
+  invite_=!e; if(!e&&VESTIAIRE){ const d=CATALOGUE.find(o=>o.id===lireDepart()); e={pseudo:'Ton Zo',avatar:'zo',perso:d?{tenue:d.valeur}:{},possede:['a_zo',...(d?[d.id]:[])],boutique:CATALOGUE,niveau:1,pieces:0}; }
+  if(!e){$('contenu').hidden=true;$('etat').innerHTML='Connecte-toi et choisis un pseudo dans <a href="compte.html">Compte</a> pour ouvrir ta boutique.';return}
+  E=e; $('contenu').hidden=false;
+  if(VESTIAIRE)$('etat').innerHTML=invite_?'<a href="compte.html">Crée ton compte</a> pour débloquer et porter tout ça.':'Touche un article pour le porter. Un cadenas t’emmène à la boutique.';
+  else $('etat').textContent=retour==='ok'?'Merci ! Ton achat arrive dans ta collection (quelques secondes).':retour==='annule'?'Paiement annulé, rien n’a été débité.':'Touche un article pour l’essayer sur ton personnage.';
+  if(essai) essai=E.boutique.find(o=>o.id===essai.id);
+  // arrivé depuis le vestiaire : l’article visé est déjà à l’essai
+  const vise=cible&&E.boutique.find(o=>o.id===cible); cible=null; if(vise)essai=vise;
+  dessiner();
+  if(vise)$('joueur').scrollIntoView({block:'start'});
+}
+function payer(o){
+  $('feuille').hidden=false; $('p-nom').textContent=o.nom; $('p-prix').textContent=euros(o.cents); $('p-accord').checked=false;
+  $('p-case').hidden=$('p-payer').hidden=!paiement; $('p-accord').required=paiement;
+  $('p-info').textContent=paiement?'Ta carte est saisie chez Stripe. Playzo ne la voit jamais.':'Le paiement par carte n’est pas encore activé. Rien ne peut être débité.';
+  $('feuille').querySelector('form').onsubmit=async ev=>{ev.preventDefault(); if(!paiement)return;
+    $('p-payer').disabled=true; $('p-info').textContent='Ouverture de la page de paiement…';
+    try{const {data}=await sb.auth.getSession();
+      const r=await fetch('api/paiement',{method:'POST',headers:{authorization:'Bearer '+data.session.access_token,'content-type':'application/json'},body:JSON.stringify({article:o.id,accord:$('p-accord').checked})});
+      const j=await r.json(); if(j.url){location.href=j.url;return} $('p-info').textContent=j.erreur||'Le paiement est indisponible.';
+    }catch(x){$('p-info').textContent='Le paiement est indisponible pour le moment.'}
+    $('p-payer').disabled=false};
+}
+$('p-fermer').onclick=()=>$('feuille').hidden=true;
+async function agir(nom,args){
+  if(occupe)return; occupe=true;
+  const {error}=await api.rpc(nom,args);
+  // costume enfilé alors qu’on est en patate : on repasse sur Zo
+  const mis=essai&&porteur(essai,E.avatar)!==E.avatar&&(nom==='acheter'||nom==='equiper'&&!args.p_retirer);
+  if(!error&&nom==='equiper'&&!args.p_retirer&&essai&&essai.type in VISAGE&&E.avatar!=='perso') await api.rpc('equiper',{p_objet:'a_perso'});
+  if(error)fete('Impossible',[error.message+'.'],'salut');
+  else if(nom==='acheter'){ for(const i of essai.type==='pack'?essai.valeur.split(','):essai.type==='recharge'?[]:essai.type in VISAGE?[essai.id,'a_perso']:[essai.id]) await api.rpc('equiper',{p_objet:i}); fete('C’est à toi',[essai.nom],'coupe') }
+  if(!error&&mis) await api.rpc('equiper',{p_objet:'a_zo'});
+  await montrer(); await bourse(); occupe=false;
+}
+montrer(); if(retour==='ok') setTimeout(()=>{montrer();bourse()},4000);
+})();
+</script></body></html>

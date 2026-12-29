@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="style.css"></head><body>
 <header class="haut"><div><a class="logo" href="index.html" data-logo aria-label="Playzo, accueil"></a><nav><a href="index.html" data-ic="jeux">Jeux</a><a href="defis.html" data-ic="cible">Défis</a><a href="boutique.html" data-ic="sac" aria-current=page>Boutique</a><a href="classements.html" data-ic="coupe">Classements</a><a href="compte.html" data-ic="compte">Profil</a></nav><div class="bourse" id="bourse"></div></div></header>
 <main class="etroit"><h1>Boutique</h1><p class="sous" id="etat">Chargement…</p><div id="contenu" hidden>
-<section class="joueur garde-robe" id="joueur" aria-label="Ton personnage"><span id="j-av"></span><div><strong id="j-nom"></strong><span id="j-titre"></span><small id="j-niveau"></small></div></section>
+<section class="joueur garde-robe" id="joueur" aria-label="Ton personnage"><span id="j-av"></span><div><strong id="j-nom"></strong><span id="j-titre"></span><small id="j-niveau"></small></div><a class="bouton" id="vers" href="vestiaire.html">Mon vestiaire</a></section>
 <div class="essayage" id="essayage" hidden><span id="e-av"></span><div><b id="e-nom"></b><small id="e-info"></small></div><button id="e-action"></button></div>
 <section id="legendes" aria-labelledby="t-leg"><h2 id="t-leg">Les légendaires</h2><p>Des skins animés et des montures rares, à gagner en jouant.</p><div class="rail-leg" id="rail-leg"></div></section><div class="puces" id="ensembles"></div><div class="puces" id="onglets-b" role="tablist"></div><p class="note" id="collection"></p>
 <div class="grille-b" id="rayon"></div>
@@ -17,18 +17,23 @@
 <script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="catalogue.js"></script><script src="jeux.js"></script><script src="fiches.js"></script><script src="essai.js"></script><script src="marque.js"></script><script src="commun.js"></script>
 <script>
 (()=>{
+const VESTIAIRE=false;
 
 const $=i=>document.getElementById(i);
 const RAYONS={avatar:'Personnages',tete:'Expressions',dos:'Dos',cou:'Cou',pelage:'Pelages',costume:'Costumes',monture:'Montures',visage:'Visage',tenue:'Hauts',bas:'Bas',chaussures:'Chaussures',chapeau:'Chapeaux',lunettes:'Lunettes',objet:'Objets',compagnon:'Compagnons',aura:'Effets',pack:'Packs',cadre:'Cadres',fond:'Fonds',couleur:'Couleurs',titre:'Titres',recharge:'Éclairs'};
 const THEMES={p_fondateur:['or','Le premier pack de Playzo'],p_cosmos:['nuit','La tête dans les étoiles'],p_feerie:['arcenciel','Licorne et petits cœurs'],p_depart:['damier','Pour bien commencer, en jetons']};
 const paiement=!!(sb&&window.PLAYZO?.paiement);
-let rayon=new URLSearchParams(location.search).get('r'); if(!Object.hasOwn(RAYONS,rayon||''))rayon='avatar'; let essai=null, E=null, occupe=false, neuf=true, essaye='';
+let rayon=new URLSearchParams(location.search).get('r'); if(!Object.hasOwn(RAYONS,rayon||''))rayon=VESTIAIRE?'costume':'avatar';
+let cible=new URLSearchParams(location.search).get('o'), invite_=false;
+if(window.VISE&&!VESTIAIRE){[rayon,cible]=window.VISE; window.VISE=null} let essai=null, E=null, occupe=false, neuf=true, essaye='';
 const retour=new URLSearchParams(location.search).get('paiement');
+if(VESTIAIRE){ $('contenu').classList.add('vestiaire'); $('legendes').hidden=true; }
 for(const [k,n] of Object.entries(RAYONS)){const b=el('button','',n);b.dataset.r=k;b.setAttribute('role','tab');b.onclick=()=>{rayon=k;essai=null;neuf=true;dessiner()};$('onglets-b').append(b)}
 habiller($('onglets-b'));
 // Deux niveaux d’onglets : la grande famille, puis le rayon.
 const ENSEMBLES={Personnage:['avatar','tete','visage','pelage'],Habits:['costume','tenue','bas','chaussures'],Accessoires:['chapeau','lunettes','cou','dos','objet'],Aventure:['monture','compagnon','aura'],Profil:['cadre','fond','couleur','titre','pack','recharge']};
 const ensemble=()=>Object.keys(ENSEMBLES).find(k=>ENSEMBLES[k].includes(rayon));
+if(VESTIAIRE){ delete ENSEMBLES.Profil; if(!ensemble())rayon='costume'; }
 for(const [n,l] of Object.entries(ENSEMBLES)){const b=el('button','',n);b.type='button';b.onclick=()=>{rayon=l[0];essai=null;neuf=true;dessiner()};$('ensembles').append(b)}
 const VISAGE={peau:'Couleur de peau',coiffure:'Coiffure',teinte:'Couleur des cheveux'};
 // Une créature peut rester pattes nues : pantalon et chaussures s’enlèvent.
@@ -89,11 +94,20 @@ function vitrine(o){
   const p=prix(o); p.classList.add('etiquette'); bas.append(t,p,liste); a.append(sc,bas);
   a.setAttribute('aria-pressed',essai?.id===o.id); a.onclick=()=>{essai=o;dessiner()}; return a;
 }
+const CADENAS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><rect x="5" y="10" width="14" height="11" rx="3" fill="currentColor"/></svg>';
 function article(o){
-  const a=el('button','article '+rarete(o)+(essai?.id===o.id?' choisi':'')), v=el('span','apercu');
+  const ferme=VESTIAIRE&&!aMoi(o), mis=VESTIAIRE&&!ferme&&porte(o);
+  const a=el('button','article '+rarete(o)+(essai?.id===o.id||mis?' choisi':'')+(ferme?' ferme':'')), v=el('span','apercu');
   v.innerHTML=vignette(o,E.avatar);
-  a.append(v,el('b','',o.nom),prix(o)); a.setAttribute('aria-pressed',essai?.id===o.id);
-  a.onclick=()=>{essai=o;dessiner()}; return a;
+  a.append(v,el('b','',o.nom),prix(o)); a.setAttribute('aria-pressed',essai?.id===o.id||mis);
+  if(ferme){const c=el('span','cadenas'); c.innerHTML=CADENAS; a.append(c); a.setAttribute('aria-label',o.nom+', verrouillé, voir en boutique')}
+  a.onclick=VESTIAIRE?()=>enfiler(o):()=>{essai=o;dessiner()}; return a;
+}
+// Au vestiaire : ce qui est à toi s’enfile d’un toucher, le reste t’emmène à la boutique.
+async function enfiler(o){
+  if(!aMoi(o)){ if(window.APERCU){window.VISE=[rayon,o.id];aller('boutique.html')} else location.href=invite_?'compte.html':'boutique.html?r='+rayon+'&o='+o.id; return }
+  const mis=porte(o); if(mis&&fixe(o))return;
+  essai=o; await agir('equiper',{p_objet:o.id,p_retirer:mis}); essai=null; dessiner();
 }
 // Ce qu’on vise sur la durée : chaque légendaire montre où tu en es.
 const LEGENDES=['v_solaire','m_phenix','v_galaxie','m_baleine','v_givre','v_cyber','v_ombre','m_dragonor'];
@@ -118,17 +132,25 @@ function dessiner(){
   if(rayon==='avatar') {} else if(['dos','cou','pelage','costume','monture','aura','bas','chaussures'].includes(rayon)) liste.sort((a,b)=>a.niveau-b.niveau||a.prix-b.prix);
   $('collection').textContent=rayon==='pack'?(paiement?'Les paiements par carte se font sur la page sécurisée de Stripe.':'Le paiement par carte n’est pas encore ouvert. Tu peux déjà essayer les packs.'):`Ta collection : ${tous.filter(aMoi).length} sur ${tous.length}`;
   const r=$('rayon'); r.className=rayon==='pack'?'packs':'grille-b';
+  if(VESTIAIRE){ liste.sort((a,b)=>aMoi(b)-aMoi(a));
+    $('collection').textContent=`${RAYONS[rayon]} : ${liste.filter(aMoi).length} sur ${liste.length} débloqués. En tout, ${tous.filter(o=>!['cadre','fond','couleur','titre'].includes(o.type)&&aMoi(o)).length} sur ${tous.filter(o=>!['cadre','fond','couleur','titre'].includes(o.type)).length}.`; }
   r.replaceChildren(...GROUPES[rayon]?Object.entries(GROUPES[rayon]).flatMap(([t,n])=>[el('h3','groupe',n),...liste.filter(o=>o.type===t).map(article)]):liste.map(rayon==='pack'?vitrine:article));
   if(neuf){entree(r.children);neuf=false}
-  carte(); action(essai); legendes();
+  carte(); action(VESTIAIRE?null:essai); if(!VESTIAIRE)legendes();
 }
 async function montrer(){
-  const e=api&&(await api.rpc('mon_etat')).data;
+  let e=api&&(await api.rpc('mon_etat')).data;
+  // pas encore de compte : le vestiaire se visite quand même, tout sous cadenas sauf la tenue choisie
+  invite_=!e; if(!e&&VESTIAIRE){ const d=CATALOGUE.find(o=>o.id===lireDepart()); e={pseudo:'Ton Zo',avatar:'zo',perso:d?{tenue:d.valeur}:{},possede:['a_zo',...(d?[d.id]:[])],boutique:CATALOGUE,niveau:1,pieces:0}; }
   if(!e){$('contenu').hidden=true;$('etat').innerHTML='Connecte-toi et choisis un pseudo dans <a href="compte.html">Compte</a> pour ouvrir ta boutique.';return}
   E=e; $('contenu').hidden=false;
-  $('etat').textContent=retour==='ok'?'Merci ! Ton achat arrive dans ta collection (quelques secondes).':retour==='annule'?'Paiement annulé, rien n’a été débité.':'Touche un article pour l’essayer sur ton personnage.';
+  if(VESTIAIRE)$('etat').innerHTML=invite_?'<a href="compte.html">Crée ton compte</a> pour débloquer et porter tout ça.':'Touche un article pour le porter. Un cadenas t’emmène à la boutique.';
+  else $('etat').textContent=retour==='ok'?'Merci ! Ton achat arrive dans ta collection (quelques secondes).':retour==='annule'?'Paiement annulé, rien n’a été débité.':'Touche un article pour l’essayer sur ton personnage.';
   if(essai) essai=E.boutique.find(o=>o.id===essai.id);
+  // arrivé depuis le vestiaire : l’article visé est déjà à l’essai
+  const vise=cible&&E.boutique.find(o=>o.id===cible); cible=null; if(vise)essai=vise;
   dessiner();
+  if(vise)$('joueur').scrollIntoView({block:'start'});
 }
 function payer(o){
   $('feuille').hidden=false; $('p-nom').textContent=o.nom; $('p-prix').textContent=euros(o.cents); $('p-accord').checked=false;

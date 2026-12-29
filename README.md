@@ -1,6 +1,6 @@
 # Playzo
 
-Plateforme de jeux : 37 jeux, comptes (Google, Discord, Apple, e-mail), classement par jeu et classement général.
+Plateforme de jeux : 37 jeux, comptes (Google, Discord), amis, classement par jeu et classement général.
 Site statique, deux petites fonctions pour le paiement (`api/`) + Supabase pour les comptes et la base.
 
 ## Essayer en local
@@ -9,13 +9,13 @@ Sans configuration : mode essai. XP, éclairs, boutique et classements fonctionn
 
 ## Mise en ligne
 1. **Supabase** : créer un projet (région Europe). SQL Editor > coller `supabase/schema.sql` > Run.
-   Puis, dans cet ordre : `maj-amis-tournoi.sql`, `maj-moderation.sql`, `maj-personnage.sql`, `maj-accueil.sql` (dossier `supabase/`).
+   Puis, dans cet ordre : `maj-amis-tournoi.sql`, `maj-moderation.sql`, `maj-personnage.sql`, `maj-accueil.sql`, `maj-social.sql` (dossier `supabase/`).
 2. **config.js** : mettre l'URL du projet et la clé publique « anon » / « publishable »
    (Project Settings > API). Jamais la clé « service_role ».
 3. **Vercel** : importer le dossier (ou `npx vercel --prod`). Framework : « Other », aucune commande de build.
 4. **Supabase > Authentication > URL Configuration** : Site URL = l'adresse du site ;
    ajouter `https://ton-site/compte.html` aux Redirect URLs.
-5. Connexion Google, Discord, Apple et e-mail : voir `CONNEXION.md`.
+5. Connexion Google et Discord : voir `CONNEXION.md`.
 
 ## Ce que comptent les classements
 - Par jeu : le record du jeu, lu sur l'appareil après la partie.
@@ -60,3 +60,15 @@ Un jeu en ligne ne doit pas dépendre de Claude (`window.claude`) : il ne marche
 
 ## À prévoir avant d'ouvrir au public
 Mentions légales et politique de confidentialité (e-mails collectés : RGPD), modération des pseudos.
+
+## Anti-triche
+
+Un score trop haut pour le temps joué est mis de côté. Dans Supabase, SQL Editor :
+
+    select * from a_verifier;
+    select valider_score('Pseudo', 'jeu');     -- il entre au classement
+    select refuser_score('Pseudo', 'jeu');     -- il est jeté
+    select suspendre_joueur('Pseudo');         -- efface ses scores et l'écarte
+    select reintegrer_joueur('Pseudo');
+
+Les seuils sont dans la table `regles_jeux` (score permis = base + par_seconde x secondes jouées).

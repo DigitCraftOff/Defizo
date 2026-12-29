@@ -74,6 +74,7 @@ const ICONES = {
   jeux:    I('<rect x="3" y="3" width="7.500" height="7.500" rx="2"/><rect x="13.500" y="3" width="7.500" height="7.500" rx="2"/><rect x="3" y="13.500" width="7.500" height="7.500" rx="2"/><path d="M14 13.500l7 3.750-7 3.750z"/>'),
   coupe:   I('<path d="M7 3h10v6a5 5 0 0 1-10 0zM7 5H3.500c0 4 2 5 4 5M17 5h3.500c0 4-2 5-4 5M12 14v5M8 21h8"/>'),
   sac:     I('<path d="M5 8h14l-1 13H6zM9 10V6a3 3 0 0 1 6 0v4"/>'),
+  amis:    I('<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c.5-7 12.500-7 13 0M16 4.800a3.500 3.500 0 0 1 0 6.400M18 15c2.500.7 3.500 2.500 3.500 5"/>'),
   compte:  I('<circle cx="12" cy="8" r="4.500"/><path d="M4 21c1-9 15-9 16 0"/>'),
   eclair:  '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.500 2L4 13.500h6L9.500 22 20 9.500h-6.500z" fill="#f0533a" stroke="#12153a" stroke-width="1.800" stroke-linejoin="round"/></svg>',
   jeton:   '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffc62b" stroke="#12153a" stroke-width="1.800"/><path d="M9.500 7.500l7 4.500-7 4.500z" fill="#12153a"/></svg>',

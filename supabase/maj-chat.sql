@@ -17,7 +17,7 @@ begin
   if length(t) > 200 then raise exception 'message trop long (200 caractères au plus)'; end if;
   if t ~* '(https?:|www\.|[a-z0-9-]+\.(com|fr|net|org|gg|io|me|ly|be|tv)\M)' then raise exception 'les liens ne sont pas autorisés'; end if;
   -- des mineurs peuvent lire : pas de coordonnées devant tout le monde
-  if t ~ '([0-9][ ./-]*){8,}' or t ~* '[a-z0-9._-]+ ?@ ?[a-z0-9-]+' then raise exception 'ne partage pas de numéro ni d’adresse ici'; end if;
+  if t ~ '([0-9][ ./-]*){8,}' or t ~* '[a-z0-9._-]+(@| @ )[a-z0-9-]+' then raise exception 'ne partage pas de numéro ni d’adresse ici'; end if;
   if (select count(*) from messages where par = moi and general and quand > now() - interval '5 seconds') >= 1 then raise exception 'doucement, attends quelques secondes'; end if;
   if (select count(*) from messages where par = moi and general and quand > now() - interval '1 day') >= 150 then raise exception 'limite de messages atteinte pour aujourd’hui'; end if;
   if exists (select 1 from messages where par = moi and general and lower(texte) = lower(message_propre(t)) and quand > now() - interval '2 minutes') then raise exception 'tu viens déjà de l’écrire'; end if;

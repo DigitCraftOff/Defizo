@@ -12,8 +12,10 @@ async function moi() {
   if (!sb) return { user:null, pseudo:null };
   const { data } = await sb.auth.getSession();
   const user = data.session?.user || null;
-  if (!user) return { user:null, pseudo:null };
+  if (!user) { try { localStorage.removeItem('playzo_pseudo'); } catch (e) {} return { user:null, pseudo:null }; }
   const r = await sb.rpc('mon_pseudo');
+  // les jeux reprennent le pseudo du compte au lieu de le redemander
+  try { r.data ? localStorage.setItem('playzo_pseudo', r.data) : localStorage.removeItem('playzo_pseudo'); } catch (e) {}
   return { user, pseudo: r.data || null };
 }
 // Envoie au compte les records gardés sur cet appareil (parties jouées avant la connexion, envoi raté…).
@@ -84,7 +86,7 @@ function tamponner(id) {
   return neuf ? 'Nouveau tampon dans ton carnet !' : '';
 }
 // texte venu des autres joueurs : toujours en textContent
-function el(balise, classe, texte) { const e = document.createElement(balise); if (classe) e.className = classe; if (texte != null) e.textContent = texte; return e; }
+function el(balise, classe, texte) { const e = document.createElement(balise); if (balise === 'img') { e.decoding = 'async'; e.loading = 'lazy'; } if (classe) e.className = classe; if (texte != null) e.textContent = texte; return e; }
 function duree(s) { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? `${h} h ${String(m).padStart(2,'0')}` : `${m} min`; }
 // Qui a un nom à part (le créateur en rouge, le pass du mois en jaune). Gardé sur l'appareil pour s'afficher sans attendre.
 let statuts_ = null, statutsDemandes_ = false;
@@ -423,9 +425,33 @@ async function presence() {
   const { data, error } = await sb.rpc('presence'); if (error || !data) return;
   demandes = data.demandes;
   const n = await sb.rpc('non_lus'); if (!n.error && n.data) nonLus = n.data;
-  pastilleAmis(); pastilleClan(); pastilleChat(); await nouvellesNotifs(); await rattacher();
+  await etatGeneral();
+  pastilleAmis(); pastilleClan(); pastilleChat(); annoncerMessage(); await nouvellesNotifs(); await rattacher();
   if (data.invitations.length) proposerPartie(data.invitations[0]); else document.getElementById('invite')?.remove();
 }
+/* ---------- Messages : ce qui est nouveau ---------- */
+const memoire = (cle, v) => { try { if (v === undefined) return localStorage.getItem(cle); localStorage.setItem(cle, v); } catch (e) {} return null; };
+let nouveauxGeneral = 0;
+async function etatGeneral() {
+  const vu = memoire('playzo_vu_general'), r = await sb.rpc('general_etat', { p_apres:vu === null ? null : Number(vu) });
+  if (r.error || !r.data) return;   // la base n’est pas encore à jour
+  if (vu === null || /chat\.html$|\/chat$/.test(location.pathname) && !document.querySelector('[data-o="general"][aria-pressed="false"]')) { memoire('playzo_vu_general', r.data.dernier); nouveauxGeneral = 0; }
+  else nouveauxGeneral = r.data.nb;
+}
+// Un message privé ou de clan vient d’arriver : un bandeau le dit, même si un autre n’a pas encore été lu.
+function annoncerMessage() {
+  const tout = { ...(nonLus.amis || {}), '#clan':nonLus.clan || 0 };
+  let avant = null; try { avant = JSON.parse(sessionStorage.getItem('playzo_nb_msg')); sessionStorage.setItem('playzo_nb_msg', JSON.stringify(tout)); } catch (e) {}
+  if (!avant) return;
+  const qui = Object.keys(tout).find(k => tout[k] > (avant[k] || 0)); if (!qui) return;
+  if (/(jouer|duel|chat|clan|amis)(\.html)?$/.test(location.pathname) || document.querySelector('.fete, .invite, dialog[open]')) return;
+  const b = el('div', 'invite'); b.id = 'annonce'; b.setAttribute('role', 'status');
+  const oui = el('a', 'bouton plein', 'Lire'); oui.href = qui === '#clan' ? 'clan.html' : 'amis.html?msg=' + encodeURIComponent(qui);
+  const non = el('button', '', 'Fermer'); non.type = 'button'; non.onclick = () => b.remove();
+  b.append(el('p', '', qui === '#clan' ? 'Nouveau message dans ton clan.' : `Nouveau message de ${qui}.`), oui, non);
+  document.body.append(b); navigator.vibrate?.(60); setTimeout(() => b.remove(), 8000);
+}
+
 /* ---------- Parrainage : on retient qui a envoyé le lien jusqu’à la connexion ---------- */
 const lireParrain = () => { try { return localStorage.getItem('playzo_parrain'); } catch (e) { return null; } };
 const oublierParrain = () => { try { localStorage.removeItem('playzo_parrain'); } catch (e) {} };
@@ -563,6 +589,7 @@ function discussion(boite, ami, accueil) {
     if (error) { dire(error); return; }
     const vus = (data || []).filter(m => !bloques.has(m.pseudo));
     const sceau = JSON.stringify(vus.map(m => [m.id, m.texte == null])); if (sceau === vu) return;
+    if (ami === false && data?.length) { memoire('playzo_vu_general', data[data.length - 1].id); if (nouveauxGeneral) { nouveauxGeneral = 0; pastilleChat(); } }
     const bas = vu === null || fil.scrollHeight - fil.scrollTop - fil.clientHeight < 60; vu = sceau;
     fil.replaceChildren(...vus.map(bulle)); if (!vus.length) fil.append(el('p', 'vide', accueil));
     if (bas) fil.scrollTop = fil.scrollHeight;
@@ -582,7 +609,9 @@ function pastilleChat() {
   const e = document.querySelector('#bulle-chat em'); if (!e) return;
   const n = (nonLus.clan || 0) + Object.values(nonLus.amis || {}).reduce((t, x) => t + x, 0);
   e.textContent = n > 99 ? '99+' : n || '';
-  e.parentNode.setAttribute('aria-label', n ? `Messages, ${n} non lu${n > 1 ? 's' : ''}` : 'Messages');
+  e.classList.toggle('point', !n && nouveauxGeneral > 0);   // du nouveau dans le chat général
+  e.parentNode.setAttribute('aria-label', n ? `Messages, ${n} non lu${n > 1 ? 's' : ''}` : nouveauxGeneral ? 'Messages, du nouveau dans le chat général' : 'Messages');
+  const total = n + (cloche || 0); if (navigator.setAppBadge) (total ? navigator.setAppBadge(total) : navigator.clearAppBadge()).catch(() => {});
 }
 (() => {
   if (!document.querySelector('nav.onglets') || /(chat|jouer|duel)(\.html)?$/.test(location.pathname)) return;
@@ -663,3 +692,9 @@ if (document.readyState !== 'loading') banniereSaison();
   // Ancre dans l’adresse (#membres, #records…) : le navigateur ne la retrouve pas après le déplacement.
   addEventListener('load', () => document.getElementById(location.hash.slice(1))?.scrollIntoView());
 })();
+
+/* Fluidité : les animations d'une partie de la page hors de l'écran se mettent en pause. */
+if ('IntersectionObserver' in window) {
+  const veille = new IntersectionObserver(l => l.forEach(x => x.target.classList.toggle('au-loin', !x.isIntersecting)), { rootMargin:'120px' });
+  document.querySelectorAll('main > *').forEach(x => veille.observe(x));
+}

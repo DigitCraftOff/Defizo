@@ -821,3 +821,6 @@ body.avec-bulle .pied{padding-bottom:84px}
 .rang-createur{color:#d60f27!important;background:#fff!important;box-shadow:0 0 0 2px #d60f27,0 0 10px #e3172f66}
 .rang-createur::before{content:"";display:inline-block;width:1.1em;height:.85em;margin-right:.25em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 18'%3E%3Cpath d='M2 16L1 3l6 5 5-7 5 7 6-5-1 13z' fill='%23ffc62b' stroke='%2312153a' stroke-width='1.800' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
 .rang-pass{color:#ffd21f!important;background:#12153a!important}
+
+#bulle-chat em.point:empty { display:block; min-width:0; width:14px; height:14px; padding:0; border-radius:50%; background:#ffc62b; border:2px solid #12153a; }
+.au-loin *, .au-loin *::before, .au-loin *::after { animation-play-state:paused !important; }

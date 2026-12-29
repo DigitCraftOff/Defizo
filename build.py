@@ -8,7 +8,7 @@ def tete(titre):
     return f'''<!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{titre}</title><meta name="theme-color" content="#2a3bd6"><link rel="icon" href="icones/icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icones/180.png"><link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css">'''
+<link rel="preconnect" href="https://cdn.jsdelivr.net"><link rel="preconnect" href="https://qhebiftctgzlmeisokmh.supabase.co" crossorigin><link rel="stylesheet" href="style.css">'''
 def nav(ici): return ''.join(f'<a href="{u}" data-ic="{i}"{" aria-current=page" if u==ici else ""}>{t}</a>' for u,i,t in NAV)
 def entete(ici): return f'<header class="haut"><div><a class="logo" href="index.html" data-logo aria-label="Playzo, accueil"></a><nav>{nav(ici)}</nav><div class="bourse" id="bourse"></div><a class="cloche" id="cloche" href="notifications.html" data-ic="cloche" aria-label="Notifications"{" aria-current=page" if ici=="notifications.html" else ""} hidden></a></div></header>'
 def onglets(ici): return f'<nav class="onglets" aria-label="Navigation">{nav(ici)}</nav>'
@@ -37,7 +37,7 @@ page('chat.html','Chat','''<h1>Chat</h1>
 <div id="t-amis"></div>
 <section class="carte" id="t-boite"></section></div>''',r'''
 const $=i=>document.getElementById(i); let fil=null, ami='';
-const REGLES={general:'Tout le monde peut lire. Reste poli et ne donne jamais ton nom, ton adresse, ton numéro ou ton école. Touche un message pour le signaler ou bloquer son auteur.',clan:'Visible des membres de ton clan.',amis:'Messages privés avec tes amis acceptés.'};
+const REGLES={general:'Tout le monde peut lire. Reste poli et ne donne jamais ton nom, ton adresse, ton numéro ou ton école. Écris @pseudo pour prévenir quelqu’un. Touche un message pour le signaler ou bloquer son auteur.',clan:'Visible des membres de ton clan.',amis:'Messages privés avec tes amis acceptés.'};
 function ouvrir(qui,accueil){fil?.arreter(); $('t-boite').hidden=false; const z=el('div'); $('t-boite').replaceChildren(z); fil=discussion(z,qui,accueil)}
 function compteurs(){$('t-nc').textContent=nonLus.clan||''; $('t-na').textContent=Object.values(nonLus.amis||{}).reduce((t,x)=>t+x,0)||''}
 async function amis(){

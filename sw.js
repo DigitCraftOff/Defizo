@@ -5,8 +5,16 @@ self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.includes('/api/')) return;
+  const cle = u.origin + u.pathname;   // sans ?j= ni jeton de connexion
+  // Images, polices, icônes : la copie s'affiche tout de suite, la nouvelle version est rangée pour la fois suivante.
+  if (/\/(img|polices|icones)\//.test(u.pathname)) {
+    const frais = fetch(e.request).then(async r => { if (r.status === 200) await (await caches.open(CACHE)).put(cle, r.clone()); return r; });
+    e.waitUntil(frais.catch(() => {}));
+    e.respondWith(caches.open(CACHE).then(c => c.match(cle)).then(r => r || frais));
+    return;
+  }
   e.respondWith((async () => {
-    const c = await caches.open(CACHE), cle = u.origin + u.pathname;   // sans ?j= ni jeton de connexion
+    const c = await caches.open(CACHE);
     try { const r = await fetch(e.request); if (r.status === 200) c.put(cle, r.clone()); return r; }
     catch (x) { const r = await c.match(cle); if (r) return r; throw x; }
   })());
@@ -15,6 +23,7 @@ self.addEventListener('fetch', e => {
 // Notifications envoyées par api/push.js, même quand Playzo est fermé.
 self.addEventListener('push', e => {
   let d = {}; try { d = e.data.json(); } catch (x) {}
+  self.navigator.setAppBadge?.().catch(() => {});   // point sur l’icône de l’application
   e.waitUntil(self.registration.showNotification(d.titre || 'Playzo', { body:d.texte || '', tag:d.cle, renotify:!!d.cle, icon:'icones/192.png', data:{ lien:d.lien } }));
 });
 self.addEventListener('notificationclick', e => {

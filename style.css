@@ -651,3 +651,11 @@ body:has(.une) .cloche{background:#00000038}
 @media(max-width:360px){.haut>div:has(.cloche:not([hidden])){padding:10px 8px;gap:4px}.haut>div:has(.cloche:not([hidden])) .logo{width:62px}.haut>div:has(.cloche:not([hidden])) .bourse a{width:32px;height:32px}}
 @media(min-width:761px) and (max-width:1300px){.haut>div:has(.cloche:not([hidden])){gap:10px}.haut>div:has(.cloche:not([hidden])) nav a{padding:8px 8px}.haut>div:has(.cloche:not([hidden])) .logo{width:92px}}
 @media(min-width:761px) and (max-width:999px){.haut nav{gap:2px}.haut nav a{font-size:0;gap:4px;padding:9px 9px}.haut nav a .ic{width:22px;height:22px}}
+/* En-tête des petits écrans : la cloche doit tenir en entier (le Profil est déjà dans la barre du bas). */
+@media(max-width:600px){.haut>div:has(.cloche:not([hidden])) .bourse>a:not(#lien-amis){display:none}.haut>div:has(.cloche:not([hidden])) .bourse{min-width:0}.haut>div:has(.cloche:not([hidden])) .bourse span{white-space:nowrap}}
+.cloche{padding:0;line-height:0;margin-right:2px}.cloche .ic{display:block;margin:0}
+.blason.fondateur{background:var(--encre)}.blason.fondateur .ic,.blason.fondateur svg{color:#ffc62b;stroke:#ffc62b}
+.sceau{display:inline-block;align-self:flex-start;background:#ffc62b;color:var(--encre);border:2px solid var(--encre);border-radius:8px;padding:1px 8px;font-size:12px;font-weight:800;margin:2px 0}
+.etapes{text-align:left;margin:0;padding-left:22px;display:grid;gap:8px}.fete.guide .service{width:100%;justify-content:center}
+.blason.fondateur svg,.blason.fondateur svg *{stroke:#ffc62b}.fete.guide .service{display:flex;align-items:center;gap:10px;padding:12px;background:#fff;color:var(--encre)}.fete.guide .service.s-discord{background:#5865f2;color:#fff}
+.fete.guide ol.etapes{display:block;width:100%;margin:0;padding:0 0 0 22px;text-align:left;list-style:decimal}.fete.guide ol.etapes li{display:list-item;margin:0 0 8px;padding:0;border:0;background:none;text-align:left;font-size:15px}

@@ -118,10 +118,10 @@ const avant = {};
 const calme = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Le compteur défile jusqu'à sa nouvelle valeur.
 function compter(noeud, de, a) {
-  if (de === a || calme()) { noeud.textContent = nombre(a); return; }
+  if (de === a || calme()) { noeud.textContent = court(a); return; }
   noeud.parentElement.classList.add('saute'); const t0 = performance.now();
-  const pas = t => { const k = Math.min(1, (t - t0) / 700); noeud.textContent = nombre(Math.round(de + (a - de) * (1 - (1 - k) ** 3))); if (k < 1) requestAnimationFrame(pas); };
-  noeud.textContent = nombre(de); requestAnimationFrame(pas);
+  const pas = t => { const k = Math.min(1, (t - t0) / 700); noeud.textContent = court(Math.round(de + (a - de) * (1 - (1 - k) ** 3))); if (k < 1) requestAnimationFrame(pas); };
+  noeud.textContent = court(de); requestAnimationFrame(pas);
 }
 // Des jetons qui partent d'un bouton vers la bourse.
 function pluie(depuis) {
@@ -163,6 +163,7 @@ const MISSIONS = {
 const texteMission = (m, e) => (MISSIONS[m.cle] || m.cle).replace('{jeu}', JEUX[e.jeu_du_jour]?.nom || 'au jeu du jour');
 const jourParis = () => Math.floor(Date.parse(new Date().toLocaleDateString('en-CA', { timeZone:'Europe/Paris' })) / 864e5);
 const nombre = n => n.toLocaleString('fr-FR');
+const court = n => n >= 10000 && innerWidth < 600 ? Math.floor(n / 1000).toLocaleString('fr-FR') + ' k' : nombre(n);
 const euros = c => (c / 100).toLocaleString('fr-FR', { style:'currency', currency:'EUR' });
 // La petite fête quand on gagne quelque chose (se ferme toute seule ou au toucher).
 function fete(titre, lignes, pose = 'cadeau') {
@@ -197,6 +198,58 @@ function commentCaMarche(premiere) {
 }
 document.addEventListener('click', e => { if (e.target.closest('#bourse span')) commentCaMarche(false); });
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('#bourse span')) { e.preventDefault(); commentCaMarche(false); } });
+const LOGOS={"google": "<svg class=\"marque\" viewBox=\"0 0 256 262\" aria-hidden=\"true\"><path fill=\"#4285f4\" d=\"M255.878 133.451c0-10.734-.871-18.567-2.756-26.69H130.55v48.448h71.947c-1.45 12.04-9.283 30.172-26.69 42.356l-.244 1.622l38.755 30.023l2.685.268c24.659-22.774 38.875-56.282 38.875-96.027\"/><path fill=\"#34a853\" d=\"M130.55 261.1c35.248 0 64.839-11.605 86.453-31.622l-41.196-31.913c-11.024 7.688-25.82 13.055-45.257 13.055c-34.523 0-63.824-22.773-74.269-54.25l-1.531.13l-40.298 31.187l-.527 1.465C35.393 231.798 79.49 261.1 130.55 261.1\"/><path fill=\"#fbbc05\" d=\"M56.281 156.37c-2.756-8.123-4.351-16.827-4.351-25.82c0-8.994 1.595-17.697 4.206-25.82l-.073-1.73L15.26 71.312l-1.335.635C5.077 89.644 0 109.517 0 130.55s5.077 40.905 13.925 58.602z\"/><path fill=\"#eb4335\" d=\"M130.55 50.479c24.514 0 41.05 10.589 50.479 19.438l36.844-35.974C195.245 12.91 165.798 0 130.55 0C79.49 0 35.393 29.301 13.925 71.947l42.211 32.783c10.59-31.477 39.891-54.251 74.414-54.251\"/></svg>", "discord": "<svg class=\"marque\" viewBox=\"0 0 256 199\" aria-hidden=\"true\"><path fill=\"#fff\" d=\"M216.856 16.597A208.5 208.5 0 0 0 164.042 0c-2.275 4.113-4.933 9.645-6.766 14.046q-29.538-4.442-58.533 0c-1.832-4.4-4.55-9.933-6.846-14.046a207.8 207.8 0 0 0-52.855 16.638C5.618 67.147-3.443 116.4 1.087 164.956c22.169 16.555 43.653 26.612 64.775 33.193A161 161 0 0 0 79.735 175.3a136.4 136.4 0 0 1-21.846-10.632a109 109 0 0 0 5.356-4.237c42.122 19.702 87.89 19.702 129.51 0a132 132 0 0 0 5.355 4.237a136 136 0 0 1-21.886 10.653c4.006 8.02 8.638 15.67 13.873 22.848c21.142-6.58 42.646-16.637 64.815-33.213c5.316-56.288-9.08-105.09-38.056-148.36M85.474 135.095c-12.645 0-23.015-11.805-23.015-26.18s10.149-26.2 23.015-26.2s23.236 11.804 23.015 26.2c.02 14.375-10.148 26.18-23.015 26.18m85.051 0c-12.645 0-23.014-11.805-23.014-26.18s10.148-26.2 23.014-26.2c12.867 0 23.236 11.804 23.015 26.2c0 14.375-10.148 26.18-23.015 26.18\"/></svg>"};
+const SERVICES={google:'Google',discord:'Discord'};
+const seConnecter = k => sb.auth.signInWithOAuth({ provider:k, options:{ redirectTo:new URL('compte.html', location.href).href } });
+const dejaDit = (cle, jours) => { try { return Date.now() - +localStorage.getItem(cle) < jours * 864e5; } catch (e) { return true; } };
+const noter = cle => { try { localStorage.setItem(cle, Date.now()); } catch (e) {} };
+function feuille(titre, sous, pose = 'salut') {
+  document.querySelector('.fete')?.remove();
+  const f = el('div', 'fete guide'), b = el('div', 'boite'); f.setAttribute('role', 'dialog'); f.setAttribute('aria-label', titre);
+  b.innerHTML = zoSVG(pose); b.append(el('h2', '', titre), el('p', 'sous', sous)); f.append(b); document.body.append(f); return { f, b };
+}
+function proposerConnexion(ensuite) {
+  noter('playzo_co'); try { localStorage.setItem('playzo_vu', '1'); } catch (e) {}
+  const { f, b } = feuille('Garde tes progrès', 'Connecte-toi pour les classements, les amis et les clans. Sans mot de passe à retenir.'), etat = el('p', 'note'); etat.setAttribute('role', 'status');
+  for (const [k, nom] of Object.entries(SERVICES)) {
+    const x = el('button', 'service s-' + k, 'Continuer avec ' + nom); x.type = 'button'; x.insertAdjacentHTML('afterbegin', LOGOS[k]);
+    x.onclick = async () => { etat.textContent = 'Ouverture de ' + nom + '…'; const { error } = await seConnecter(k); if (error) etat.textContent = 'La connexion avec ' + nom + ' n’a pas pu démarrer.'; };
+    b.append(x);
+  }
+  const non = el('button', '', 'Plus tard'); non.type = 'button'; non.onclick = () => { f.remove(); ensuite?.(); }; b.append(etat, non);
+}
+const enApplication = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+function proposerInstallation() {
+  noter('playzo_installer');
+  const { f, b } = feuille('Mets Playzo sur ton écran d’accueil', 'Une icône pour jouer en un geste, en plein écran, avec les notifications.', 'cadeau');
+  const non = el('button', '', 'Plus tard'); non.type = 'button'; non.onclick = () => f.remove();
+  if (invite) {
+    const oui = el('button', 'plein gros', 'Installer'); oui.type = 'button';
+    oui.onclick = async () => { f.remove(); invite.prompt(); await invite.userChoice; invite = null; }; b.append(oui, non);
+  } else {
+    const l = el('ol', 'etapes');
+    for (const t of ['Touche le bouton Partager de ton navigateur (le carré avec une flèche).', 'Choisis « Sur l’écran d’accueil », puis « Ajouter ».', 'Ouvre Playzo avec sa nouvelle icône et connecte-toi.']) l.append(el('li', '', t));
+    non.textContent = 'Compris'; b.append(l, non);
+  }
+}
+function proposerAlertes() {
+  noter('playzo_alertes');
+  const { f, b } = feuille('Active les notifications', 'Sois prévenu quand un ami t’écrit, t’invite, ou quand ton clan est défié.');
+  const oui = el('button', 'plein gros', 'Activer'), non = el('button', '', 'Plus tard'); oui.type = non.type = 'button';
+  oui.onclick = async () => { oui.disabled = true; try { await activerPush(); } catch (e) {} f.remove(); }; non.onclick = () => f.remove(); b.append(oui, non);
+}
+// Une seule proposition à la fois, jamais en pleine partie : se connecter, installer, puis les notifications.
+async function relancer(essais = 3) {
+  if (window.APERCU || /(jouer|duel|compte|cgv|conditions|notifications)\.html$/.test(location.pathname)) return;
+  if (document.querySelector('.fete, .invite, dialog[open]')) { if (essais) setTimeout(() => relancer(essais - 1).catch(() => {}), 9000); return; }   // l'écran est pris : un peu plus tard
+  try { if (!localStorage.getItem('playzo_vu')) return; } catch (e) { return; }
+  const connecte = sb ? !!(await sb.auth.getSession()).data.session : false;
+  if (sb && !connecte && /(\/|index\.html)$/.test(location.pathname) && !dejaDit('playzo_co', 3)) return proposerConnexion();
+  if (!enApplication()) { if ((invite || surIOS()) && !dejaDit('playzo_installer', 3)) proposerInstallation(); return; }
+  if (connecte && !dejaDit('playzo_alertes', 7) && await etatPush() === 'inactif') proposerAlertes();
+}
+addEventListener('load', () => setTimeout(() => relancer().catch(() => {}), 3500));
+
 // Nouveau joueur : il habille Zo avant tout. La tenue choisie est offerte, une seule fois par compte.
 const DEPART = ['v_marin', 'v_hawai', 'v_robe', 'v_maillot'];
 function lireDepart() { try { const id = localStorage.getItem('playzo_depart'); return DEPART.includes(id) ? id : null; } catch (e) { return null; } }
@@ -216,7 +269,9 @@ function creerZo() {
     c.onclick = () => { pris = o; voir(); }; choix.append(c);
   }
   const ok = el('button', 'plein gros', 'Prendre cette tenue');
-  ok.onclick = () => { try { localStorage.setItem('playzo_depart', pris.id); } catch (e) {} f.remove(); commentCaMarche(true); offrirDepart().catch(() => {}); };
+  ok.onclick = () => { try { localStorage.setItem('playzo_depart', pris.id); } catch (e) {} f.remove(); offrirDepart().catch(() => {});
+    (async () => { if (sb && !(await sb.auth.getSession()).data.session) proposerConnexion(() => commentCaMarche(true)); else commentCaMarche(true); })();
+  };
   b.append(el('h2', '', 'Crée ton Zo'), el('p', 'sous', 'Ta première tenue est offerte.'), zo, choix, ok); f.append(b); document.body.append(f); voir(); ok.focus();
 }
 async function accueillir() {

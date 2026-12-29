@@ -42,8 +42,10 @@ const COULEURS=['#2a3bd6','#f0533a','#17a673','#ffc62b','#8b3fd6','#e0479e','#0f
 let victoires={};
 const ROLES={chef:'Chef',adjoint:'Adjoint',membre:'Membre'}, PALIERS=[[2000,100],[6000,250],[15000,500]];
 const info=t=>{$('k-info').textContent=$('k-info-s').textContent=t||''};
-function blason(c){const b=el('span','blason'); b.style.setProperty('--c',COULEURS[c.couleur]||COULEURS[0]); b.innerHTML=ICONES[EMBLEMES.includes(c.embleme)?c.embleme:'eclair']; return b}
+function blason(c){const b=el('span','blason'); b.style.setProperty('--c',COULEURS[c.couleur]||COULEURS[0]); b.innerHTML=ICONES[c.embleme==='couronne'?'couronne':EMBLEMES.includes(c.embleme)?c.embleme:'eclair']; if(c.embleme==='couronne')b.classList.add('fondateur'); return b}
+const sceau=c=>c.embleme==='couronne'?[el('span','sceau','Clan fondateur')]:[];
 function choixBlason(boite,v){
+  if(v.embleme==='couronne'){boite.replaceChildren(el('p','note','La couronne du clan fondateur ne se change pas.')); return v}
   const rendu=()=>{const e=el('div','choix'), t=el('div','choix');
     EMBLEMES.forEach((n,i)=>{const x=bouton('', '',()=>{v.embleme=n;rendu()}); x.append(blason({embleme:n,couleur:v.couleur})); x.setAttribute('aria-pressed',v.embleme===n); x.setAttribute('aria-label','Emblème '+(i+1));
       const besoin=NIVEAU_EMBLEME[n]; if(besoin&&(clan?.niveau||1)<besoin){x.disabled=true; x.classList.add('verrou'); x.append(el('small','','Niv. '+besoin)); x.setAttribute('aria-label',`Emblème ${i+1}, débloqué au niveau ${besoin}`)} e.append(x)});
@@ -55,7 +57,7 @@ async function appeler(nom,args){const {data,error}=await sb.rpc(nom,args); if(e
 
 function carteClan(c,i){
   const d=el('div','un-clan'), t=el('div','qui');
-  t.append(el('b','',`${c.nom} [${c.sigle}]`),el('small','',`Niv. ${c.niveau}, ${c.membres}/${c.places} membres, ${nombre(tri==='total'?c.points:c.semaine)} points${tri==='total'?'':' cette semaine'}${victoires[c.id]?`, ${victoires[c.id]} victoire${victoires[c.id]>1?'s':''}`:''}`));
+  t.append(el('b','',`${c.nom} [${c.sigle}]`),...sceau(c),el('small','',`Niv. ${c.niveau}, ${c.membres}/${c.places} membres, ${nombre(tri==='total'?c.points:c.semaine)} points${tri==='total'?'':' cette semaine'}${victoires[c.id]?`, ${victoires[c.id]} victoire${victoires[c.id]>1?'s':''}`:''}`));
   if(c.description)t.append(el('small','desc',c.description));
   if(i!=null)d.append(el('span','rang-clan',i+1));
   d.append(blason(c),t);
@@ -100,7 +102,7 @@ function gerer(m){
 }
 function peindre(){
   const c=clan, t=el('div');
-  t.append(el('h1','',c.nom),el('p','',`[${c.sigle}] Niveau ${c.niveau}, ${c.membres.length}/${c.places} membres`)); if(c.description)t.append(el('p','desc',c.description));
+  t.append(el('h1','',c.nom),...sceau(c),el('p','',`[${c.sigle}] Niveau ${c.niveau}, ${c.membres.length}/${c.places} membres`)); if(c.description)t.append(el('p','desc',c.description));
   $('k-tete').replaceChildren(blason(c),t);
   $('k-mt').textContent=`Membres (${c.membres.length})`; $('k-membres').replaceChildren(...c.membres.map(membre));
   $('k-demandes').hidden=!c.demandes.length; $('k-nd').textContent=c.demandes.length||'';

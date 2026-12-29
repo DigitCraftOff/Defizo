@@ -1,3 +1,13 @@
+// Jeux à deux : on demande d’abord comment jouer.
+function choisirMode(id, solo) {
+  const f = el('div', 'fete guide'), b = el('div', 'boite'); f.setAttribute('role', 'dialog'); f.setAttribute('aria-label', 'Comment veux-tu jouer ?');
+  document.getElementById('nom').textContent = JEUX[id].nom; document.getElementById('attente').hidden = true;
+  const s = el('button', 'plein gros', 'Solo'); s.onclick = () => { f.remove(); document.getElementById('attente').hidden = false; solo(); };
+  const lien = (texte, mode, classe = 'bouton gros') => { const a = el('a', classe, texte); a.href = mode; return a; };
+  b.append(el('h2', '', JEUX[id].nom), el('p', '', 'Comment veux-tu jouer ?'), s, lien('Avec un ami (code)', 'duel.html?j=' + id), lien('En ligne', 'duel.html?mode=ligne&j=' + id), lien('Retour aux jeux', 'index.html', 'bouton'));
+  f.append(b); document.body.append(f); s.focus();
+}
+
 // L'écran de jeu : affiche le jeu, compte le temps réellement joué, envoie les records, fait le bilan.
 function lancerJeu(id, { charger, defi = 0, quitter, autre }) {
   const jeu = JEUX[id], $ = i => document.getElementById(i), cadre = $('jeu');

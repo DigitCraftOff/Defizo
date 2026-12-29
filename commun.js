@@ -19,6 +19,7 @@ async function moi() {
 // Envoie au compte les records gardés sur cet appareil (parties jouées avant la connexion, envoi raté…).
 // Comme dans jouer.js : ils appartiennent au premier compte connecté ici. Rend false si c'en est un autre.
 async function synchroniser() {
+  await offrirDepart().catch(() => {});
   if (!sb) return true;
   const { user, pseudo } = await moi(); if (!pseudo) return true;
   try {
@@ -36,6 +37,7 @@ async function synchroniser() {
 // Parcours du jour : trois jeux, les mêmes pour tout le monde. Et le carnet : un tampon par jeu essayé une minute.
 // Le tournoi : un jeu par semaine, à partir du lundi (même liste que la base).
 const TOURNOI = ['enretard','coincoin','gouache','gloup','alambic','estran','sablefort','lacueillette'];
+const DUELS = ['morpion', 'alignes', 'dames'];   // les jeux à deux (duel.html)
 const jeuDuTournoi = () => TOURNOI[Math.floor((jourParis() + 3) / 7) % TOURNOI.length];
 // Le rang qui accompagne le niveau.
 const RANGS = [[1,'Débutant'],[3,'Habitué'],[5,'Joueur confirmé'],[8,'As de la salle'],[10,'Expert'],[15,'Maître'],[20,'Légende']];
@@ -178,20 +180,47 @@ addEventListener('beforeinstallprompt', e => { e.preventDefault(); invite = e; d
 function commentCaMarche(premiere) {
   document.querySelector('.fete')?.remove();
   const f = el('div', 'fete guide'), b = el('div', 'boite'); f.setAttribute('role', 'dialog'); f.setAttribute('aria-label', 'Comment ça marche');
-  b.innerHTML = zoSVG('salut'); b.append(el('h2', '', premiere ? 'Salut, moi c’est Zo' : 'Comment ça marche'));
+  const tenue = premiere && lireDepart() && CATALOGUE.find(o => o.id === lireDepart());
+  b.innerHTML = tenue ? '<span class="modele">' + persoSVG('zo', { tenue:tenue.valeur }) + '</span>' : zoSVG('salut'); b.append(el('h2', '', premiere ? 'Salut, moi c’est Zo' : 'Comment ça marche'));
   const l = el('ul');
   for (const [ic, titre, texte] of [['jeton', 'Jetons', 'Tu les gagnes en jouant. Ils servent à la boutique.'],
     ['eclair', 'Éclairs', 'Ils doublent tes gains. Sans éclairs, tu joues quand même.'],
     ['cible', 'Défis', 'Un cadeau et des missions neuves chaque jour.']]) {
     const li = el('li'), t = el('div'); li.innerHTML = ICONES[ic]; t.append(el('b', '', titre), el('span', '', texte)); li.append(t); l.append(li);
   }
-  const ok = el('button', 'plein gros', premiere ? 'C’est parti' : 'Compris'); b.append(l, ok); f.append(b); document.body.append(f);
+  const ok = el('button', 'plein gros', premiere ? 'C’est parti' : 'Compris'); b.append(l, ok);
+  if (premiere && lireDepart()) { const c = el('a', 'bouton', 'Créer un compte pour garder ta tenue'); c.href = 'compte.html'; c.onclick = () => { try { localStorage.setItem('playzo_vu', '1'); } catch (e) {} }; b.append(c); } f.append(b); document.body.append(f);
   const fermer = () => { f.remove(); try { localStorage.setItem('playzo_vu', '1'); } catch (e) {} };
   ok.onclick = fermer; f.onclick = e => { if (e.target === f) fermer(); }; f.onkeydown = e => { if (e.key === 'Escape') fermer(); }; ok.focus();
 }
 document.addEventListener('click', e => { if (e.target.closest('#bourse span')) commentCaMarche(false); });
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('#bourse span')) { e.preventDefault(); commentCaMarche(false); } });
-function accueillir() { try { if (!localStorage.getItem('playzo_vu')) commentCaMarche(true); } catch (e) {} }
+// Nouveau joueur : il habille Zo avant tout. La tenue choisie est offerte, une seule fois par compte.
+const DEPART = ['v_marin', 'v_hawai', 'v_robe', 'v_maillot'];
+function lireDepart() { try { const id = localStorage.getItem('playzo_depart'); return DEPART.includes(id) ? id : null; } catch (e) { return null; } }
+async function offrirDepart() {
+  const id = lireDepart(); if (!id || !api || !(await moi()).pseudo) return;
+  const { data, error } = await api.rpc('offrir_depart', { p_objet:id }); if (error) return;   // on réessaiera
+  try { localStorage.removeItem('playzo_depart'); } catch (e) {}
+  if (data) await api.rpc('equiper', { p_objet:id });
+}
+function creerZo() {
+  const tenues = DEPART.map(id => CATALOGUE.find(o => o.id === id));
+  const f = el('div', 'fete guide creer'), b = el('div', 'boite'); f.setAttribute('role', 'dialog'); f.setAttribute('aria-label', 'Crée ton Zo');
+  const zo = el('span', 'modele'), choix = el('div', 'choix'); let pris = tenues[0];
+  const voir = () => { zo.innerHTML = persoSVG('zo', { tenue:pris.valeur }); [...choix.children].forEach(c => c.setAttribute('aria-pressed', c.dataset.id === pris.id)); };
+  for (const o of tenues) {
+    const c = el('button'); c.type = 'button'; c.dataset.id = o.id; c.innerHTML = vignette(o); c.append(el('small', '', o.nom));
+    c.onclick = () => { pris = o; voir(); }; choix.append(c);
+  }
+  const ok = el('button', 'plein gros', 'Prendre cette tenue');
+  ok.onclick = () => { try { localStorage.setItem('playzo_depart', pris.id); } catch (e) {} f.remove(); commentCaMarche(true); offrirDepart().catch(() => {}); };
+  b.append(el('h2', '', 'Crée ton Zo'), el('p', 'sous', 'Ta première tenue est offerte.'), zo, choix, ok); f.append(b); document.body.append(f); voir(); ok.focus();
+}
+async function accueillir() {
+  try { if (localStorage.getItem('playzo_vu')) return; } catch (e) { return; }
+  if ((await moi()).pseudo && !ESSAI) commentCaMarche(true); else creerZo();
+}
 // Le podium des trois premiers, puis les autres en liste. Une marche libre reste à prendre.
 function podium(lignes, valeur, detail, ecart) {
   const bloc = el('div'), p = el('div', 'podium');

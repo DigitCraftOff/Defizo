@@ -18,5 +18,8 @@
 <script src="jouer.js"></script><script>
 const Q=new URLSearchParams(location.search), id=Q.get('j');
 if(!Object.hasOwn(JEUX,id)) location.replace('index.html');
-else lancerJeu(id,{charger:c=>c.src=`jeux/${id}/index.html`,defi:Q.get('defi'),quitter:()=>location.href='index.html',autre:k=>location.href='jouer.html?j='+k});
+else {
+  const jouer=()=>lancerJeu(id,{charger:c=>c.src=`jeux/${id}/index.html`,defi:Q.get('defi'),quitter:()=>location.href='index.html',autre:k=>location.href='jouer.html?j='+k});
+  if(!DUELS.includes(id)||Q.has('solo')||Q.has('defi')) jouer(); else choisirMode(id,()=>{history.replaceState(null,'','jouer.html?j='+id+'&solo=1'); jouer()});
+}
 </script></body></html>

@@ -112,6 +112,7 @@ async function montrer(){
   profil();
   if(!sb){$('connexion').hidden=false;await connexion();etat('Mode essai : ta progression reste sur cet appareil.');return}
   const {user,pseudo}=await moi();
+  if(pseudo)await offrirDepart().catch(()=>{});
   $('connexion').hidden=!!user; if(!user)await connexion(); $('f-code').hidden=true; $('f-pseudo').hidden=!user; $('actions').hidden=!user;
   $('pseudo').value=pseudo||'';
   etat(!user?(refus?'La connexion a été annulée ou refusée. Réessaie.':'Connecte-toi pour entrer dans les classements.'):pseudo?`Salut ${pseudo}, tes parties comptent.`:'Dernière étape : choisis ton pseudo.');

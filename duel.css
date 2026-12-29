@@ -1,0 +1,33 @@
+/* Parties à deux */
+.barre-duel{display:flex;align-items:center;gap:10px;padding:8px 10px 11px;background:var(--bleu);color:#fff}.barre-duel h1{font-size:19px;margin:0}
+.barre-duel a{padding:6px 11px}
+.page-duel main{display:flex;flex-direction:column;gap:12px;padding-top:14px;padding-bottom:24px}
+.salon{display:flex;flex-direction:column;gap:10px;align-items:stretch;text-align:center}.salon h2,.salon h3,.salon p{margin:0}.salon h3{margin-top:8px}
+.code-form{display:flex;gap:8px}.code-form input{flex:1;min-width:0;text-transform:uppercase;letter-spacing:.2em;font-size:20px;text-align:center}
+.salon .code{font-size:46px;font-weight:800;letter-spacing:.18em;background:var(--fond);border:3px dashed var(--encre);border-radius:16px;padding:8px 0;user-select:all}
+.alerte{background:#ffe3dd;color:#8c2012;border-radius:12px;padding:8px 12px;font-weight:600}
+.guette{display:block;width:110px;margin:0 auto;animation:guette 1.6s ease-in-out infinite}.guette svg{width:100%;display:block}
+@keyframes guette{0%,100%{translate:-26px 0}50%{translate:26px 0}}
+.face{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.camp{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--blanc);color:var(--encre);border:3px solid var(--encre);border-radius:18px;padding:6px;min-width:0;opacity:.7}
+.camp.actif{opacity:1;box-shadow:0 0 0 4px var(--jaune,#ffc62b)}
+.camp-zo{height:76px}.camp-zo svg{height:100%;width:auto;display:block}
+.camp b{display:flex;align-items:center;gap:6px;max-width:100%;overflow:hidden;white-space:nowrap}.camp strong{font-size:24px;line-height:1}
+.pion{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid var(--encre);flex:none}
+.pion.c0{background:#ffc62b}.pion.c1{background:#f0533a}
+.annonce-duel{margin:0;text-align:center;font-weight:700;font-size:18px}.annonce-duel.gagne{background:var(--encre);color:#ffc62b;border-radius:14px;padding:8px;animation:pop .4s}
+.actions-duel{display:flex;flex-direction:column;gap:8px}
+.plateau{display:grid;width:min(100%,460px,62dvh);margin:0 auto;border:3px solid var(--encre);border-radius:16px;overflow:hidden}
+.plateau button.case{margin:0;padding:0;border:0;border-radius:0;box-shadow:none;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;aspect-ratio:1;opacity:1;cursor:default;transform:none}
+.plateau button.case:not(:disabled){cursor:pointer}
+.plateau.morpion{grid-template-columns:repeat(3,1fr);gap:6px;background:var(--encre)}.morpion button.case{background:var(--blanc)}.morpion button.case:not(:disabled):hover{background:#eef0fb}
+.morpion button.alignee{background:#ffc62b}.signe{font-size:min(17vw,84px,11dvh);font-weight:800;line-height:1;color:#2a3bd6}.signe.c1{color:#d93f27}
+.plateau.alignes{grid-template-columns:repeat(7,1fr);background:#2a3bd6;padding:6px;gap:4px}
+.alignes button.case{background:#12153a;border-radius:50%}.alignes button.case:not(:disabled):hover{background:#33386e}.alignes .pion{width:86%;height:86%}.alignes button.alignee{background:#fff}
+.plateau.dames{grid-template-columns:repeat(10,1fr)}.dames .claire{background:#f3e4c6;aspect-ratio:1}
+.dames button.case{background:#8a5a32}.dames button.dernier{background:#a87444}.dames button.choisie{background:#2a3bd6}.dames button.cible{background:#17a673}
+.dames .pion{width:76%;height:76%;box-shadow:0 2px 0 var(--encre)}.dames .pion.c0{background:#fdf6e3}.dames .pion.c1{background:#d93f27}
+.dames button.peut .pion{border-color:#ffc62b;border-width:3px}.dames .dame{background-image:radial-gradient(circle,#ffc62b 0 34%,transparent 38%)}
+.pose{animation:pose .35s cubic-bezier(.2,1.6,.4,1)}@keyframes pose{from{scale:.3}to{scale:1}}
+@media(prefers-reduced-motion:reduce){.pose,.guette,.annonce-duel.gagne{animation:none}}
+.page-duel.morpion .camp .pion.c0{background:#2a3bd6}

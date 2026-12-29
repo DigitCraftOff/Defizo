@@ -624,9 +624,13 @@ const PERSO = ['yeux','bouche','cou','dos','pelage','peau','coiffure','teinte','
 
 // La petite image d'un article de la boutique.
 const cadrer = (boite, dessin) => `<svg class="perso" viewBox="${boite}" aria-hidden="true">${dessin}</svg>`;
-function vignette(o) {
+// Un costume complet se porte sur Zo : la patate n’en montre presque rien.
+const porteur = (o, a = 'zo') => o.type === 'tenue' && COSTUMES[o.valeur] && a === 'patate' ? 'zo' : a;
+function vignette(o, moi = 'zo') {
   const v = o.valeur;
-  if (o.type === 'objet') return persoSVG('zo', { objet:v }, 'objet');
+  // les articles portés se montrent sur le personnage du joueur : ce qu’il voit est ce qu’il aura
+  const qui = CORPS[moi] ? porteur(o, moi) : 'zo';
+  if (o.type === 'objet') return persoSVG(qui, { objet:v }, 'objet');
   if (o.type === 'compagnon') return cadrer('-1 85 40 40', PETITS[v]?.() || '');
   if (o.type === 'monture') return cadrer(CADRAGES[v] || '-32 42 166 134', dessinMonture(v));
   if (o.type === 'yeux' || o.type === 'bouche') return cadrer('6 8 52 52', tete('#ffc62b') + cannelure('#e0a200') + trogne({ [o.type]:v }));
@@ -634,8 +638,8 @@ function vignette(o) {
   if (o.type === 'cou') return cadrer('26 46 48 48', COUS[v]?.() || '');
   if (o.type === 'aura') return cadrer('-22 -22 144 144', (AURAS[v]?.() || []).join('') + `<g transform="translate(18 22)">${AVATARS.zo()}</g>`);
   if (o.type === 'peau' || o.type === 'coiffure' || o.type === 'teinte') return persoSVG('perso', { [o.type]:v }, 'visage');
-  if (o.type === 'tenue') return persoSVG('zo', { tenue:v }, COSTUMES[v] ? 'costume' : 'tenue');
-  if (PERSO.includes(o.type)) return persoSVG('zo', { [o.type]:v }, o.type);
+  if (o.type === 'tenue') return persoSVG(qui, { tenue:v }, COSTUMES[v] ? 'costume' : 'tenue');
+  if (PERSO.includes(o.type)) return persoSVG(qui, { [o.type]:v }, o.type);
   if (o.type === 'avatar') return persoSVG(v, {});
   if (o.type === 'pelage') return persoSVG('zo', { pelage:v });
   if (o.type === 'cadre') return avatarSVG('zo', v);

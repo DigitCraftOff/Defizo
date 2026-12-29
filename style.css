@@ -551,3 +551,9 @@ a.ban-tournoi{display:flex;gap:12px;align-items:center;background:var(--encre);c
 @media(prefers-reduced-motion:reduce){.perso .aile,.perso .feu,.article.mythique{animation:none!important}}
 
 .jeu .record{left:46px}
+
+.creer h2,.creer p{margin:0}.guide .modele{width:120px;flex:none}.guide .modele svg{width:100%;display:block}.creer .modele{width:120px;flex:none}.creer .modele svg{width:100%;display:block}
+.creer .choix{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}
+.creer .choix button{margin:0;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--fond);min-width:0}
+.creer .choix button svg{width:100%;height:52px}.creer .choix small{font-size:11px;line-height:1.15}
+.creer .choix button[aria-pressed=true]{background:var(--bleu);color:#fff}

@@ -34,9 +34,9 @@ const VISAGE={peau:'Couleur de peau',coiffure:'Coiffure',teinte:'Couleur des che
 // Une créature peut rester pattes nues : pantalon et chaussures s’enlèvent.
 const fixe=o=>o.type==='avatar'||o.type in DEFAUTS&&!(CORPS[E.avatar]&&(o.type==='bas'||o.type==='chaussures'));
 const EXPR={yeux:'Les yeux',bouche:'La bouche'}, GROUPES={visage:VISAGE,tete:EXPR};
-const porte=o=>PERSO.includes(o.type)?(E.perso?.[o.type]||(fixe(o)?DEFAUTS[o.type]:''))===o.valeur&&(!(o.type in VISAGE)||E.avatar==='perso'):E[o.type]===o.valeur, aMoi=o=>o.type==='pack'?o.valeur.split(',').every(i=>E.possede.includes(i)):E.possede.includes(o.id);
+const porte=o=>porteur(o,E.avatar)!==E.avatar?false:PERSO.includes(o.type)?(E.perso?.[o.type]||(fixe(o)?DEFAUTS[o.type]:''))===o.valeur&&(!(o.type in VISAGE)||E.avatar==='perso'):E[o.type]===o.valeur, aMoi=o=>o.type==='pack'?o.valeur.split(',').every(i=>E.possede.includes(i)):E.possede.includes(o.id);
 const rarete=o=>o.type==='tenue'&&COSTUMES[o.valeur]?.leg||o.type==='monture'&&o.prix>=8000?'mythique legende':o.cents?'or':o.prix>=2000||o.niveau>=14?'legende':o.prix>=800||o.niveau>=7?'epique':o.prix>=350||o.niveau>=4?'rare':'';
-const sur=(o,a)=>o.type in VISAGE?'perso':o.type==='yeux'&&!aLesYeux(a)||o.type==='bouche'&&!aLaBouche(a)?'zo':o.type==='pelage'&&!recolorable(a)?'zo':a;
+const sur=(o,a)=>porteur(o,a)!==a?'zo':o.type in VISAGE?'perso':o.type==='yeux'&&!aLesYeux(a)||o.type==='bouche'&&!aLaBouche(a)?'zo':o.type==='pelage'&&!recolorable(a)?'zo':a;
 function carte(){
   const lot=essai&&essai.type==='pack'?essai.valeur.split(',').map(i=>E.boutique.find(o=>o.id===i)):essai?[essai]:[];
   const v={avatar:E.avatar,cadre:E.cadre,fond:E.fond,couleur:E.couleur,titre:E.titre}, habits={...E.perso};
@@ -91,7 +91,7 @@ function vitrine(o){
 }
 function article(o){
   const a=el('button','article '+rarete(o)+(essai?.id===o.id?' choisi':'')), v=el('span','apercu');
-  v.innerHTML=vignette(o);
+  v.innerHTML=vignette(o,E.avatar);
   a.append(v,el('b','',o.nom),prix(o)); a.setAttribute('aria-pressed',essai?.id===o.id);
   a.onclick=()=>{essai=o;dessiner()}; return a;
 }
@@ -100,7 +100,7 @@ const LEGENDES=['v_solaire','m_phenix','v_galaxie','m_baleine','v_givre','v_cybe
 function legendes(){
   $('rail-leg').replaceChildren(...LEGENDES.map(trouve).filter(Boolean).map(o=>{
     const b=el('button','legende-v'+(essai?.id===o.id?' choisi':'')), v=el('span','scene'), jauge=el('span','jauge'), barre=el('i');
-    v.innerHTML=persoSVG('zo',{[o.type]:o.valeur});
+    v.innerHTML=persoSVG(porteur(o,E.avatar),{[o.type]:o.valeur});
     const part=aMoi(o)?1:Math.min(1,(Math.min(1,E.niveau/o.niveau)+Math.min(1,E.pieces/o.prix))/2);
     barre.style.width=Math.round(part*100)+'%'; jauge.append(barre);
     b.append(v,el('b','',o.nom),el('small','',aMoi(o)?'À toi':E.niveau<o.niveau?`Niveau ${o.niveau} et ${nombre(o.prix)} jetons`:`${nombre(o.prix)} jetons`),jauge);
@@ -146,9 +146,12 @@ $('p-fermer').onclick=()=>$('feuille').hidden=true;
 async function agir(nom,args){
   if(occupe)return; occupe=true;
   const {error}=await api.rpc(nom,args);
+  // costume enfilé alors qu’on est en patate : on repasse sur Zo
+  const mis=essai&&porteur(essai,E.avatar)!==E.avatar&&(nom==='acheter'||nom==='equiper'&&!args.p_retirer);
   if(!error&&nom==='equiper'&&!args.p_retirer&&essai&&essai.type in VISAGE&&E.avatar!=='perso') await api.rpc('equiper',{p_objet:'a_perso'});
   if(error)fete('Impossible',[error.message+'.'],'salut');
   else if(nom==='acheter'){ for(const i of essai.type==='pack'?essai.valeur.split(','):essai.type==='recharge'?[]:essai.type in VISAGE?[essai.id,'a_perso']:[essai.id]) await api.rpc('equiper',{p_objet:i}); fete('C’est à toi',[essai.nom],'coupe') }
+  if(!error&&mis) await api.rpc('equiper',{p_objet:'a_zo'});
   await montrer(); await bourse(); occupe=false;
 }
 montrer(); if(retour==='ok') setTimeout(()=>{montrer();bourse()},4000);

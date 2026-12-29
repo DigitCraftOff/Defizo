@@ -19,6 +19,11 @@ export async function POST(request) {
   if (!objet) return rep({ erreur: 'Cet article n’est pas en vente.' }, 404);
   const [profil] = await lire(`profils?id=eq.${joueur.id}&select=id`);
   if (!profil) return rep({ erreur: 'Choisis d’abord un pseudo.' }, 400);
+  if (objet.type === 'pass') {  // un pass ne se vend que pendant sa saison
+    const [s] = await lire(`saisons?pass_objet=eq.${encodeURIComponent(objet.id)}&select=debut,fin`);
+    const jour = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date());
+    if (!s || jour < s.debut || jour > s.fin) return rep({ erreur: 'Cette saison n’est pas en cours.' }, 409);
+  }
   const lot = objet.type === 'pack' ? objet.valeur.split(',') : [objet.id];
   const deja = await lire(`possessions?joueur=eq.${joueur.id}&objet=in.(${lot.join(',')})&select=objet`);
   if (deja.length === lot.length) return rep({ erreur: 'Tu l’as déjà.' }, 409);

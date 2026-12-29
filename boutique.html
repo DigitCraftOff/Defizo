@@ -12,7 +12,7 @@
 <div class="feuille" id="feuille" hidden><form><h2 id="p-nom"></h2><p id="p-prix"></p><p class="note" id="p-info"></p>
 <label class="case" id="p-case"><input type="checkbox" id="p-accord" required><span>J’accepte les <a href="cgv.html" target="_blank">conditions de vente</a>. Je veux l’article tout de suite et je renonce à mon droit de rétractation. J’ai 18 ans, ou l’accord d’un parent.</span></label>
 <button class="plein gros" id="p-payer">Payer par carte</button><button type="button" id="p-fermer">Fermer</button></form></div></main>
-<footer class="pied"><span data-logo></span><p>Des petits jeux faits maison.</p><a href="conditions.html">Conditions et confidentialité</a> <a href="cgv.html">Conditions de vente</a></footer>
+<footer class="pied"><span data-logo></span><p>Des petits jeux faits maison.</p><a href="conditions.html">Conditions et confidentialité</a> <a href="cgv.html">Conditions de vente</a> <button type="button" class="lien" data-probleme>Signaler un problème</button></footer>
 <nav class="onglets" aria-label="Navigation"><a href="index.html" data-ic="jeux">Jeux</a><a href="defis.html" data-ic="cible">Défis</a><a href="clan.html" data-ic="blason">Clan</a><a href="boutique.html" data-ic="sac" aria-current=page>Boutique</a><a href="classements.html" data-ic="coupe">Scores</a><a href="compte.html" data-ic="compte">Profil</a></nav>
 <script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="catalogue.js"></script><script src="jeux.js"></script><script src="fiches.js"></script><script src="essai.js"></script><script src="marque.js"></script><script src="commun.js"></script>
 <script>
@@ -22,7 +22,7 @@ const VESTIAIRE=false;
 const $=i=>document.getElementById(i);
 const RAYONS={avatar:'Personnages',tete:'Expressions',dos:'Dos',cou:'Cou',pelage:'Pelages',costume:'Costumes',monture:'Montures',visage:'Visage',tenue:'Hauts',bas:'Bas',chaussures:'Chaussures',chapeau:'Chapeaux',lunettes:'Lunettes',objet:'Objets',compagnon:'Compagnons',aura:'Effets',pack:'Packs',cadre:'Cadres',fond:'Fonds',couleur:'Couleurs',titre:'Titres',recharge:'Éclairs'};
 const THEMES={p_fondateur:['or','Le premier pack de Playzo'],p_cosmos:['nuit','La tête dans les étoiles'],p_feerie:['arcenciel','Licorne et petits cœurs'],p_depart:['damier','Pour bien commencer, en jetons']};
-const paiement=venteOuverte();
+const paiement=venteOuverte(); let passVu=false;
 let rayon=new URLSearchParams(location.search).get('r'); if(!Object.hasOwn(RAYONS,rayon||''))rayon=VESTIAIRE?'costume':'avatar';
 let cible=new URLSearchParams(location.search).get('o'), invite_=false;
 if(window.VISE&&!VESTIAIRE){[rayon,cible]=window.VISE; window.VISE=null} let essai=null, E=null, occupe=false, neuf=true, essaye='';
@@ -126,7 +126,7 @@ function dessiner(){
   $('onglets-b').querySelectorAll('button').forEach(b=>b.hidden=!ENSEMBLES[fam].includes(b.dataset.r));
   $('onglets-b').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.r===rayon);b.setAttribute('aria-selected',b.dataset.r===rayon)});
   const dans=o=>GROUPES[rayon]?o.type in GROUPES[rayon]:rayon==='costume'?o.type==='tenue'&&o.valeur in COSTUMES:rayon==='tenue'?o.type==='tenue'&&!(o.valeur in COSTUMES):o.type===rayon;
-  const liste=E.boutique.filter(dans), tous=E.boutique.filter(o=>!['recharge','pack'].includes(o.type));
+  const liste=E.boutique.filter(dans), tous=E.boutique.filter(o=>!['recharge','pack','pass'].includes(o.type));
   if(rayon==='pack') liste.sort((a,b)=>b.cents-a.cents);
   if(rayon==='avatar') liste.sort((a,b)=>(b.valeur==='zo')-(a.valeur==='zo'));
   if(rayon==='avatar') {} else if(['dos','cou','pelage','costume','monture','aura','bas','chaussures'].includes(rayon)) liste.sort((a,b)=>a.niveau-b.niveau||a.prix-b.prix);
@@ -151,6 +151,8 @@ async function montrer(){
   const vise=cible&&E.boutique.find(o=>o.id===cible); cible=null; if(vise)essai=vise;
   dessiner();
   if(vise)$('joueur').scrollIntoView({block:'start'});
+  // arrivé depuis la page Saison : on ouvre directement l’achat du pass
+  const veut=new URLSearchParams(location.search).get('pass'); if(veut&&!passVu){passVu=true; const p=E.boutique.find(o=>o.id===veut&&o.type==='pass'); if(p&&!E.possede?.includes(p.id))payer(p)}
 }
 function payer(o){
   $('feuille').hidden=false; $('p-nom').textContent=o.nom; $('p-prix').textContent=euros(o.cents); $('p-accord').checked=false;

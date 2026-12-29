@@ -183,6 +183,7 @@ const CHAUSSURES = {
 };
 
 const CHAPEAUX = {
+  chapka:    () => P('M29 25Q30 3 50 3t21 22z', '#8a5d2a') + P('M26 20h48v11H26z', '#fbe7cb') + P('M29 27q-7 5-6 17 4 4 8 0l1-16zM71 27q7 5 6 17-4 4-8 0l-1-16z', '#fbe7cb') + etoile(50, 13, 5, '#f0533a'),
   bonnet:    () => P('M28 26Q30 5 50 5t22 21z', '#17a673') + P('M27 23h46v8H27z', '#1fc089') + C_(50, 4, 5, '#fff'),
   casquette: () => P('M30 24Q31 8 50 8t20 16z', '#2a3bd6') + P('M58 24q22-3 26 6-14 0-26-1z', '#1b279c') + C_(50, 8, 3, '#ffc62b'),
   fete:      () => P('M37 20L51-7l14 27z', '#ff8fc4') + trait('M43 9l15 4M40 15l21 5', '#ffe45c', 3) + C_(51, -7, 4, '#ffc62b'),
@@ -220,6 +221,8 @@ const OBJETS = {
   ballons:  () => trait('M78 88L68 48M78 88l8-48M78 88l20-36', ENCRE, 1.500) + E_(68, 40, 9, 11, '#f0533a') + E_(98, 44, 9, 11, '#ffc62b') + E_(86, 30, 9, 11, '#2fbf7a'),
 };
 const PETITS = {
+  bonhomme:  () => C_(18, 115, 11, '#fff') + C_(18, 100, 8, '#fff') + P('M11 94h14M13 94v-8h10v8', '#242a52') + rond(15, 99, 1.6, ENCRE) + rond(21, 99, 1.6, ENCRE) + P('M18 101l9 2-9 2z', '#f98b2f') + trait('M11 107q7 4 14 0', '#f0533a', 4) + rond(18, 114, 1.6, ENCRE) + rond(18, 119, 1.6, ENCRE),
+  manchot:   () => P('M7 122v-16q0-15 11-15t11 15v16z', '#3b4272') + E_(18, 113, 7, 10, '#fff') + rond(14, 101, 2.2, '#fff') + rond(22, 101, 2.2, '#fff') + rond(14, 101, 1.3, ENCRE) + rond(22, 101, 1.3, ENCRE) + P('M14 104h8l-4 5z', '#ffa41c') + P('M9 122h8v4H9zM19 122h8v4h-8z', '#ffa41c'),
   chaton:    () => P('M7 108l1-11 8 6h4l8-6 1 11q2 14-11 14T7 108z', '#f98b2f') + C_(14, 109, 1.800, ENCRE) + C_(22, 109, 1.800, ENCRE) + trait('M16 115q2 2 4 0', ENCRE, 1.800),
   poussin:   () => C_(18, 112, 11, '#ffe45c') + C_(14, 109, 1.800, ENCRE) + C_(22, 109, 1.800, ENCRE) + P('M15 114h6l-3 4z', '#f98b2f') + trait('M16 101q2-5 5-3', ENCRE, 2),
   robot:     () => trait('M18 98v-7') + C_(18, 90, 3, '#f0533a') + P('M7 98h22v17H7z', '#9fc4ff') + C_(13, 105, 2.500, ENCRE) + C_(23, 105, 2.500, ENCRE) + P('M11 115h14v7H11z', '#6f93d8'),
@@ -249,6 +252,9 @@ const dracon = (peau, ombreD, ventreD, aileD, corne, tapis, gemme = '') => ({ y:
   f: () => selle(tapis, corne) + boudin('M24 112Q-6 108 -6 86', peau, 18) + trait('M16 109q-17-3-19-20', ventreD, 6) + '<g transform="translate(-13 7)">' + E_(4, 76, 21, 15, peau, 12) + E_(-12, 82, 10, 8, peau, 12) + rond(-17, 80, 1.8, ENCRE) + P('M8 64q4-18 18-22-6 10-2 24z', corne) + P('M-4 64q-4-14 4-22 0 10 8 20z', corne) + P('M22 78l14 2-13 8z', aileD) + oeilM(1, 72, 4.2) + trait('M-8 66l14 3', ENCRE, 2.5) +
     flamme(P('M-20 88q-22-4-30 12 13-5 15 3 4-10 21-7z', '#f98b2f') + P('M-22 90q-12 0-17 7 8-2 9 2 2-6 10-5z', '#ffe45c')) + '</g>' + gemme });
 const MONTURES = {
+  luge: { y:108, jambes:'assis', main:[14, 106], galop:1, d: () => trait('M108 122h20M112 134h16', '#8fb4ff', 3),
+    c: () => trait('M26 126v18M76 126v18', '#8a5d2a', 5) + trait('M-6 132q-6 16 16 16h88', '#c3c9dd', 6) + P('M4 112h90q8 2 4 10l-6 8H12z', '#c2361f') + trait('M14 121h78', '#ffc62b', 3),
+    f: () => trait('M14 106Q-2 112 4 128', '#8a5d2a', 3) + C_(-4, 130, 6, '#fff') + [[112,104],[-18,112],[104,146]].map(([x, y], i) => `<g class="eclat" style="animation-delay:${-i * .4}s">${etoile(x, y, 5, '#8fd3ff')}</g>`).join('') },
   skate: { y:0, jambes:'debout', main:[6, 70], c: () => trait('M-16 112h16M-10 124h12M104 118h16', '#8fb4ff', 3) + P('M8 119q2 9 12 9h60q10 0 12-9-8 4-12 3H20q-4 1-12-3z', '#f0533a') + trait('M26 126h48', '#ffc62b', 3) + C_(25, 135, 6.5, '#242a52') + C_(75, 135, 6.5, '#242a52') + rond(25, 135, 2.4, '#ffc62b') + rond(75, 135, 2.4, '#ffc62b') },
   trottinette: { y:0, jambes:'debout', main:[10, 66], c: () => P('M10 122h74q6 1 8 7H12z', '#2a3bd6') + trait('M30 125h44', '#8fb4ff', 2) + P('M80 120q14-8 20 6h-8q-4-6-12-6z', '#f0533a') + C_(86, 136, 9, '#242a52') + rond(86, 136, 3.5, '#c3c9dd'),
     f: () => boudin('M14 132L4 66', '#c3c9dd', 5) + boudin('M-6 66h22', '#f0533a', 6) + C_(15, 135, 10, '#242a52') + rond(15, 135, 4, '#c3c9dd') + C_(1, 80, 4, '#ffe45c') },
@@ -305,6 +311,7 @@ function cavalier(m, r) {
 const semis = [[2,12],[96,6],[-6,58],[108,52],[6,98],[98,104],[22,-6],[82,32]];
 const notes = (x, y, c) => trait(`M${x + 4} ${y}v-14l9-3`, c, 3) + rond(x, y + 1, 4.5, c);
 const AURAS = {
+  blizzard:   () => semis.map(([x, y], i) => i % 2 ? rond(x, y, 3.5, '#bfe6ff') : trait(`M${x - 8} ${y}h16M${x - 4} ${y - 7}l8 14M${x + 4} ${y - 7}l-8 14`, '#3f8cff', 2.4)),
   or:         () => semis.map(([x, y], i) => etoile(x, y, i % 2 ? 6 : 9, i % 3 ? '#f2b705' : '#ffc62b')),
   etincelles: () => semis.map(([x, y], i) => etoile(x, y, i % 2 ? 5 : 8, i % 3 ? '#ffc62b' : '#8fe3ff')),
   coeurs:     () => semis.map(([x, y], i) => `<path d="M0 6C-11-2-6-10 0-4C6-10 11-2 0 6z" fill="${i % 2 ? '#ff6fae' : '#f0533a'}" transform="translate(${x} ${y}) scale(${i % 3 ? .9 : 1.2})"/>`),
@@ -316,7 +323,7 @@ const AURAS = {
 };
 
 // Chaque monture a son cadrage pour remplir sa petite image.
-const CADRAGES = { skate:'-18 88 136 62', trottinette:'-14 54 126 96', canard:'-34 56 148 104', tortue:'-30 78 146 80', nuage:'-18 84 140 72', balai:'-24 62 166 76', tapis:'-20 98 142 56', ovni:'-16 92 134 82',
+const CADRAGES = { luge:'-26 96 160 60', skate:'-18 88 136 62', trottinette:'-14 54 126 96', canard:'-34 56 148 104', tortue:'-30 78 146 80', nuage:'-18 84 140 72', balai:'-24 62 166 76', tapis:'-20 98 142 56', ovni:'-16 92 134 82',
   cheval:'-38 32 164 144', licorne:'-44 34 168 142', loup:'-50 46 180 110', moto:'-24 74 178 84', baleine:'-40 56 176 108', fusee:'-28 68 176 92', dragon:'-66 26 208 130', phenix:'-52 26 208 140', dragonor:'-66 26 210 136' };
 // ---------- Les créatures : de nouvelles têtes, et un corps à chacune ----------
 const museau = (x, y, rx, ry, c) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${c}"/>`;

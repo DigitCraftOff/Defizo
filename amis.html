@@ -23,7 +23,7 @@
 <section class="carte"><h2>Cadeaux de parrain</h2><ul class="paliers" id="pr-paliers"></ul></section></div></div>
 <p class="vide" id="a-hors" hidden></p>
 <dialog id="fiche-ami" aria-labelledby="fa-nom"></dialog><dialog id="d-message"></dialog></main>
-<footer class="pied"><span data-logo></span><p>Des petits jeux faits maison.</p><a href="conditions.html">Conditions et confidentialité</a> <a href="cgv.html">Conditions de vente</a></footer>
+<footer class="pied"><span data-logo></span><p>Des petits jeux faits maison.</p><a href="conditions.html">Conditions et confidentialité</a> <a href="cgv.html">Conditions de vente</a> <button type="button" class="lien" data-probleme>Signaler un problème</button></footer>
 <nav class="onglets" aria-label="Navigation"><a href="index.html" data-ic="jeux">Jeux</a><a href="defis.html" data-ic="cible">Défis</a><a href="clan.html" data-ic="blason">Clan</a><a href="boutique.html" data-ic="sac">Boutique</a><a href="classements.html" data-ic="coupe">Scores</a><a href="compte.html" data-ic="compte">Profil</a></nav>
 <script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="catalogue.js"></script><script src="jeux.js"></script><script src="fiches.js"></script><script src="essai.js"></script><script src="marque.js"></script><script src="commun.js"></script>
 <script>
@@ -54,7 +54,7 @@ async function charger(){
   if(m.error||d.error){$('a-info').textContent=phrase(m.error||d.error);return}
   liste=m.data; vue=v.data||[];
   $('a-demandes').hidden=!d.data.length; $('n-demandes').textContent=d.data.length||'';
-  $('d-liste').replaceChildren(...d.data.map(a=>ligne(a,'Niveau '+a.niveau,bouton('Accepter','plein',()=>ajouter(a.pseudo)),bouton('Refuser','',async()=>{await sb.rpc('refuser_ami',{p_pseudo:a.pseudo}); charger()}))));
+  $('d-liste').replaceChildren(...d.data.map(a=>ligne(a,'Niveau '+a.niveau,bouton('Accepter','plein',()=>ajouter(a.pseudo)),bouton('Refuser','',async()=>{await sb.rpc('refuser_ami',{p_pseudo:a.pseudo}); charger()}),bouton('Bloquer','',async()=>{if(await bloquerJoueur(a.pseudo))charger()}))));
   const amis=liste.filter(a=>a.mutuel), ici=amis.filter(a=>a.en_ligne).length;
   $('a-titre').textContent=ici?`Tes amis, ${ici} en ligne`:'Tes amis';
   if(amis.length)$('a-resume').textContent=`${amis.length} ami${s(amis.length)}, ${ici} en ligne.`;
@@ -155,6 +155,7 @@ async function ouvrir(a){
   if(!rec.children.length)rec.append(el('p','vide','Aucun record pour l’instant.'));
   const bas=el('div','fa-actions'); if(p.en_ligne)bas.append(bouton('Jouer ensemble','plein gros',()=>proposer(p)));
   bas.append(bouton('Retirer de mes amis','',()=>{if(confirm(`Retirer ${p.pseudo} de tes amis ?`))retirer(p.pseudo)}));
+  bas.append(bouton('Bloquer ce joueur','',async()=>{fiche.close(); if(await bloquerJoueur(p.pseudo))charger()}));
   fiche.replaceChildren(tete(p),zo,infos,...plus,el('h3','','Ses records'),rec,bas); if(!fiche.open)fiche.showModal();
 }
 $('f-ami').onsubmit=e=>{e.preventDefault(); ajouter($('a-pseudo').value)};

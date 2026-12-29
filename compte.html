@@ -15,9 +15,11 @@
 <section class="carte" id="installer" hidden><h2>Playzo sur ton écran d’accueil</h2><p class="note" id="i-info">Une icône, plein écran, comme une application.</p><button class="plein" id="i-bouton">Installer</button></section>
 <form class="carte" id="f-pseudo" hidden><label>Ton pseudo (visible dans les classements, 3 à 20 caractères)<input id="pseudo" minlength="3" maxlength="20" required></label><button class="plein">Enregistrer</button></form>
 <section class="carte" id="mes-achats" hidden><h2>Mes achats</h2><ul class="achats" id="achats"></ul><p class="note">Un problème avec un achat : contact@digitcraft.fr. <a href="cgv.html">Conditions de vente</a></p></section>
+<section class="carte" id="s-bloques" hidden><h2>Joueurs bloqués</h2><div class="liste-amis" id="l-bloques"></div></section>
+<p class="liens-mod"><a class="bouton" id="l-moderation" href="moderation.html" hidden>Modération et statistiques</a> <button type="button" data-probleme>Signaler un problème</button></p>
 <div id="actions" hidden><button id="sortir">Se déconnecter</button> <button id="effacer">Supprimer mon compte</button></div>
 <p class="note" style="margin-top:24px">Playzo garde ton e-mail (pour te connecter), ton pseudo, tes records et ton temps de jeu. La connexion passe par Google ou Discord : le service peut aussi transmettre ton nom et ta photo : ils sont gardés avec ton compte, sans être affichés. Seuls le pseudo, le personnage, les records et le temps de jeu sont visibles des autres.</p></main>
-<footer class="pied"><span data-logo></span><p>Des petits jeux faits maison.</p><a href="conditions.html">Conditions et confidentialité</a> <a href="cgv.html">Conditions de vente</a></footer>
+<footer class="pied"><span data-logo></span><p>Des petits jeux faits maison.</p><a href="conditions.html">Conditions et confidentialité</a> <a href="cgv.html">Conditions de vente</a> <button type="button" class="lien" data-probleme>Signaler un problème</button></footer>
 <nav class="onglets" aria-label="Navigation"><a href="index.html" data-ic="jeux">Jeux</a><a href="defis.html" data-ic="cible">Défis</a><a href="clan.html" data-ic="blason">Clan</a><a href="boutique.html" data-ic="sac">Boutique</a><a href="classements.html" data-ic="coupe">Scores</a><a href="compte.html" data-ic="compte" aria-current=page>Profil</a></nav>
 <script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="catalogue.js"></script><script src="jeux.js"></script><script src="fiches.js"></script><script src="essai.js"></script><script src="marque.js"></script><script src="commun.js"></script>
 <script>
@@ -96,11 +98,17 @@ function retour(){
   history.replaceState(null,'',location.pathname); return true;
 }
 const refus=retour();
+async function bloques(){
+  const {data}=await sb.rpc('mes_blocages'); $('s-bloques').hidden=!data?.length;
+  $('l-bloques').replaceChildren(...(data||[]).map(p=>{const d=el('div','ligne'), q=el('div','qui'), b=el('button','','Débloquer'); b.type='button'; q.append(el('b','',p));
+    b.onclick=async()=>{await sb.rpc('debloquer',{p_pseudo:p}); bloques()}; d.append(q,b); return d}));
+}
 async function montrer(){
   profil();
   if(!sb){$('connexion').hidden=false;connexion();etat('Mode essai : ta progression reste sur cet appareil.');return}
   const {user,pseudo}=await moi();
   if(pseudo)await offrirDepart().catch(()=>{});
+  if(pseudo){sb.rpc('est_admin').then(({data})=>{$('l-moderation').hidden=data!==true}); bloques()}
   if(pseudo)sb.rpc('mes_achats').then(({data})=>{ $('mes-achats').hidden=!data?.length;
     $('achats').replaceChildren(...(data||[]).map(a=>{const li=el('li'), d=el('div'); d.append(el('b','',a.nom),el('small','',`${new Date(a.quand).toLocaleDateString('fr-FR')}, réf. ${a.ref}${a.rembourse?', remboursé':''}`));
       li.append(d,el('span','',(a.cents/100).toLocaleString('fr-FR',{style:'currency',currency:'EUR'}))); return li})) });

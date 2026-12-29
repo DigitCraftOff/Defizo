@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Saison · Playzo</title><meta name="theme-color" content="#2a3bd6"><link rel="icon" href="icones/icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icones/180.png"><link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css"></head><body>
+<header class="haut"><div><a class="logo" href="index.html" data-logo aria-label="Playzo, accueil"></a><nav><a href="index.html" data-ic="jeux">Jeux</a><a href="defis.html" data-ic="cible">Défis</a><a href="clan.html" data-ic="blason">Clan</a><a href="boutique.html" data-ic="sac">Boutique</a><a href="classements.html" data-ic="coupe">Scores</a><a href="compte.html" data-ic="compte">Profil</a></nav><div class="bourse" id="bourse"></div><a class="cloche" id="cloche" href="notifications.html" data-ic="cloche" aria-label="Notifications" hidden></a></div></header>
+<main class="etroit"><h1>Grand froid</h1><p class="sous" id="s-etat">Chargement…</p>
+<div id="s-tout" hidden><section class="carte saison-moi"><span id="s-zo" class="scene"></span><div><h2 id="s-palier"></h2><div class="jauge"><i id="s-jauge"></i></div><p class="note" id="s-reste"></p></div></section>
+<section class="carte" id="s-offre"><h2>Pass Grand froid</h2><p>Six récompenses d’hiver en plus, dont le manchot, le blizzard et la luge. Il vaut pour cette saison, et ce que tu débloques reste à toi. Les paliers déjà atteints comptent.</p><button type="button" class="plein" id="s-acheter"></button><p class="note" id="s-info" role="status"></p></section>
+<ol class="paliers" id="s-paliers"></ol>
+<p class="note">Chaque point d’XP gagné en jouant ou en réussissant des défis est un point de saison.</p></div></main>
+<footer class="pied"><span data-logo></span><p>Des petits jeux faits maison.</p><a href="conditions.html">Conditions et confidentialité</a> <a href="cgv.html">Conditions de vente</a> <button type="button" class="lien" data-probleme>Signaler un problème</button></footer>
+<nav class="onglets" aria-label="Navigation"><a href="index.html" data-ic="jeux">Jeux</a><a href="defis.html" data-ic="cible">Défis</a><a href="clan.html" data-ic="blason">Clan</a><a href="boutique.html" data-ic="sac">Boutique</a><a href="classements.html" data-ic="coupe">Scores</a><a href="compte.html" data-ic="compte">Profil</a></nav>
+<script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="catalogue.js"></script><script src="jeux.js"></script><script src="fiches.js"></script><script src="essai.js"></script><script src="marque.js"></script><script src="commun.js"></script>
+<script>
+(()=>{
+
+const $=i=>document.getElementById(i);
+let S=null, occupe=false;
+const euros=c=>(c/100).toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
+function apercu(r){
+  if(!r.objet){const s=el('span','gain'); s.innerHTML=ICONES.jeton; return s}
+  const s=el('span','gain'+(r.type==='titre'?' titre':''));
+  if(r.type==='titre')s.textContent='Aa'; else s.innerHTML=persoSVG('zo',{[r.type]:r.valeur}); return s;
+}
+function lot(r,atteint){
+  const d=el('div','lot '+r.voie+(r.pris?' pris':'')), n=el('b','',r.objet?(r.type==='titre'?`Titre « ${r.nom} »`:r.nom):`${r.jetons} jetons`);
+  const b=el('button',''); b.type='button';
+  if(r.pris){b.textContent='Obtenu'; b.disabled=true}
+  else if(r.voie==='pass'&&!S.pass){b.textContent='Pass'; b.disabled=true}
+  else if(!atteint){b.textContent='Bientôt'; b.disabled=true}
+  else{b.textContent='Prendre'; b.className='plein'; b.onclick=async()=>{ if(occupe)return; occupe=true;
+    const {error}=await sb.rpc('prendre_palier',{p_palier:r.palier,p_voie:r.voie}); occupe=false;
+    if(!error)fete('C’est à toi',[n.textContent],'coupe'); charger()}}
+  d.append(apercu(r),n,b); return d;
+}
+async function charger(){
+  const {data,error}=await sb.rpc('ma_saison');
+  if(error||!data){$('s-etat').textContent=error?'La saison n’est pas encore disponible.':'Aucune saison en cours. La prochaine arrive.'; $('s-tout').hidden=true; return}
+  S=data; $('s-tout').hidden=false;
+  $('s-etat').textContent=`Encore ${S.jours} jour${S.jours>1?'s':''}, jusqu’au ${new Date(S.fin+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}.`;
+  const max=Math.max(...S.paliers.map(p=>p.palier)), n=Math.min(max,Math.floor(S.points/S.pas));
+  $('s-palier').textContent=`Palier ${n} sur ${max}`;
+  $('s-jauge').style.width=(n===max?100:100*(S.points%S.pas)/S.pas)+'%';
+  $('s-reste').textContent=n===max?'Saison terminée, bravo.':`Encore ${S.pas-S.points%S.pas} points avant le palier ${n+1}.`;
+  $('s-zo').innerHTML=persoSVG('zo',{chapeau:'chapka',compagnon:'manchot',aura:'blizzard'});
+  $('s-offre').hidden=S.pass;
+  const vente=venteOuverte();
+  $('s-acheter').textContent=vente?euros(S.prix):euros(S.prix)+', bientôt'; $('s-acheter').disabled=!vente;
+  $('s-info').textContent=vente?'Payé une seule fois, sans abonnement. Moins de 18 ans : demande à un parent.':'Le paiement par carte n’est pas encore ouvert.';
+  $('s-paliers').replaceChildren(...Array.from({length:max},(_,i)=>{const p=i+1, li=el('li',p<=n?'atteint':''); li.append(el('span','num',p)); const v=el('div','voies'); v.append(...S.paliers.filter(x=>x.palier===p).map(x=>lot(x,p<=n))); li.append(v); return li}));
+}
+$('s-acheter').onclick=()=>{location.href='boutique.html?pass='+S.pass_objet};
+(async()=>{
+  const {pseudo}=await moi().catch(()=>({}));
+  if(!sb||!pseudo){$('s-etat').innerHTML='Connecte-toi et choisis un pseudo dans <a href="compte.html">Compte</a> pour participer à la saison.'; return}
+  charger();
+})();
+})();
+</script></body></html>

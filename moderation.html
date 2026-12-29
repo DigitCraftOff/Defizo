@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Modération · Playzo</title><meta name="theme-color" content="#2a3bd6"><link rel="icon" href="icones/icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icones/180.png"><link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css"></head><body>
+<header class="haut"><div><a class="logo" href="index.html" data-logo aria-label="Playzo, accueil"></a><nav><a href="index.html" data-ic="jeux">Jeux</a><a href="defis.html" data-ic="cible">Défis</a><a href="clan.html" data-ic="blason">Clan</a><a href="boutique.html" data-ic="sac">Boutique</a><a href="classements.html" data-ic="coupe">Scores</a><a href="compte.html" data-ic="compte">Profil</a></nav><div class="bourse" id="bourse"></div><a class="cloche" id="cloche" href="notifications.html" data-ic="cloche" aria-label="Notifications" hidden></a></div></header>
+<main class="etroit"><h1>Modération</h1><p class="sous" id="m-etat">Chargement…</p>
+<div id="m-tout" hidden><nav class="puces" id="m-onglets" aria-label="Rubriques"><button type="button" data-o="stats">Fréquentation</button><button type="button" data-o="signalements">Signalements<em id="m-ns"></em></button><button type="button" data-o="scores">Scores<em id="m-nc"></em></button><button type="button" data-o="joueurs">Joueurs</button></nav>
+<p class="note" id="m-info" role="status"></p>
+<div data-m="stats"><div class="tuiles" id="m-chiffres"></div><section class="carte"><h2>Joueurs par jour</h2><div class="barres" id="m-jours"></div></section><section class="carte"><h2>Jeux les plus joués (7 jours)</h2><div id="m-jeux"></div></section><p class="note">Seuls les joueurs connectés sont comptés.</p></div>
+<div data-m="signalements" hidden><section class="carte"><h2>Problèmes signalés</h2><div id="m-problemes"></div></section><section class="carte"><h2>Messages signalés</h2><div id="m-messages"></div></section><section class="carte"><h2>Pseudos signalés</h2><div id="m-pseudos"></div></section></div>
+<div data-m="scores" hidden><section class="carte"><h2>Scores mis de côté</h2><p class="note">Trop hauts pour le temps joué.</p><div id="m-scores"></div></section></div>
+<div data-m="joueurs" hidden><section class="carte"><h2>Suspendre un joueur</h2><p class="note">Efface ses scores et son temps de jeu, et l’écarte des classements.</p><form class="ligne-ami" id="m-suspendre"><input id="m-pseudo" maxlength="20" placeholder="Pseudo" aria-label="Pseudo à suspendre" required autocomplete="off"><button class="plein">Suspendre</button></form></section><section class="carte"><h2>Joueurs suspendus</h2><div id="m-suspendus"></div></section></div></div></main>
+<footer class="pied"><span data-logo></span><p>Des petits jeux faits maison.</p><a href="conditions.html">Conditions et confidentialité</a> <a href="cgv.html">Conditions de vente</a> <button type="button" class="lien" data-probleme>Signaler un problème</button></footer>
+<nav class="onglets" aria-label="Navigation"><a href="index.html" data-ic="jeux">Jeux</a><a href="defis.html" data-ic="cible">Défis</a><a href="clan.html" data-ic="blason">Clan</a><a href="boutique.html" data-ic="sac">Boutique</a><a href="classements.html" data-ic="coupe">Scores</a><a href="compte.html" data-ic="compte">Profil</a></nav>
+<script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="catalogue.js"></script><script src="jeux.js"></script><script src="fiches.js"></script><script src="essai.js"></script><script src="marque.js"></script><script src="commun.js"></script>
+<script>
+(()=>{
+
+const $=i=>document.getElementById(i);
+const bouton=(t,c,f)=>{const b=el('button',c,t);b.type='button';b.onclick=f;return b};
+function onglet(o){document.querySelectorAll('[data-m]').forEach(v=>v.hidden=v.dataset.m!==o); $('m-onglets').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===o))}
+$('m-onglets').querySelectorAll('button').forEach(b=>b.onclick=()=>onglet(b.dataset.o));
+async function faire(args,question){
+  if(question&&!confirm(question))return;
+  const {error}=await sb.rpc('moderer',args); $('m-info').textContent=error?(error.code==='P0001'?error.message:'Action impossible.'):'C’est fait.'; charger();
+}
+function cas(titre,texte,...boutons){const d=el('div','cas'), a=el('div','boutons'); d.append(el('b','',titre)); if(texte)d.append(el('p','',texte)); a.append(...boutons); d.append(a); return d}
+const remplir=(id,l,vide)=>$(id).replaceChildren(...(l.length?l:[el('p','vide',vide)]));
+const quand=q=>new Date(q).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+async function charger(){
+  const [m,s]=await Promise.all([sb.rpc('moderation'),sb.rpc('statistiques')]);
+  if(m.error||!m.data){$('m-etat').textContent='Cette page est réservée à la modération.'; return}
+  $('m-etat').textContent='Ce qui demande ton attention.'; $('m-tout').hidden=false; const d=m.data, x=s.data;
+  $('m-ns').textContent=d.problemes.length+d.messages.length+d.pseudos.length||''; $('m-nc').textContent=d.scores.length||'';
+  remplir('m-problemes',d.problemes.map(p=>cas(`${p.pseudo||'Joueur parti'}, ${quand(p.quand)}`,p.texte+'\n'+[p.page,p.appareil].filter(Boolean).join(' · '),bouton('Traité','plein',()=>faire({p_type:'probleme',p_action:'traiter',p_id:p.id})))),'Aucun problème en attente.');
+  remplir('m-messages',d.messages.map(p=>cas(`${p.pseudo}, ${p.signalements} signalement${p.signalements>1?'s':''}${p.efface?', masqué':''}`,p.texte,
+    bouton('Effacer','plein',()=>faire({p_type:'message',p_action:'effacer',p_id:p.id})),bouton('Garder','',()=>faire({p_type:'message',p_action:'garder',p_id:p.id})))),'Aucun message signalé.');
+  remplir('m-pseudos',d.pseudos.map(p=>cas(p.pseudo,`${p.signalements} signalement${p.signalements>1?'s':''}`,
+    bouton('Renommer','plein',()=>faire({p_type:'pseudo',p_action:'renommer',p_pseudo:p.pseudo},`Renommer ${p.pseudo} ?`)),bouton('Garder','',()=>faire({p_type:'pseudo',p_action:'garder',p_pseudo:p.pseudo})))),'Aucun pseudo signalé.');
+  remplir('m-scores',d.scores.map(p=>cas(`${p.pseudo}, ${JEUX[p.jeu]?.nom||p.jeu}`,`${nombre(p.score)} en ${duree(p.secondes)} de jeu`,
+    bouton('Valider','plein',()=>faire({p_type:'score',p_action:'valider',p_pseudo:p.pseudo,p_jeu:p.jeu})),bouton('Refuser','',()=>faire({p_type:'score',p_action:'refuser',p_pseudo:p.pseudo,p_jeu:p.jeu})))),'Aucun score à vérifier.');
+  remplir('m-suspendus',d.suspendus.map(p=>cas(p,'',bouton('Réintégrer','',()=>faire({p_type:'joueur',p_action:'reintegrer',p_pseudo:p})))),'Personne n’est suspendu.');
+  if(!x)return;
+  $('m-chiffres').replaceChildren(...[[x.inscrits,'inscrits',`${x.nouveaux} cette semaine`],[x.actifs_jour,'aujourd’hui','ont joué'],[x.actifs_semaine,'sur 7 jours',duree(x.minutes_semaine*60)+' de jeu'],[x.actifs_mois,'sur 30 jours',`${x.fideles} revenus 2 jours ou plus`]].map(([n,a,b])=>{const t=el('div','chiffre'); t.append(el('b','',nombre(n)),el('span','',a),el('small','',b)); return t}));
+  const max=Math.max(1,...x.jours.map(j=>j.joueurs));
+  $('m-jours').replaceChildren(...x.jours.map(j=>{const c=el('div'), i=el('i'); i.style.height=(70*j.joueurs/max)+'%'; c.append(el('b','',j.joueurs||''),i,el('small','',j.jour.slice(8))); return c}));
+  remplir('m-jeux',x.jeux.map(j=>cas(JEUX[j.jeu]?.nom||j.jeu,`${j.joueurs} joueur${j.joueurs>1?'s':''}, ${duree(j.minutes*60)}`)),'Aucune partie cette semaine.');
+}
+$('m-suspendre').onsubmit=e=>{e.preventDefault(); const p=$('m-pseudo').value.trim(); if(p){faire({p_type:'joueur',p_action:'suspendre',p_pseudo:p},`Suspendre ${p} ? Ses scores et son temps de jeu seront effacés.`); $('m-pseudo').value=''}};
+(async()=>{
+  const {pseudo}=await moi().catch(()=>({}));
+  if(!sb||!pseudo){$('m-etat').textContent='Connecte-toi avec le compte modérateur.'; return}
+  onglet('stats'); charger();
+})();
+})();
+</script></body></html>

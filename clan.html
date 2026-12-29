@@ -32,7 +32,7 @@
 <div data-vue="records" hidden><section class="carte"><h2>Les records du clan</h2><p class="note">Le meilleur score du clan sur chaque jeu.</p><div class="liste-amis" id="k-records"></div></section></div>
 <div data-vue="clans" hidden><section class="carte"><h2>Classement des clans</h2><div class="puces" id="k-tri"><button type="button" data-t="semaine" aria-pressed="true">Cette semaine</button><button type="button" data-t="total" aria-pressed="false">Depuis toujours</button></div><div class="liste-clans" id="k-classement"></div></section></div></div>
 <dialog id="k-fiche"></dialog></main>
-<footer class="pied"><span data-logo></span><p>Des petits jeux faits maison.</p><a href="conditions.html">Conditions et confidentialité</a> <a href="cgv.html">Conditions de vente</a></footer>
+<footer class="pied"><span data-logo></span><p>Des petits jeux faits maison.</p><a href="conditions.html">Conditions et confidentialité</a> <a href="cgv.html">Conditions de vente</a> <button type="button" class="lien" data-probleme>Signaler un problème</button></footer>
 <nav class="onglets" aria-label="Navigation"><a href="index.html" data-ic="jeux">Jeux</a><a href="defis.html" data-ic="cible">Défis</a><a href="clan.html" data-ic="blason" aria-current=page>Clan</a><a href="boutique.html" data-ic="sac">Boutique</a><a href="classements.html" data-ic="coupe">Scores</a><a href="compte.html" data-ic="compte">Profil</a></nav>
 <script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="catalogue.js"></script><script src="jeux.js"></script><script src="fiches.js"></script><script src="essai.js"></script><script src="marque.js"></script><script src="commun.js"></script>
 <script>
@@ -108,6 +108,7 @@ function gerer(m){
   if(clan.role==='chef'){l.push(...(m.role==='adjoint'?(rangs?[]:[bouton('Retirer le rôle de sous-chef','',()=>faire('membre'))]):[bouton('Nommer sous-chef','',()=>faire('adjoint'))]),
     bouton('Donner la place de chef','',()=>faire('chef',`Donner la place de chef à ${m.pseudo} ?`)))}
   if(clan.role==='chef'||(clan.role==='adjoint'&&m.role==='membre'))l.push(bouton('Exclure du clan','',()=>faire('exclure',`Exclure ${m.pseudo} ?`)));
+  l.push(bouton('Bloquer ce joueur','',async()=>{fiche.close(); if(await bloquerJoueur(m.pseudo)){chat?.arreter(); chat=null; charger()}}));
   fiche.replaceChildren(el('h2','',m.pseudo),el('p','note',titreDe(m)),...l,bouton('Fermer','',()=>fiche.close())); fiche.showModal();
 }
 function resume(c){

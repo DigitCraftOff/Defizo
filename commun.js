@@ -43,7 +43,7 @@ const jeuDuTournoi = () => TOURNOI[Math.floor((jourParis() + 3) / 7) % TOURNOI.l
 const RANGS = [[1,'Débutant'],[3,'Habitué'],[5,'Joueur confirmé'],[8,'As de la salle'],[10,'Expert'],[15,'Maître'],[20,'Légende']];
 const rangDe = n => RANGS.filter(r => n >= r[0]).pop()[1];
 // Comment obtenir ce qui ne s’achète pas.
-const A_GAGNER = { t_equipe:'Récompense de clan : niveau 2.', d_blason:'Récompense de clan : niveau 3.', o_banniere:'Récompense de clan : niveau 5.',
+const A_GAGNER = { t_givre:'Saison Grand froid : palier 5.', k_bonhomme:'Saison Grand froid : palier 10.', t_flocon:'Pass Grand froid : palier 1.', h_chapka:'Pass Grand froid : palier 3.', k_manchot:'Pass Grand froid : palier 5.', x_blizzard:'Pass Grand froid : palier 7.', t_yeti:'Pass Grand froid : palier 8.', m_luge:'Pass Grand froid : palier 10.', t_equipe:'Récompense de clan : niveau 2.', d_blason:'Récompense de clan : niveau 3.', o_banniere:'Récompense de clan : niveau 5.',
   t_guerrier:'Gagne une bataille de clans.', d_bataille:'Gagne 5 batailles de clans.', t_conquerant:'Gagne 15 batailles de clans.', h_champion:'Finis dans les 3 premiers d’un tournoi.', t_champion:'Gagne un tournoi de la semaine.', o_fanion:'Joue un tournoi de la semaine.',
   k_escargot:'Réunis 10 tampons dans ton carnet.', v_cape:'Réunis 20 tampons dans ton carnet.', h_explorateur:'Remplis tout ton carnet de tampons.',
   k_fantome:'Tiens une série de 7 jours au parcours.', k_minizo:'Parraine 3 joueurs.', h_parrain:'Parraine 5 joueurs.', x_or:'Parraine 10 joueurs.', t_ambassadeur:'Parraine 10 joueurs.', o_trophee:'Tiens une série de 30 jours au parcours.' };
@@ -454,12 +454,14 @@ function discussion(boite, ami, accueil) {
   fil.setAttribute('role', 'log'); etat.setAttribute('role', 'status'); choix.hidden = true;
   form.append(champ, envoi); boite.replaceChildren(fil, choix, etat, form);
   let vu = null, fini = false;
+  const bloques = new Set(); sb.rpc('mes_blocages').then(({ data }) => { for (const p of data || []) bloques.add(p); if (bloques.size) { vu = null; lire(); } }, () => {});
   const dire = e => { etat.textContent = e ? (e.code === 'P0001' ? e.message[0].toUpperCase() + e.message.slice(1) + '.' : 'La discussion n’est pas disponible.') : ''; };
   const heure = q => { const d = new Date(q), h = d.toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit' }); return d.toDateString() === new Date().toDateString() ? h : d.toLocaleDateString('fr-FR', { day:'numeric', month:'short' }) + ' ' + h; };
   function options(m) {
     const b = (t, f) => { const x = el('button', '', t); x.type = 'button'; x.onclick = async () => { choix.hidden = true; if (f) await f(); }; return x; };
     const l = [];
     if (m.effacable) l.push(b('Effacer', async () => { const r = await sb.rpc('effacer_message', { p_id:m.id }); dire(r.error); vu = null; lire(); }));
+    if (!m.moi) l.push(b('Bloquer', async () => { if (await bloquerJoueur(m.pseudo)) { bloques.add(m.pseudo); vu = null; lire(); } }));
     if (!m.moi) l.push(b('Signaler', async () => { const r = await sb.rpc('signaler_message', { p_id:m.id }); dire(r.error); if (!r.error) etat.textContent = 'Message signalé, merci.'; vu = null; lire(); }));
     l.push(b('Annuler'));
     choix.replaceChildren(el('span', '', `${m.pseudo} : ${m.texte.slice(0, 40)}${m.texte.length > 40 ? '…' : ''}`), ...l); choix.hidden = false;
@@ -474,9 +476,10 @@ function discussion(boite, ami, accueil) {
   async function lire() {
     const { data, error } = await sb.rpc('lire_messages', { p_ami:ami }); if (fini) return;
     if (error) { dire(error); return; }
-    const sceau = JSON.stringify(data.map(m => [m.id, m.texte == null])); if (sceau === vu) return;
+    const vus = data.filter(m => !bloques.has(m.pseudo));
+    const sceau = JSON.stringify(vus.map(m => [m.id, m.texte == null])); if (sceau === vu) return;
     const bas = vu === null || fil.scrollHeight - fil.scrollTop - fil.clientHeight < 60; vu = sceau;
-    fil.replaceChildren(...data.map(bulle)); if (!data.length) fil.append(el('p', 'vide', accueil));
+    fil.replaceChildren(...vus.map(bulle)); if (!vus.length) fil.append(el('p', 'vide', accueil));
     if (bas) fil.scrollTop = fil.scrollHeight;
   }
   form.onsubmit = async ev => {
@@ -489,13 +492,54 @@ function discussion(boite, ami, accueil) {
   return { arreter() { fini = true; clearInterval(tour); } };
 }
 
-// iPhone : après le clavier, la barre du bas peut rester remontée. Un micro-défilement la replace.
-addEventListener('focusout', e => {
-  if (!e.target.matches?.('input,textarea,select')) return;
-  setTimeout(() => {
-    if (document.activeElement?.matches?.('input,textarea,select')) return;
-    const x = scrollX, y = scrollY;
-    scrollTo({ left: x, top: y > 0 ? y - 1 : 1, behavior: 'instant' });
-    scrollTo({ left: x, top: y, behavior: 'instant' });
-  }, 120);
-});
+// ---------- Bloquer un joueur ----------
+async function bloquerJoueur(pseudo) {
+  if (!confirm(`Bloquer ${pseudo} ? Vous ne serez plus amis, il ne pourra plus te demander en ami ni t’inviter, et tu ne verras plus ses messages.`)) return false;
+  const { error } = await sb.rpc('bloquer', { p_pseudo:pseudo });
+  if (error) { alert(error.code === 'P0001' ? error.message : 'Le blocage n’est pas encore disponible.'); return false; }
+  return true;
+}
+// ---------- Signaler un problème ----------
+async function signalerProbleme() {
+  let d = document.getElementById('d-probleme');
+  if (!d) { d = el('dialog'); d.id = 'd-probleme'; document.body.append(d); }
+  const { user, pseudo } = await moi().catch(() => ({}));
+  const titre = el('h2', '', 'Signaler un problème'), note = el('p', 'note'), fermer = el('button', '', 'Fermer');
+  note.setAttribute('role', 'status'); fermer.type = 'button'; fermer.onclick = () => d.close();
+  if (!sb || !user || !pseudo) {
+    const a = el('a', 'bouton plein', 'Écrire un e-mail'); a.href = 'mailto:contact@digitcraft.fr?subject=Probl%C3%A8me%20sur%20Playzo';
+    d.replaceChildren(titre, el('p', '', 'Écris-nous à contact@digitcraft.fr.'), a, fermer); d.showModal(); return;
+  }
+  const f = el('form'), t = el('textarea'), envoi = el('button', 'plein', 'Envoyer');
+  t.rows = 5; t.maxLength = 1000; t.required = true; t.minLength = 10; t.setAttribute('aria-label', 'Ton problème');
+  t.placeholder = 'Qu’est-ce qui ne marche pas ? Sur quelle page, quel jeu ?';
+  f.append(t, envoi);
+  f.onsubmit = async e => {
+    e.preventDefault(); envoi.disabled = true;
+    const appareil = `${navigator.userAgent} | ${innerWidth}x${innerHeight}`;
+    const { error } = await sb.rpc('signaler_probleme', { p_texte:t.value, p_page:location.pathname.split('/').pop() + location.search, p_appareil:appareil });
+    envoi.disabled = false;
+    if (error) note.textContent = error.code === 'P0001' ? error.message[0].toUpperCase() + error.message.slice(1) + '.' : 'L’envoi n’est pas encore disponible. Écris à contact@digitcraft.fr.';
+    else { f.remove(); note.textContent = 'Merci, c’est envoyé.'; }
+  };
+  d.replaceChildren(titre, f, note, fermer); d.showModal();
+}
+addEventListener('click', e => { if (e.target.closest?.('[data-probleme]')) signalerProbleme(); });
+
+// Application installée sur iPhone : la barre « fixée » remonte (défaut d’iOS). On ne la fixe plus :
+// la page défile dans #defile, et la barre occupe simplement le bas de l’écran.
+(() => {
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const installee = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  const barre = document.querySelector('nav.onglets');
+  if (!ios || !installee || !barre || !matchMedia('(max-width: 760px)').matches) return;
+  const zone = document.createElement('div'); zone.id = 'defile';
+  zone.append(...[...document.body.children].filter(e => e !== barre && !e.matches('script,dialog')));
+  document.body.prepend(zone); zone.after(barre);
+  document.documentElement.classList.add('coque');
+  // Les pages qui remontent en haut avec scrollTo visent maintenant la zone qui défile.
+  const avant = window.scrollTo.bind(window);
+  window.scrollTo = (...a) => { avant(...a); zone.scrollTo(...a); };
+  // Ancre dans l’adresse (#membres, #records…) : le navigateur ne la retrouve pas après le déplacement.
+  addEventListener('load', () => document.getElementById(location.hash.slice(1))?.scrollIntoView());
+})();

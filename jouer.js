@@ -40,7 +40,7 @@ function boutonDirect(id, cadre) {
       const code = w.document.getElementById('roomcode'); if (code) code.hidden = true;
     };
     w.setOnlineBtn = brancher; brancher();
-  }, { once:true });
+  });
 }
 
 // L'écran de jeu : affiche le jeu, compte le temps réellement joué, envoie les records, fait le bilan.
@@ -70,6 +70,31 @@ function lancerJeu(id, { charger, defi = 0, quitter, autre, direct = null }) {
   if (cible > 0) dire(`Défi d’un ami : fais mieux que ${nombre(cible)} ${jeu.unite}.`);
   toutesLes(2000, () => { if (cible > 0 && jeu.lire() > cible) { cible = 0; dire('Défi réussi ! À toi de le renvoyer.'); tombent(); } });
   function tombent() { if (calme()) return; const c = confettis(); document.body.append(c); setTimeout(() => c.remove(), 3500); }
+
+  // Téléphone couché : la barre disparaît, le bouton « ⋯ » ouvre ce qu'elle contenait.
+  const plus = $('plus'), menu = $('menu-jeu'); plus.hidden = false;
+  function menuJeu() {
+    const w = cadre.contentWindow, choix = (texte, action, classe = '') => { const b = el('button', classe, texte); b.type = 'button'; b.onclick = () => { fermer(action === null); action?.(); }; return b; };
+    // Glowyrm en solo sait se mettre en pause : ouvrir le menu l'arrête.
+    let enPause = false;
+    if (!direct && w.document.getElementById('pausebtn') && w.setPause) { w.setPause(true); enPause = w.document.body.classList.contains('paused'); }
+    function fermer(reprendre) { menu.hidden = true; plus.setAttribute('aria-expanded', 'false'); if (enPause && reprendre) w.setPause(false); cadre.focus(); }
+    const boite = el('div');
+    boite.append(el('b', '', enPause ? 'En pause' : jeu.nom), choix(enPause ? 'Reprendre' : 'Retour au jeu', null, 'plein'),
+      choix('Recommencer', () => direct ? location.reload() : w.location.reload()), choix('Classement', () => $('voir').click()),
+      ...($('plein').hidden ? [] : [choix('Plein écran', () => $('plein').click())]), choix('Accueil', () => $('sortir-jeu').click()));
+    menu.replaceChildren(boite); menu.hidden = false; plus.setAttribute('aria-expanded', 'true'); menu.onclick = e => { if (e.target === menu) fermer(true); };
+    boite.querySelector('button').focus();
+  }
+  plus.onclick = menuJeu;
+  // Le bouton se déplace tout seul s'il recouvre un bouton du jeu.
+  const PLACES = ['', 'bas', 'droite', 'droite bas', 'milieu']; let place = 0;
+  const gene = () => {
+    const d = cadre.contentDocument, c = cadre.getBoundingClientRect(), p = plus.getBoundingClientRect();
+    if (!d || !p.width) return false;
+    return [.1, .5, .9].some(x => [.15, .5, .85].some(y => d.elementFromPoint(p.left - c.left + p.width * x, p.top - c.top + p.height * y)?.closest('button, a, input, select, [role=button]')));
+  };
+  toutesLes(700, () => { for (let i = 0; i < PLACES.length && menu.hidden && gene(); i++) plus.className = PLACES[place = (place + 1) % PLACES.length]; });
 
   // Plein écran (absent sur certains téléphones).
   const plein = $('plein'); plein.hidden = !document.documentElement.requestFullscreen;

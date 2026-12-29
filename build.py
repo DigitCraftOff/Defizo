@@ -1248,15 +1248,21 @@ STYLE_JEU='''.barre-jeu{display:flex;align-items:center;gap:10px;padding:8px 10p
 .attente img{width:min(280px,80%);aspect-ratio:4/3;object-fit:cover;border-radius:18px;border:3px solid var(--encre)}.attente b{font-size:28px}
 .bilan .boite{max-height:calc(100dvh - 32px);overflow-y:auto}.bilan .zo{width:96px}.bilan .chiffres{width:100%;grid-template-columns:1fr 1fr;margin:4px 0}.bilan .chiffres div{background:var(--fond)}
 @media(max-width:420px){.barre-jeu #voir{font-size:0}.barre-jeu #voir svg{width:20px;height:20px}}
-/* paysage : la barre passe sur le côté, le jeu prend toute la hauteur */
-@media (orientation:landscape) and (max-height:520px){body.lecteur{flex-direction:row;background:#000;padding-right:env(safe-area-inset-right)}
-.barre-jeu{flex-direction:column;padding:8px 6px 8px max(6px,env(safe-area-inset-left));gap:10px;flex:none}.barre-jeu h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.barre-jeu button,.barre-jeu a{width:42px;height:42px;padding:0;display:flex;align-items:center;justify-content:center}.barre-jeu #voir{font-size:0;margin-top:auto}.barre-jeu #voir svg{width:20px;height:20px}
-.barre-jeu #compte{display:none}#defi{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:5;width:max-content;max-width:70vw;border-radius:14px;border:2px solid var(--encre);font-size:13px}
+/* paysage : plus de barre, un petit bouton « ⋯ » posé sur le jeu */
+#plus,#menu-jeu{display:none}
+@media (orientation:landscape) and (max-height:520px){body.lecteur{background:#000;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+.barre-jeu{display:none}
+#plus:not([hidden]){display:block;position:fixed;z-index:6;top:max(6px,env(safe-area-inset-top));left:calc(env(safe-area-inset-left) + 6px);width:38px;height:30px;padding:0;border:0;border-radius:999px;background:#0b0e2a99;color:#fff;font:800 20px/26px sans-serif;box-shadow:0 0 0 1px #ffffff40}
+#plus.bas{top:auto;bottom:max(6px,env(safe-area-inset-bottom))}#plus.droite{left:auto;right:calc(env(safe-area-inset-right) + 6px)}#plus.milieu{top:50%}
+#menu-jeu:not([hidden]){display:flex;position:fixed;inset:0;z-index:7;align-items:center;justify-content:center;background:#07041c99;padding:10px}
+#menu-jeu div{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(420px,100%);max-height:100%;overflow:auto;background:var(--fond);color:var(--encre);border:2px solid var(--encre);border-radius:18px;padding:14px;box-sizing:border-box}
+#menu-jeu b{grid-column:1/-1;text-align:center;font-size:18px}#menu-jeu button{margin:0}#menu-jeu button.plein{grid-column:1/-1}
+#defi{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:5;width:max-content;max-width:70vw;border-radius:14px;border:2px solid var(--encre);font-size:13px}
 #gain{top:8px}}'''
 LECTEUR='''<header class="barre-jeu"><a class="bouton" id="sortir-jeu" href="index.html" aria-label="Retour aux jeux" data-ic="retour"></a><h1 id="nom"></h1><a class="bouton" id="compte" href="compte.html" hidden></a><button id="plein" aria-label="Plein écran" hidden>⛶</button><button id="voir" aria-pressed="false" aria-label="Classement" data-ic="coupe">Classement</button></header>
 <div id="defi" role="status" hidden><span></span><button type="button">OK</button></div><div id="gain" role="status" hidden></div>
 <div class="scene-jeu"><iframe id="jeu" title="Jeu" allow="fullscreen; autoplay; accelerometer; gyroscope; web-share"></iframe><div class="attente" id="attente"><img alt=""><b></b><small></small></div></div>
+<button type="button" id="plus" aria-label="Menu du jeu" aria-haspopup="true" hidden>⋯</button><div id="menu-jeu" role="dialog" aria-label="Menu du jeu" hidden></div>
 <aside id="panneau" hidden><button id="fermer" style="float:right">Fermer</button><h2>Classement</h2><p class="note" id="legende"></p><div id="liste"></div><button class="plein" id="defier" hidden>Défier un ami</button></aside>'''
 open('jouer.html','w').write(f'''{tete("Jouer · Playzo")}
 <style>body{{height:100dvh;padding:0;overflow:hidden;display:flex;flex-direction:column}}

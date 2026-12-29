@@ -27,7 +27,7 @@ function brancherDirect(id, cadre, code, pret) {
       amis: async () => { if (!pseudo) return []; const { data } = await sb.rpc('mes_amis'); return data || []; },
       inviter: async p => !(await sb.rpc('inviter', { p_pseudo:p, p_jeu:id, p_code:code })).error,
     };
-    const script = w.document.createElement('script'); script.src = '../../' + id + '-direct.js'; w.document.body.append(script);
+    for (const nom of ['direct-salon', id + '-direct']) { const script = w.document.createElement('script'); script.src = '../../' + nom + '.js'; script.async = false; w.document.body.append(script); }
   }, { once:true });
 }
 // En solo, le bouton « en ligne » du jeu mène à l’arène en direct.
@@ -57,6 +57,8 @@ function lancerJeu(id, { charger, defi = 0, quitter, autre, direct = null }) {
   attente.querySelector('b').textContent = jeu.nom; attente.querySelector('small').textContent = jeu.desc;
   cadre.addEventListener('load', () => {
     attente.hidden = true;
+    const d = cadre.contentDocument;
+    if (d?.body) { const s = d.createElement('script'); s.src = '../../paysage.js'; d.body.append(s); }
     for (const type of ['pointerdown','pointermove','keydown','touchstart'])
       cadre.contentWindow.addEventListener(type, () => dernierGeste = Date.now(), { capture:true, passive:true });
     cadre.focus();
@@ -88,11 +90,14 @@ function lancerJeu(id, { charger, defi = 0, quitter, autre, direct = null }) {
   }
   plus.onclick = menuJeu;
   // Le bouton se déplace tout seul s'il recouvre un bouton du jeu.
-  const PLACES = ['', 'bas', 'droite', 'droite bas', 'milieu']; let place = 0;
+  const PLACES = ['', 'bas', 'droite', 'droite bas', 'milieu'];
+  // Ces jeux affichent leur score en haut à gauche, sans que ce soit un bouton.
+  let place = ['coincoin', 'enretard', 'zenith', 'gouache', 'gloup'].includes(id) ? 1 : 0; plus.className = PLACES[place];
+  const texte = e => !!e && e !== cadre.contentDocument.body && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
   const gene = () => {
     const d = cadre.contentDocument, c = cadre.getBoundingClientRect(), p = plus.getBoundingClientRect();
     if (!d || !p.width) return false;
-    return [.1, .5, .9].some(x => [.15, .5, .85].some(y => d.elementFromPoint(p.left - c.left + p.width * x, p.top - c.top + p.height * y)?.closest('button, a, input, select, [role=button]')));
+    return [.1, .5, .9].some(x => [.15, .5, .85].some(y => d.elementFromPoint(p.left - c.left + p.width * x, p.top - c.top + p.height * y)?.closest('button, a, input, select, [role=button]') || texte(d.elementFromPoint(p.left - c.left + p.width * x, p.top - c.top + p.height * y))));
   };
   toutesLes(700, () => { for (let i = 0; i < PLACES.length && menu.hidden && gene(); i++) plus.className = PLACES[place = (place + 1) % PLACES.length]; });
 
@@ -144,7 +149,7 @@ function lancerJeu(id, { charger, defi = 0, quitter, autre, direct = null }) {
   let aInscrire = 0, inscrit = 0, attenteT;
   // Bataille de clans : si ce jeu est une manche en cours, chaque partie compte.
   let manche = false;
-  pret.then(async () => { if (!pseudo || !sb) return; const { data } = await sb.rpc('batailles_clan'); const e = data?.en_cours; manche = !!(e && e.peut_jouer && e.manches.some(m => m.jeu === id)); if (manche && !cible) dire('Bataille de clans : cette partie compte pour ton clan.'); });
+  pret.then(async () => { if (!pseudo || !sb) return; const { data } = await sb.rpc('batailles_clan'); const e = data?.en_cours; manche = !direct && !!(e && e.peut_jouer && e.manches.some(m => m.jeu === id)); if (manche && !cible) dire('Bataille de clans : cette partie compte pour ton clan.'); });
   async function pourLeClan(v) {
     await pret; if (!manche) return;
     await envoyer();   // le temps de jeu d’abord : la base vérifie que le score est possible

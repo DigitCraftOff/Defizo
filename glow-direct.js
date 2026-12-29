@@ -195,8 +195,29 @@ body.gd #pausebtn,body.gd #pause{display:none!important}`;
       for (const [k, s] of autres) if (t - s.recu > 4000) retirer(k);
     }
     avancer();
-    if (actif) { robots(); R = RAYON; }
+    if (actif) { robots(); R = RAYON; toucher(); }
   };
+
+  /* ---------- Une tête qui entre dans un de mes serpents ---------- */
+  // Mon corps est exact chez moi : si la tête d'un autre s'y enfonce nettement, je le lui signale.
+  const intouchable = s => s.shield > 0 || s.shieldPow > 0 || s.ghost > 0;
+  const dedans = (s, o, part) => {
+    const lim = (radiusOf(o) + radiusOf(s)) * part;
+    for (let i = 2; i < o.segs.length; i++) if ((o.segs[i].x - s.x) ** 2 + (o.segs[i].y - s.y) ** 2 < lim * lim) return true;
+    return false;
+  };
+  function toucher() {
+    const t = performance.now();
+    for (const s of snakes) if (s.loin && s.alive && !intouchable(s) && !(t - (s.signale || 0) < 700)) {
+      const o = snakes.find(o => !o.loin && o.alive && !intouchable(o) && dedans(s, o, .7));
+      if (o) { s.signale = t; emettre('touche', { k:s.cle, par:o.cle, i:moi }); }
+    }
+  }
+  function touche(m) {
+    const qui = cle(m?.i), k = cle(m?.k); if (!actif || !k || !qui || qui === moi || !joueurs.includes(qui)) return;
+    const s = snakes.find(q => !q.loin && q.cle === k), o = autres.get(cle(m.par));
+    if (s && o && s.alive && o.alive && o.proprio === qui && !intouchable(s) && !intouchable(o) && dedans(s, o, 1.8)) window.die(s, o);
+  }
 
   /* ---------- Le salon ---------- */
   function compte() {
@@ -209,6 +230,7 @@ body.gd #pausebtn,body.gd #pause{display:none!important}`;
     let entre = false;
     c.on('broadcast', { event:'s' }, ({ payload }) => recevoir(payload))
       .on('broadcast', { event:'mort' }, ({ payload }) => mort(payload))
+      .on('broadcast', { event:'touche' }, ({ payload }) => touche(payload))
       .on('presence', { event:'sync' }, async () => {
         if (canal !== c) return;
         const file = Object.entries(c.presenceState()).map(([id, v]) => [v[0]?.t || 0, id]).sort((a, b) => a[0] - b[0] || a[1].localeCompare(b[1])).map(x => x[1]);

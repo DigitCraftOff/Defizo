@@ -349,6 +349,13 @@ function avancer(j,dt){
     const ox=j.case%N,oy=j.case/N|0;
     if(nx!==ox&&ny!==oy){entrer(j,oy*N+nx);if(!j.vivant||etat!=='jeu')return}
     entrer(j,i);
+    if(!j.vivant||etat!=='jeu')return;
+  }
+  // la goutte est plus large qu'une case : frôler une trace à l'écran suffit à la couper
+  for(let v=-1;v<=1;v++)for(let u=-1;u<=1;u++){
+    const X=nx+u,Y=ny+v;if(X<0||Y<0||X>=N||Y>=N)continue;
+    const t=trace[Y*N+X];
+    if(t&&t!==j.id&&!(J[t].vernis>temps)&&Math.hypot(X+.5-x,Y+.5-y)<.95){mourir(J[t],j);if(!j.vivant||etat!=='jeu')return}
   }
   if(j.vivant&&j.chemin.length){const p=j.pts[j.pts.length-1];if(!p||Math.hypot(p[0]-x,p[1]-y)>.3)j.pts.push([x,y])}
 }

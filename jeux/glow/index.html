@@ -1457,9 +1457,9 @@ function step() {
       const or = radiusOf(o);
       const rch = o.segs.length * SP + or + r + 30;
       if (Math.abs(o.x - s.x) > rch || Math.abs(o.y - s.y) > rch) continue;
-      if (Math.hypot(o.x - s.x, o.y - s.y) < (or + r) * 0.8 && s.score <= o.score) { die(s, o); break outer; }
+      if (Math.hypot(o.x - s.x, o.y - s.y) < (or + r) * 0.92 && s.score <= o.score) { die(s, o); break outer; }
       for (let i = 2; i < o.segs.length; i++) {
-        const g = o.segs[i], dx = g.x - s.x, dy = g.y - s.y, lim = (or + r) * 0.8;
+        const g = o.segs[i], dx = g.x - s.x, dy = g.y - s.y, lim = (or + r) * 0.95;   // le contour dessiné dépasse un peu le rayon : ce qui se touche à l’écran compte
         if (dx * dx + dy * dy < lim * lim) { die(s, o); break outer; }
       }
     }

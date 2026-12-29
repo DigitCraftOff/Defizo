@@ -414,12 +414,12 @@ function avancer(dt){
     h.x=Math.max(12,Math.min(MONDE-12,h.x+h.dx*V*dt));h.y=Math.max(12,Math.min(MONDE-12,h.y+h.dy*V*dt));
     for(let i=bonus.length-1;i>=0;i--)if(Math.hypot(bonus[i].x-h.x,bonus[i].y-h.y)<h.r+10){prendre(h,bonus[i]);bonus.splice(i,1)}
     if(h.aimant>0)aimanter(h,dt);
-    autour(h.x,h.y,h.r,o=>{if(o.r<=h.r*.95&&Math.hypot(o.x-h.x,o.y-h.y)<h.r-o.r*.35)avaler(h,o)});
+    autour(h.x,h.y,h.r,o=>{if(o.r<=h.r*.95&&Math.hypot(o.x-h.x,o.y-h.y)<h.r-o.r*.15)avaler(h,o)});
   }
   // un trou plus gros avale un plus petit
   for(const a of trous)for(const b of trous){
-    if(a===b||a.mort>0||b.mort>0||b.abri>0||a.r<b.r*1.15)continue;
-    if(Math.hypot(a.x-b.x,a.y-b.y)<a.r-b.r*.5){
+    if(a===b||a.mort>0||b.mort>0||b.abri>0||a.r<b.r*1.05)continue;
+    if(Math.hypot(a.x-b.x,a.y-b.y)<a.r-b.r*.2){
       const gain=25+Math.round(b.score*.15);a.score+=gain;a.m+=b.m*.2+300;a.r=rayon(a.m);a.rot=.9;bulles.push({h:a,t:0,taille:50});
       b.m*=.8;b.r=b.rv=rayon(b.m);b.mort=3;b.chute=[];b.piment=b.aimant=b.chaine=0;
       if(a.joueur){sonRot(60);vibrer(60);annoncer(`${b.nom} avalé ! +${gain}`);reussir('trou')}

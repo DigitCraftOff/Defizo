@@ -66,7 +66,7 @@ language plpgsql security definer set search_path = public as $$
 declare a uuid := id_de(p_pseudo);
 begin
   if a is null or not sont_amis(auth.uid(), a) then raise exception 'vous n’êtes pas encore amis'; end if;
-  if p_jeu not in ('morpion','alignes','dames','glow') or p_code !~ '^[A-Z0-9]{5}$' then raise exception 'invitation impossible'; end if;
+  if p_jeu not in ('morpion','alignes','dames','glow','gloup','gouache') or p_code !~ '^[A-Z0-9]{5}$' then raise exception 'invitation impossible'; end if;
   insert into invitations values (auth.uid(), a, p_jeu, p_code, now())
   on conflict (de, pour) do update set jeu = excluded.jeu, code = excluded.code, cree = now();
 end $$;

@@ -661,3 +661,7 @@ body:has(.une) .cloche{background:#00000038}
 .fete.guide ol.etapes{display:block;width:100%;margin:0;padding:0 0 0 22px;text-align:left;list-style:decimal}.fete.guide ol.etapes li{display:list-item;margin:0 0 8px;padding:0;border:0;background:none;text-align:left;font-size:15px}
 .invit{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:2px solid var(--encre);border-radius:14px;padding:10px;background:var(--blanc);color:var(--encre)}.invit .qui{flex:1;min-width:120px;display:flex;flex-direction:column;overflow-wrap:anywhere}.invit .boutons{display:flex;gap:8px;margin-left:auto}.liste-inviter{display:grid;gap:8px;max-height:55dvh;overflow-y:auto;margin:8px 0}#k-il{display:grid;gap:8px}#k-info-i:empty{display:none}
 .liste-inviter .invit{flex-wrap:nowrap}.liste-inviter .invit button{width:auto;flex:none;margin:0 0 0 auto}
+/* Barre du bas stable dans l’application installée (surtout iPhone). */
+.onglets{view-transition-name:barre-bas;transform:translateZ(0)}
+@media(display-mode:standalone){html{height:100%}}
+@media(max-width:760px){input,select,textarea,.outils select{font-size:max(16px,1em)}}

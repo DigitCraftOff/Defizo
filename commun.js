@@ -488,3 +488,14 @@ function discussion(boite, ami, accueil) {
   lire();
   return { arreter() { fini = true; clearInterval(tour); } };
 }
+
+// iPhone : après le clavier, la barre du bas peut rester remontée. Un micro-défilement la replace.
+addEventListener('focusout', e => {
+  if (!e.target.matches?.('input,textarea,select')) return;
+  setTimeout(() => {
+    if (document.activeElement?.matches?.('input,textarea,select')) return;
+    const x = scrollX, y = scrollY;
+    scrollTo({ left: x, top: y > 0 ? y - 1 : 1, behavior: 'instant' });
+    scrollTo({ left: x, top: y, behavior: 'instant' });
+  }, 120);
+});

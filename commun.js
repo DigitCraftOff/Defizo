@@ -45,7 +45,7 @@ const rangDe = n => RANGS.filter(r => n >= r[0]).pop()[1];
 // Comment obtenir ce qui ne s’achète pas.
 const A_GAGNER = { h_champion:'Finis dans les 3 premiers d’un tournoi.', t_champion:'Gagne un tournoi de la semaine.', o_fanion:'Joue un tournoi de la semaine.',
   k_escargot:'Réunis 10 tampons dans ton carnet.', v_cape:'Réunis 20 tampons dans ton carnet.', h_explorateur:'Remplis tout ton carnet de tampons.',
-  k_fantome:'Tiens une série de 7 jours au parcours.', o_trophee:'Tiens une série de 30 jours au parcours.' };
+  k_fantome:'Tiens une série de 7 jours au parcours.', k_minizo:'Parraine 3 joueurs.', h_parrain:'Parraine 5 joueurs.', x_or:'Parraine 10 joueurs.', t_ambassadeur:'Parraine 10 joueurs.', o_trophee:'Tiens une série de 30 jours au parcours.' };
 // Envoie la série et les tampons sur le compte, et reprend ce qui vient d’un autre appareil.
 async function synchroCarnet() {
   if (!sb) return null;
@@ -278,7 +278,31 @@ async function presence() {
   if (!sb || document.hidden) return;
   const { data:s } = await sb.auth.getSession(); if (!s.session) return;
   const { data, error } = await sb.rpc('presence'); if (error || !data) return;
-  demandes = data.demandes; pastilleAmis();
+  demandes = data.demandes; pastilleAmis(); await rattacher();
   if (data.invitations.length) proposerPartie(data.invitations[0]); else document.getElementById('invite')?.remove();
 }
+/* ---------- Parrainage : on retient qui a envoyé le lien jusqu’à la connexion ---------- */
+const lireParrain = () => { try { return localStorage.getItem('playzo_parrain'); } catch (e) { return null; } };
+const oublierParrain = () => { try { localStorage.removeItem('playzo_parrain'); } catch (e) {} };
+let rattache = false;
+async function rattacher() {
+  const p = lireParrain(); if (!p || rattache) return; rattache = true;
+  const { data, error } = await sb.rpc('parrainer', { p_pseudo:p });
+  if (error && error.code !== 'P0001') return;   // la base n’est pas prête : on réessaiera
+  oublierParrain();
+  if (data === 'filleul') fete('Bienvenue !', [`${p} t’a invité.`, 'Joue 10 minutes : vous gagnez des jetons tous les deux.'], 'salut');
+}
+(async () => {
+  const p = (new URLSearchParams(location.search).get('parrain') || '').trim();
+  if (/^[\p{L}\p{N}_ .-]{3,20}$/u.test(p)) try { localStorage.setItem('playzo_parrain', p); } catch (e) {}
+  if (!sb || !lireParrain()) return;
+  const { data } = await sb.auth.getSession(); if (data.session) return;
+  setTimeout(() => {
+    if (document.querySelector('.fete, #invite') || /compte\.html$/.test(location.pathname)) return;
+    const b = el('div', 'invite'); b.id = 'invite';
+    const oui = el('a', 'bouton plein', 'Me connecter'); oui.href = 'compte.html';
+    const non = el('button', '', 'Plus tard'); non.type = 'button'; non.onclick = () => b.remove();
+    b.append(el('p', '', `${lireParrain()} t’invite sur Playzo. Connecte-toi pour gagner 200 jetons avec ton parrain.`), oui, non); document.body.append(b);
+  }, 1500);
+})();
 presence(); setInterval(presence, 30000); document.addEventListener('visibilitychange', presence);

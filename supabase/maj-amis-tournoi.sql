@@ -158,6 +158,7 @@ insert into public.objets values
  ('h_couronnep','chapeau','Petite couronne',0,12,'couronnep',0),
  ('h_champion','chapeau','Couronne de champion',0,1,'champion',-2),
  ('h_explorateur','chapeau','Chapeau d’explorateur',0,1,'explorateur',-2),
+ ('h_parrain','chapeau','Haut-de-forme doré',0,1,'parrain',-2),
  ('l_rondes','lunettes','Lunettes rondes',0,3,'rondes',0),
  ('l_soleil','lunettes','Lunettes de soleil',250,1,'soleil',0),
  ('l_coeur','lunettes','Lunettes cœur',400,4,'coeur',0),
@@ -225,6 +226,7 @@ insert into public.objets values
  ('k_dragonnet','compagnon','Dragonnet',0,20,'dragonnet',0),
  ('k_fantome','compagnon','Fantôme timide',0,1,'fantome',-2),
  ('k_escargot','compagnon','Escargot voyageur',0,1,'escargot',-2),
+ ('k_minizo','compagnon','Mini Zo',0,1,'minizo',-2),
  ('m_skate','monture','Skate',300,1,'skate',0),
  ('m_trottinette','monture','Trottinette',500,2,'trottinette',0),
  ('m_canard','monture','Bouée canard',700,3,'canard',0),
@@ -249,7 +251,9 @@ insert into public.objets values
  ('x_etincelles','aura','Étincelles',1000,7,'etincelles',0),
  ('x_flammes','aura','Flammes',1500,10,'flammes',0),
  ('x_arcenciel','aura','Arc-en-ciel',2500,14,'arcenciel',0),
- ('t_champion','titre','Champion',0,1,'Champion',-2)
+ ('x_or','aura','Pluie d’or',0,1,'or',-2),
+ ('t_champion','titre','Champion',0,1,'Champion',-2),
+ ('t_ambassadeur','titre','Ambassadeur',0,1,'Ambassadeur',-2)
 on conflict (id) do update set type = excluded.type, nom = excluded.nom, prix = excluded.prix, niveau = excluded.niveau, valeur = excluded.valeur, cents = excluded.cents;
 -- fin objets
 

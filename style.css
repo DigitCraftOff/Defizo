@@ -581,3 +581,9 @@ a.ban-tournoi{display:flex;gap:12px;align-items:center;background:var(--encre);c
 .fa-records img{grid-row:span 2;width:44px;height:44px;object-fit:cover;border-radius:10px}.fa-records span{grid-row:span 2;grid-column:3;grid-row-start:1;font-weight:800}.fa-records small{grid-column:2;color:var(--doux)}
 .fa-actions,.choix-duel,.amis-salon{display:flex;flex-direction:column;gap:8px}.fa-actions{margin-top:14px}
 @media(max-width:370px){.haut>div{gap:6px}.logo{width:74px}.bourse{gap:4px}.bourse span{padding:5px 6px;gap:4px}.bourse a{width:34px;height:34px}}
+
+/* Les téléphones de l'accueil se voient en entier */
+.podiums{height:462px}.podiums .tel{bottom:22px;height:420px}
+@media(max-width:760px){.podiums{height:298px;margin-bottom:6px}.podiums .tel{height:266px;bottom:16px}}
+@media(max-width:370px){.tel[data-p="1"]{transform:translate(84px,18px) rotate(9deg) scale(.8)!important}.tel[data-p="-1"]{transform:translate(-84px,18px) rotate(-9deg) scale(.8)!important}}
+.parrainage .gros{width:100%}.parrainage .paliers{margin-top:8px}

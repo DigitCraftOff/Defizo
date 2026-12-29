@@ -185,6 +185,7 @@ const CHAPEAUX = {
   pirate:    () => P('M20 24Q32 18 36 6q14-7 28 0 4 12 16 18-30 9-60 0z', '#242a52') + C_(50, 15, 4.500, '#fff') + trait('M43 22l14-6M57 22l-14-6', '#fff', 2),
   magicien:  () => P('M32 22Q46 14 50-9q14 10 14 31z', '#6b48e0') + P('M22 23q28-9 56 0-28 9-56 0z', '#8566f2') + etoile(50, 5, 5, '#ffe45c') + etoile(57, 15, 3.500, '#ffe45c'),
   couronnep: () => P('M37 19L34 3l10 7 6-11 6 11 10-7-3 16z', '#ffc62b') + C_(50, 13, 2.500, '#f0533a'),
+  parrain:   () => P('M31 18L34-12q16-6 32 0l3 30z', '#f2b705') + P('M33 6h34v8H33z', '#2a3bd6') + P('M20 18q30-7 60 0l-1 5q-29 6-58 0z', '#ffc62b') + P('M50-4l3 6 6 1-4 4 1 6-6-3-6 3 1-6-4-4 6-1z', '#fff'),
   champion:  () => P('M32 20L27-1l13 9L50-9l10 17 13-9-5 21z', '#f2b705') + P('M32 17h36v6H32z', '#ffe45c') + C_(50, 8, 3.500, '#f0533a') + C_(27, -1, 3, '#fff') + C_(73, -1, 3, '#fff') + C_(50, -9, 3, '#fff'),
   explorateur: () => P('M33 22Q34 4 50 4t17 18z', '#c9a15f') + P('M19 23q31-10 62 0-31 9-62 0z', '#e0bd7e') + trait('M34 17q16-4 32 0', '#8a5d2a', 4),
   chat:      () => P('M28 23L27 2l18 11zM72 23l1-21-18 11z', '#242a52') + P('M32 17l-1-8 8 5zM68 17l1-8-8 5z', '#ff8fc4'),
@@ -216,6 +217,7 @@ const PETITS = {
   chaton:    () => P('M7 108l1-11 8 6h4l8-6 1 11q2 14-11 14T7 108z', '#f98b2f') + C_(14, 109, 1.800, ENCRE) + C_(22, 109, 1.800, ENCRE) + trait('M16 115q2 2 4 0', ENCRE, 1.800),
   poussin:   () => C_(18, 112, 11, '#ffe45c') + C_(14, 109, 1.800, ENCRE) + C_(22, 109, 1.800, ENCRE) + P('M15 114h6l-3 4z', '#f98b2f') + trait('M16 101q2-5 5-3', ENCRE, 2),
   robot:     () => trait('M18 98v-7') + C_(18, 90, 3, '#f0533a') + P('M7 98h22v17H7z', '#9fc4ff') + C_(13, 105, 2.500, ENCRE) + C_(23, 105, 2.500, ENCRE) + P('M11 115h14v7H11z', '#6f93d8'),
+  minizo:    () => trait('M13 119v7M23 119v7', ENCRE, 2.500) + P('M9 126h6v3H9zM21 126h6v3h-6z', '#f0533a') + C_(18, 109, 12, '#ffc62b') + C_(18, 109, 9, '#ffd85a') + C_(14, 107, 1.800, ENCRE) + C_(22, 107, 1.800, ENCRE) + trait('M13 112q5 5 10 0', ENCRE, 2),
   dragonnet: () => P('M7 104l-5-12 12 6zM29 104l5-12-12 6z', '#ffc62b') + C_(18, 110, 12, '#35c46a') + C_(14, 107, 2, ENCRE) + C_(22, 107, 2, ENCRE) + trait('M13 115q5 4 10 0', ENCRE, 2),
   fantome:   () => P('M6 122v-18q0-13 12-13t12 13v18l-6-5-6 5-6-5z', '#f4f6ff') + C_(14, 103, 2, ENCRE) + C_(22, 103, 2, ENCRE) + C_(18, 110, 2.500, '#ff8fa8'),
   escargot:  () => P('M3 122q0-8 10-8h22q2 8-6 8z', '#a9e8bd') + C_(14, 108, 11, '#e0a75a') + trait('M14 108q5-2 3 3t-9 1 1-11 12 4', ENCRE, 2) + trait('M31 114l3-10M27 114l-2-9', ENCRE, 2) + C_(34, 103, 2.500, '#fff') + C_(25, 104, 2.500, '#fff'),
@@ -297,6 +299,7 @@ function cavalier(m, r) {
 const semis = [[2,12],[96,6],[-6,58],[108,52],[6,98],[98,104],[22,-6],[82,32]];
 const notes = (x, y, c) => trait(`M${x + 4} ${y}v-14l9-3`, c, 3) + rond(x, y + 1, 4.5, c);
 const AURAS = {
+  or:         () => semis.map(([x, y], i) => etoile(x, y, i % 2 ? 6 : 9, i % 3 ? '#f2b705' : '#ffc62b')),
   etincelles: () => semis.map(([x, y], i) => etoile(x, y, i % 2 ? 5 : 8, i % 3 ? '#ffc62b' : '#8fe3ff')),
   coeurs:     () => semis.map(([x, y], i) => `<path d="M0 6C-11-2-6-10 0-4C6-10 11-2 0 6z" fill="${i % 2 ? '#ff6fae' : '#f0533a'}" transform="translate(${x} ${y}) scale(${i % 3 ? .9 : 1.2})"/>`),
   bulles:     () => semis.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 3 ? 5 : 8}" fill="#8fd3ff55" stroke="#3f8cff" stroke-width="1.800"/>` + rond(x - 2, y - 2, 1.4, '#fff')),

@@ -5,7 +5,8 @@
 <header class="haut"><div><a class="logo" href="index.html" data-logo aria-label="Playzo, accueil"></a><nav><a href="index.html" data-ic="jeux">Jeux</a><a href="defis.html" data-ic="cible">Défis</a><a href="boutique.html" data-ic="sac">Boutique</a><a href="classements.html" data-ic="coupe">Classements</a><a href="compte.html" data-ic="compte">Profil</a></nav><div class="bourse" id="bourse"></div></div></header>
 <main class="etroit"><h1>Mes amis</h1><p class="sous">Vois qui est là, et propose une partie.</p>
 <div id="a-corps" hidden>
-<section class="carte"><form id="f-ami" class="ligne-ami"><input id="a-pseudo" maxlength="20" placeholder="Pseudo de ton ami" aria-label="Pseudo de ton ami" autocomplete="off" required><button class="plein">Ajouter</button></form><p class="note" id="a-info" role="status"></p><button type="button" id="a-inviter">Envoyer mon lien d’ami</button></section>
+<section class="carte"><form id="f-ami" class="ligne-ami"><input id="a-pseudo" maxlength="20" placeholder="Pseudo de ton ami" aria-label="Pseudo de ton ami" autocomplete="off" required><button class="plein">Ajouter</button></form><p class="note" id="a-info" role="status"></p></section>
+<section class="carte parrainage" id="parrainage"><h2 data-ic="cadeau">Parraine tes amis</h2><p>Envoie ton lien. Quand un nouveau joueur s’inscrit avec et joue 10 minutes, tu gagnes 300 jetons et lui 200.</p><button type="button" class="plein gros" id="a-inviter">Envoyer mon lien d’invitation</button><p class="note" id="pr-info" role="status"></p><ul class="paliers" id="pr-paliers" hidden></ul><div id="pr-filleuls"></div></section>
 <section class="carte" id="a-demandes" hidden><h2>Ils veulent être tes amis</h2><div class="liste-amis" id="d-liste"></div></section>
 <section class="carte"><h2 id="a-titre">Tes amis</h2><div class="liste-amis" id="a-liste"></div></section>
 <p class="note">Ta présence et ta fiche ne sont visibles que par les joueurs que tu as acceptés.</p></div>
@@ -32,6 +33,16 @@ async function charger(){
   $('a-liste').replaceChildren(...liste.map(a=>a.mutuel?ligne(a,...(a.en_ligne?[bouton('Jouer','plein',()=>proposer(a))]:[]),bouton('Fiche','',()=>ouvrir(a)))
     :ligne(a,bouton('Annuler','',()=>retirer(a.pseudo)))));
   if(!liste.length)$('a-liste').append(el('p','vide','Personne pour l’instant. Ajoute un pseudo ou envoie ton lien.'));
+}
+async function parrainage(){
+  const {data,error}=await sb.rpc('mon_parrainage'); if(error){$('pr-info').textContent='Le parrainage n’est pas encore disponible.';return}
+  const n=data.valides; $('pr-info').textContent=n?`${n} joueur${n>1?'s':''} parrainé${n>1?'s':''}.`:'Aucun parrainage validé pour l’instant.';
+  $('pr-paliers').hidden=false;
+  $('pr-paliers').replaceChildren(...[[3,'k_minizo','Mini Zo, un compagnon'],[5,'h_parrain','Haut-de-forme doré'],[10,'x_or','Pluie d’or et titre «\u00a0Ambassadeur\u00a0»']].map(([but,id,gain])=>{
+    const li=el('li',n>=but?'pris':''), v=el('span','apercu'), d=el('div'), j=el('div','jauge'), i=el('i'), o=CATALOGUE.find(x=>x.id===id);
+    v.innerHTML=vignette(o); i.style.width=100*Math.min(n,but)/but+'%'; j.append(i);
+    d.append(el('b','',gain),el('small','',n>=but?'Gagné : à porter depuis ton vestiaire':`${n} sur ${but} parrainages`),j); li.append(v,d); return li}));
+  $('pr-filleuls').replaceChildren(...data.attente.map(f=>el('p','note',`${f.pseudo} : ${f.minutes} min jouées sur 10.`)));
 }
 async function ajouter(nom){const {data,error}=await sb.rpc('ajouter_ami',{p_pseudo:nom});
   if(error){$('a-info').textContent=phrase(error);return}
@@ -60,12 +71,12 @@ async function ouvrir(a){
   fiche.replaceChildren(tete(p),zo,infos,el('h3','','Ses records'),rec,bas); if(!fiche.open)fiche.showModal();
 }
 $('f-ami').onsubmit=e=>{e.preventDefault(); ajouter($('a-pseudo').value)};
-$('a-inviter').onclick=async()=>{const u=new URL('amis.html?ami='+encodeURIComponent(pseudo),location.href).href;
-  try{if(navigator.share)await navigator.share({title:'Playzo',text:'Ajoute-moi sur Playzo',url:u});else{await navigator.clipboard.writeText(u);$('a-info').textContent='Lien copié.'}}catch(e){}};
+$('a-inviter').onclick=async()=>{const u=new URL('index.html?parrain='+encodeURIComponent(pseudo),location.href).href;
+  try{if(navigator.share)await navigator.share({title:'Playzo',text:'Viens jouer avec moi sur Playzo',url:u});else{await navigator.clipboard.writeText(u);$('pr-info').textContent='Lien copié.'}}catch(e){}};
 moi().then(r=>{pseudo=r.pseudo; bourse();
   if(!sb||!pseudo){const p=$('a-hors'); p.hidden=false; if(!sb){p.textContent='Les amis sont disponibles sur le site en ligne.';return}
     const a=el('a','bouton plein','Me connecter'); a.href='compte.html'; p.textContent='Connecte-toi et choisis un pseudo pour avoir des amis. '; p.append(a); return}
-  $('a-corps').hidden=false; charger(); if(invite){$('a-pseudo').value=invite; $('a-info').textContent='Touche Ajouter pour devenir amis avec '+invite+'.'}
+  $('a-corps').hidden=false; charger(); parrainage(); if(invite){$('a-pseudo').value=invite; $('a-info').textContent='Touche Ajouter pour devenir amis avec '+invite+'.'}
   setInterval(()=>{if(!document.hidden&&!fiche.open)charger()},30000)});
 })();
 </script></body></html>

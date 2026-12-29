@@ -35,7 +35,6 @@ page('index.html','Jeux','''<div class="journee" id="journee" hidden>
 <a class="reprendre" id="reprendre" hidden><img alt=""><div><small>Reprendre</small><b></b><span></span></div><em class="bouton plein">Jouer</em></a>
 <section class="parcours" id="parcours" aria-labelledby="p-titre"><div class="p-tete"><h2 id="p-titre">Le parcours du jour</h2><p id="p-etat"></p></div><ol id="p-jeux"></ol></section>
 <a class="ban-tournoi" id="ban-tournoi" href="defis.html"><img id="bt-img" alt=""><span><b id="bt-nom"></b><small>Tournoi de la semaine : une couronne à gagner</small></span></a>
-<a class="carte lien-saison" href="saison.html"><b>Saison Grand froid</b><span>Joue, monte les paliers, des jetons et des tenues d’hiver à gagner</span></a>
 <div class="familles" id="familles"></div>
 <div class="tete" id="liste"><h2 id="titre-liste">Tous les jeux</h2><div class="puces" id="filtres"></div></div>
 <div class="outils"><input class="chercher" id="chercher" type="search" placeholder="Chercher un jeu" aria-label="Chercher un jeu" autocomplete="off"><select id="tri" aria-label="Ranger les jeux"><option value="famille">Par famille</option><option value="az">De A à Z</option><option value="records">Mes records d’abord</option></select><button type="button" id="hasard">Au hasard</button></div>
@@ -203,12 +202,13 @@ async function assidus(){
   $('podium').replaceChildren(r.error?el('p','vide','Le classement n’est pas disponible pour le moment.'):tableau(r.data.slice(0,3),l=>duree(l.secondes)));
 }
 {const t=jeuDuTournoi(); $('bt-img').src=src(t); $('bt-nom').textContent=JEUX[t].nom;}
-aller_a(0); leParcours(); saison(); addEventListener('pageshow',e=>{if(e.persisted)leParcours()}); montrer(); entree($('familles').children); reprendre(); journee(); assidus(); troupe(); accueillir();''',large=True,avant='''<section class="une"><span class="deco" id="u-deco" aria-hidden="true"></span><div><div class="zone"><div class="texte" aria-live="off"><p class="jour" id="u-jour"></p><h1 id="u-nom"></h1><p id="u-desc"></p></div><div class="actions"><a class="bouton plein gros" id="u-jouer" href="#">Jouer</a><span id="u-zo"></span></div><div class="points" id="u-points"></div></div><div class="podiums" id="u-scene"></div></div></section>
+aller_a(0); leParcours(); saison(); addEventListener('pageshow',e=>{if(e.persisted)leParcours()}); montrer(); entree($('familles').children); reprendre(); journee(); assidus(); troupe(); accueillir();''',large=True,avant='''<div id="ban-saison" class="en-tete"></div>
+<section class="une"><span class="deco" id="u-deco" aria-hidden="true"></span><div><div class="zone"><div class="texte" aria-live="off"><p class="jour" id="u-jour"></p><h1 id="u-nom"></h1><p id="u-desc"></p></div><div class="actions"><a class="bouton plein gros" id="u-jouer" href="#">Jouer</a><span id="u-zo"></span></div><div class="points" id="u-points"></div></div><div class="podiums" id="u-scene"></div></div></section>
 ''')
 
 # ---------- Défis : cadeau, missions, récompenses ----------
 page('defis.html','Défis','''<div class="titre-zo"><div><h1>Défis</h1><p class="sous" id="etat">Chargement…</p></div><span id="zo"></span></div>
-<a class="carte lien-saison" href="saison.html"><b>Saison Grand froid</b><span>Joue, monte les paliers, des jetons et des tenues d’hiver à gagner</span></a>
+<div id="ban-saison"></div>
 <section class="carte tournoi" id="tournoi"><div class="tournoi-tete"><img id="to-img" alt=""><div><h2>Tournoi de la semaine</h2><p id="to-nom"></p><small id="to-reste"></small></div><a class="bouton plein" id="to-jouer" href="#">Jouer</a></div>
 <div class="recompense" id="to-prix" hidden><p id="to-resultat"></p><button type="button" class="plein" id="to-prendre">Prendre ma récompense</button></div>
 <p class="note">Ton meilleur score de la semaine compte, même sous ton record. 1er : 500 jetons, couronne et titre Champion. 2e et 3e : 350 et 250 jetons, et la couronne. Tous les joueurs : 80 jetons et le fanion.</p><div class="roi" id="to-roi" hidden></div><div id="to-liste"></div></section>
@@ -896,33 +896,35 @@ $('m-suspendre').onsubmit=e=>{e.preventDefault(); const p=$('m-pseudo').value.tr
   onglet('stats'); charger();
 })();''')
 
-page('saison.html','Saison','''<header class="s-hero"><div><h1>Grand froid</h1><p id="s-etat">Chargement…</p></div><span id="s-zo" class="scene" aria-hidden="true"></span></header>
+page('saison.html','Saison','''<header class="s-hero" id="s-hero"><div><h1 id="s-nom">La saison</h1><p id="s-etat">Chargement…</p></div><span id="s-zo" class="scene" aria-hidden="true"></span></header>
 <div id="s-tout" hidden>
-<section class="carte s-moi"><div class="ligne"><h2 id="s-palier"></h2><span class="note" id="s-points"></span></div><div class="s-crans" id="s-crans" aria-hidden="true"></div><p id="s-reste"></p><button type="button" class="plein" id="s-prendre" hidden></button></section>
-<section class="s-offre" id="s-offre"><h2>Pass Grand froid</h2><div class="s-gros"><p><b id="s-jetons"></b><span>jetons à gagner</span></p><p><b id="s-nb"></b><span>récompenses exclusives</span></p></div><ul id="s-exclus"></ul><button type="button" class="plein gros" id="s-acheter"></button><p class="s-petit" id="s-info" role="status"></p></section>
+<section class="carte s-moi"><div class="ligne"><h2 id="s-palier"></h2><span class="note" id="s-points"></span></div><div class="s-barre"><i id="s-jauge"></i></div><p id="s-reste"></p><button type="button" class="plein" id="s-prendre" hidden></button></section>
+<section class="s-offre" id="s-offre"><h2 id="s-titre-pass"></h2><div class="s-gros"><p><b id="s-jetons"></b><span>jetons à gagner</span></p><p><b id="s-nb"></b><span>récompenses exclusives</span></p></div><ul id="s-exclus"></ul><button type="button" class="plein gros" id="s-acheter"></button><p class="s-petit" id="s-info" role="status"></p></section>
 <p class="s-actif" id="s-actif" hidden>Ton pass est actif : chaque palier te donne deux récompenses.</p>
-<section class="carte"><h2>Comment ça marche</h2><ol class="s-regles"><li><b>Joue</b> à n’importe quel jeu : 1 point d’XP gagné = 1 point de saison.</li><li><b>Monte</b> d’un palier tous les 300 points.</li><li><b>Récupère</b> tes récompenses. Ce que tu prends reste à toi.</li></ol></section>
-<div class="s-entete" aria-hidden="true"><span></span><b>Gratuit</b><b class="or">Avec le pass</b></div>
+<section class="carte"><h2>Comment ça marche</h2><ol class="s-regles"><li><b>Joue</b> à n’importe quel jeu : 1 point d’XP gagné = 1 point de saison.</li><li><b>Monte</b> jusqu’à 50 paliers, un tous les <span id="s-pas">200</span> points.</li><li><b>Récupère</b> tes récompenses avant la fin : ce que tu prends reste à toi.</li><li><b>Chaque mois</b>, un nouveau pass commence et les paliers repartent de zéro.</li></ol></section>
+<div class="puces s-pages" id="s-pages" aria-label="Paliers"></div><div class="s-entete" aria-hidden="true"><span></span><b>Gratuit</b><b class="or">Avec le pass</b></div>
 <ol class="paliers" id="s-paliers"></ol></div>''',r'''
 const $=i=>document.getElementById(i);
-let S=null, occupe=false;
+let S=null, occupe=false, page=null, moiOk=false;
+const MAX=50;
 const euros=c=>(c/100).toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
 const nomDe=r=>r.type==='titre'?`Titre « ${r.nom} »`:r.nom;
 function dessin(r){
   const s=el('span','gain'+(r.objet&&r.type==='titre'?' titre':''));
-  if(!r.objet)s.innerHTML=ICONES.jeton; else if(r.type==='titre')s.textContent='Aa'; else s.innerHTML=persoSVG('zo',{[r.type]:r.valeur}); return s;
+  if(!r.objet)s.innerHTML=ICONES.jeton; else if(r.type==='titre')s.textContent='Aa'; else s.innerHTML=r.type==='cadre'?avatarSVG('zo',r.valeur):persoSVG('zo',{[r.type]:r.valeur}); return s;
 }
-const atteints=()=>Math.min(10,Math.floor(S.points/S.pas));
+const atteints=()=>Math.min(MAX,Math.floor(S.points/S.pas));
 const libre=r=>!r.pris&&r.palier<=atteints()&&(r.voie==='libre'||S.pass);
 async function prendre(liste){
   if(occupe)return; occupe=true; const eu=[]; let jetons=0;
   for(const r of liste){ const {error}=await sb.rpc('prendre_palier',{p_palier:r.palier,p_voie:r.voie}); if(error)continue; jetons+=r.jetons; if(r.objet)eu.push(nomDe(r)) }
   occupe=false;
   if(jetons)eu.unshift(`${nombre(jetons)} jetons`);
-  if(eu.length)fete('C’est à toi',eu,'coupe');
+  if(eu.length)fete('C’est à toi',eu.length>6?[...eu.slice(0,5),`et ${eu.length-5} autres récompenses`]:eu,'coupe');
   charger();
 }
 function lot(r){
+  if(!r.jetons&&!r.objet)return el('div','lot vide-l');
   const ferme=r.voie==='pass'&&!S.pass, pret=libre(r);
   const d=el('div','lot '+r.voie+(r.pris?' pris':'')+(pret?' pret':''));
   d.append(dessin(r)); if(r.objet)d.append(el('b','',nomDe(r))); if(r.jetons)d.append(el('b',r.objet?'plus':'',(r.objet?'+ ':'')+nombre(r.jetons)+' jetons'));
@@ -930,32 +932,42 @@ function lot(r){
   else d.append(el('small','',r.pris?'✓ Obtenu':ferme?'🔒 Pass':'Palier '+r.palier));
   return d;
 }
+function lignes(){
+  const n=atteints(), debut=page*10+1;
+  $('s-pages').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===page));
+  $('s-paliers').replaceChildren(...Array.from({length:10},(_,i)=>{const p=debut+i, li=el('li',p<=n?'atteint':p===n+1?'suivant':''); li.append(el('span','num',p),...['libre','pass'].map(v=>lot(S.paliers.find(x=>x.palier===p&&x.voie===v)||{palier:p,voie:v}))); return li}));
+}
 async function charger(){
   const {data,error}=await sb.rpc('ma_saison');
   if(error||!data){$('s-etat').textContent=error?'La saison n’est pas encore disponible.':'Aucune saison en cours. La prochaine arrive.'; $('s-tout').hidden=true; return}
   S=data; $('s-tout').hidden=false;
+  $('s-nom').textContent=S.nom; $('s-titre-pass').textContent='Pass '+S.nom; $('s-pas').textContent=S.pas;
+  if(S.c1)$('s-hero').style.setProperty('--c1',S.c1), $('s-hero').style.setProperty('--c2',S.c2);
+  if(!$('s-zo').firstChild)$('s-zo').innerHTML=persoSVG('zo',S.tenue||{});
   $('s-etat').textContent=`Encore ${S.jours} jour${S.jours>1?'s':''}, jusqu’au ${new Date(S.fin+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}.`;
-  const max=10, n=atteints(), manque=S.pas-S.points%S.pas;
-  $('s-palier').textContent=`Palier ${n} sur ${max}`; $('s-points').textContent=`${nombre(S.points)} points`;
-  $('s-crans').replaceChildren(...Array.from({length:max},(_,i)=>{const c=el('i'), f=el('b'); f.style.width=Math.max(0,Math.min(100,(S.points-i*S.pas)/S.pas*100))+'%'; c.append(f); return c}));
-  const jour=Math.ceil((max*S.pas-S.points)/S.jours/10);
-  $('s-reste').textContent=n===max?'Tu as fini la saison, bravo.':`Encore ${manque} points pour le palier ${n+1}, soit environ ${Math.ceil(manque/10)} min de jeu. Avec ${jour} min par jour, tu finis la saison.`;
-  const prets=S.paliers.filter(libre);
+  const n=atteints(), manque=S.pas-S.points%S.pas;
+  $('s-palier').textContent=`Palier ${n} sur ${MAX}`; $('s-points').textContent=`${nombre(S.points)} points`;
+  $('s-jauge').style.width=Math.min(100,100*S.points/(MAX*S.pas))+'%';
+  const jour=Math.ceil((MAX*S.pas-S.points)/S.jours/10);
+  $('s-reste').textContent=!moiOk?'Connecte-toi pour compter tes points.':n===MAX?'Tu as fini la saison, bravo.':`Encore ${manque} points pour le palier ${n+1}. Pour finir la saison : environ ${jour} min de jeu par jour, deux fois moins tant que tu as des éclairs.`;
+  const prets=moiOk?S.paliers.filter(libre):[];
   $('s-prendre').hidden=!prets.length; $('s-prendre').textContent=prets.length>1?`Tout récupérer (${prets.length})`:'Récupérer ma récompense'; $('s-prendre').onclick=()=>prendre(prets);
   const P=S.paliers.filter(r=>r.voie==='pass'), ex=P.filter(r=>r.objet);
   $('s-offre').hidden=S.pass; $('s-actif').hidden=!S.pass;
   $('s-jetons').textContent=nombre(P.reduce((t,r)=>t+r.jetons,0)); $('s-nb').textContent=ex.length;
-  $('s-exclus').replaceChildren(...ex.map(r=>{const li=el('li'); li.append(dessin(r),el('span','',nomDe(r))); return li}));
+  $('s-exclus').replaceChildren(...ex.map(r=>{const li=el('li'); li.append(dessin(r),el('span','',nomDe(r)),el('small','',`Palier ${r.palier}`)); return li}));
   const vente=venteOuverte(), deja=P.filter(r=>r.palier<=n).reduce((t,r)=>t+r.jetons,0);
   $('s-acheter').textContent=vente?`Prendre le pass, ${euros(S.prix)}`:`${euros(S.prix)}, bientôt disponible`; $('s-acheter').disabled=!vente;
-  $('s-info').textContent=(deja?`Tes paliers déjà atteints comptent : ${nombre(deja)} jetons t’attendent. `:'Les jetons et les récompenses se débloquent en montant les paliers. ')+(vente?'Payé une seule fois, sans abonnement. Moins de 18 ans : demande à un parent.':'Le paiement par carte n’est pas encore ouvert.');
-  $('s-paliers').replaceChildren(...Array.from({length:max},(_,i)=>{const p=i+1, li=el('li',p<=n?'atteint':p===n+1?'suivant':''); li.append(el('span','num',p),...['libre','pass'].map(v=>lot(S.paliers.find(x=>x.palier===p&&x.voie===v)))); return li}));
+  $('s-info').textContent=(deja?`Tes paliers déjà atteints comptent : ${nombre(deja)} jetons t’attendent. `:'Les jetons et les récompenses se débloquent en montant les paliers. ')+(vente?'Il vaut pour la saison en cours. Payé une seule fois, sans abonnement. Moins de 18 ans : demande à un parent.':'Le paiement par carte n’est pas encore ouvert.');
+  if(page===null){page=Math.min(4,Math.floor(n/10));
+    $('s-pages').replaceChildren(...[0,1,2,3,4].map(i=>bouton(`${i*10+1} à ${i*10+10}`,()=>{page=i; lignes()})))}
+  lignes();
 }
-$('s-zo').innerHTML=persoSVG('zo',{chapeau:'chapka',compagnon:'manchot',aura:'blizzard',monture:'luge'});
-$('s-acheter').onclick=()=>{location.href='boutique.html?pass='+S.pass_objet};
+const bouton=(t,f)=>{const b=el('button','',t); b.type='button'; b.onclick=f; return b};
+$('s-acheter').onclick=()=>{location.href=moiOk?'boutique.html?pass='+S.pass_objet:'compte.html'};
 (async()=>{
-  const {pseudo}=await moi().catch(()=>({}));
-  if(!sb||!pseudo){$('s-etat').innerHTML='Connecte-toi et choisis un pseudo dans <a href="compte.html">Compte</a> pour participer à la saison.'; return}
+  if(!sb){$('s-etat').textContent='La saison s’affiche sur le site en ligne.'; return}
+  moiOk=!!(await moi().catch(()=>({}))).pseudo;
   charger();
 })();''')
 

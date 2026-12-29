@@ -43,10 +43,11 @@ const jeuDuTournoi = () => TOURNOI[Math.floor((jourParis() + 3) / 7) % TOURNOI.l
 const RANGS = [[1,'Débutant'],[3,'Habitué'],[5,'Joueur confirmé'],[8,'As de la salle'],[10,'Expert'],[15,'Maître'],[20,'Légende']];
 const rangDe = n => RANGS.filter(r => n >= r[0]).pop()[1];
 // Comment obtenir ce qui ne s’achète pas.
-const A_GAGNER = { t_givre:'Saison Grand froid : palier 5.', k_bonhomme:'Saison Grand froid : palier 10.', t_flocon:'Pass Grand froid : palier 1.', h_chapka:'Pass Grand froid : palier 3.', k_manchot:'Pass Grand froid : palier 5.', x_blizzard:'Pass Grand froid : palier 7.', t_yeti:'Pass Grand froid : palier 8.', m_luge:'Pass Grand froid : palier 10.', t_equipe:'Récompense de clan : niveau 2.', d_blason:'Récompense de clan : niveau 3.', o_banniere:'Récompense de clan : niveau 5.',
+const A_GAGNER = { t_equipe:'Récompense de clan : niveau 2.', d_blason:'Récompense de clan : niveau 3.', o_banniere:'Récompense de clan : niveau 5.',
   t_guerrier:'Gagne une bataille de clans.', d_bataille:'Gagne 5 batailles de clans.', t_conquerant:'Gagne 15 batailles de clans.', h_champion:'Finis dans les 3 premiers d’un tournoi.', t_champion:'Gagne un tournoi de la semaine.', o_fanion:'Joue un tournoi de la semaine.',
   k_escargot:'Réunis 10 tampons dans ton carnet.', v_cape:'Réunis 20 tampons dans ton carnet.', h_explorateur:'Remplis tout ton carnet de tampons.',
   k_fantome:'Tiens une série de 7 jours au parcours.', k_minizo:'Parraine 3 joueurs.', h_parrain:'Parraine 5 joueurs.', x_or:'Parraine 10 joueurs.', t_ambassadeur:'Parraine 10 joueurs.', o_trophee:'Tiens une série de 30 jours au parcours.' };
+Object.assign(A_GAGNER, {"t_flocon": "Pass Grand froid : palier 1.", "h_chapka": "Pass Grand froid : palier 5.", "k_manchot": "Pass Grand froid : palier 10.", "x_blizzard": "Pass Grand froid : palier 20.", "t_yeti": "Pass Grand froid : palier 25.", "d_givre": "Pass Grand froid : palier 35.", "t_banquise": "Pass Grand froid : palier 45.", "m_luge": "Pass Grand froid : palier 50.", "t_givre": "Saison Grand froid : palier 5.", "d_sapin": "Saison Grand froid : palier 20.", "k_bonhomme": "Saison Grand froid : palier 35.", "t_marmotte": "Saison Grand froid : palier 50.", "t_tendre": "Pass Cœurs et confettis : palier 1.", "h_serrecoeur": "Pass Cœurs et confettis : palier 5.", "k_colombe": "Pass Cœurs et confettis : palier 10.", "x_carnaval": "Pass Cœurs et confettis : palier 20.", "t_arlequin": "Pass Cœurs et confettis : palier 25.", "d_serpentin": "Pass Cœurs et confettis : palier 35.", "t_carnaval": "Pass Cœurs et confettis : palier 45.", "m_montgolfiere": "Pass Cœurs et confettis : palier 50.", "t_fetard": "Saison Cœurs et confettis : palier 5.", "d_bonbon": "Saison Cœurs et confettis : palier 20.", "k_coeurvolant": "Saison Cœurs et confettis : palier 35.", "t_coeurdor": "Saison Cœurs et confettis : palier 50.", "t_bourgeon": "Pass Printemps : palier 1.", "h_coquille": "Pass Printemps : palier 5.", "k_abeillette": "Pass Printemps : palier 10.", "x_papillons": "Pass Printemps : palier 20.", "t_jardinier": "Pass Printemps : palier 25.", "d_marguerite": "Pass Printemps : palier 35.", "t_printemps": "Pass Printemps : palier 45.", "m_coccinelle": "Pass Printemps : palier 50.", "t_pousse": "Saison Printemps : palier 5.", "d_trefle": "Saison Printemps : palier 20.", "k_rainette": "Saison Printemps : palier 35.", "t_soleil": "Saison Printemps : palier 50."});   // écrit par saisons.py
 // Envoie la série et les tampons sur le compte, et reprend ce qui vient d’un autre appareil.
 async function synchroCarnet() {
   if (!sb) return null;
@@ -525,6 +526,28 @@ async function signalerProbleme() {
   d.replaceChildren(titre, f, note, fermer); d.showModal();
 }
 addEventListener('click', e => { if (e.target.closest?.('[data-probleme]')) signalerProbleme(); });
+
+// ---------- La grande bannière de la saison (accueil et défis) ----------
+async function banniereSaison() {
+  const zone = document.getElementById('ban-saison');
+  if (!zone || !sb) return;
+  const { data:s } = await sb.rpc('ma_saison').then(r => r, () => ({}));
+  if (!s) return;
+  const pass = s.paliers.filter(r => r.voie === 'pass'), n = Math.min(50, Math.floor(s.points / s.pas));
+  const a = el('a', 'ban-saison'); a.href = 'saison.html';
+  if (s.c1) { a.style.setProperty('--c1', s.c1); a.style.setProperty('--c2', s.c2); }
+  const haut = el('div', 'bs-haut'), texte = el('div'), zo = el('span', 'bs-zo'); zo.setAttribute('aria-hidden', 'true'); zo.innerHTML = persoSVG('zo', s.tenue || {});
+  texte.append(el('small', '', `Encore ${s.jours} jour${s.jours > 1 ? 's' : ''}`), el('strong', '', `Pass ${s.nom}`), el('p', '', `50 paliers, ${nombre(pass.reduce((t, r) => t + r.jetons, 0))} jetons et des tenues exclusives`));
+  haut.append(texte, zo);
+  const lots = el('div', 'bs-lots'); lots.setAttribute('aria-hidden', 'true');
+  for (const r of pass.filter(r => r.objet && r.type !== 'titre' && r.type !== 'cadre')) { const i = el('span'); i.innerHTML = persoSVG('zo', { [r.type]:r.valeur }); lots.append(i); }
+  a.append(haut, lots);
+  if (s.points) { const j = el('div', 'bs-jauge'), i = el('i'); i.style.width = Math.min(100, 2 * s.points / s.pas) + '%'; j.append(i); a.append(el('span', 'bs-palier', `Ton palier : ${n} sur 50`), j); }
+  a.append(el('em', '', s.pass ? 'Voir mes récompenses' : 'Découvrir le pass'));
+  zone.replaceChildren(a);
+}
+addEventListener('DOMContentLoaded', () => banniereSaison());
+if (document.readyState !== 'loading') banniereSaison();
 
 // Application installée sur iPhone : la barre « fixée » remonte (défaut d’iOS). On ne la fixe plus :
 // la page défile dans #defile, et la barre occupe simplement le bas de l’écran.

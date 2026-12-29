@@ -156,8 +156,8 @@ input{width:100%;font:500 17px Gabarito,system-ui,sans-serif;color:var(--encre);
   .haut nav{display:none}
   .logo{width:100px}
   body{padding-bottom:74px}
-  .onglets{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:4;background:var(--blanc);border-top:2px solid var(--bord);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
-  .onglets a{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;font-size:12px;font-weight:600;color:var(--doux);padding:5px 0;border-radius:12px}
+  .onglets{display:grid;grid-template-columns:repeat(6,1fr);position:fixed;left:0;right:0;bottom:0;z-index:4;background:var(--blanc);border-top:2px solid var(--bord);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+  .onglets a{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;font-size:11px;font-weight:600;color:var(--doux);padding:5px 0;border-radius:12px}
   .onglets a[aria-current]{color:var(--bleu);background:var(--fond)}
   .une>div{grid-template-columns:1fr 118px;gap:14px}
   .une h1{font-size:38px}.une p{font-size:15px;margin:10px 0 18px}
@@ -609,3 +609,27 @@ a.ban-tournoi{display:flex;gap:12px;align-items:center;background:var(--encre);c
 [data-vue=nouvelles] .qui b{white-space:normal;overflow-wrap:anywhere}
 @media(max-width:370px){.liste-amis .ligne{flex-wrap:wrap}.liste-amis .actions{width:100%}.liste-amis .portrait+.qui{min-width:120px}}
 .achats{list-style:none;padding:0;margin:0}.achats li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:2px solid var(--fond)}.achats small{display:block;color:var(--doux)}.achats span{font-weight:800;white-space:nowrap}.pied a{margin-right:12px}
+
+/* Clans et discussions */
+.pastille,.onglets-clan button em{display:inline-block;min-width:17px;padding:0 4px;border-radius:9px;background:#f0533a;color:#fff;font:800 11px/17px Gabarito,sans-serif;font-style:normal;text-align:center}
+.pastille:empty,.onglets-clan button em:empty{display:none}.onglets-clan button em{margin-left:5px}
+a[href="clan.html"]{position:relative}.onglets a .pastille{position:absolute;top:3px;left:calc(50% + 4px)}.actions .pastille{margin-left:5px}
+.blason{--c:var(--bleu);display:inline-grid;place-items:center;flex:none;width:44px;height:50px;color:#fff;background:var(--c);clip-path:polygon(0 0,100% 0,100% 62%,50% 100%,0 62%);padding-bottom:6px}.blason svg{width:24px;height:24px}
+.tete-clan{display:flex;gap:14px;align-items:center;margin-bottom:12px}.tete-clan .blason{width:72px;height:84px}.tete-clan .blason svg{width:40px;height:40px}.tete-clan h1{margin:0;overflow-wrap:anywhere}.tete-clan p{margin:2px 0}.tete-clan>div{min-width:0}.desc{color:var(--doux);overflow-wrap:anywhere}
+.puces.onglets-clan{display:flex;flex-wrap:wrap;gap:6px;overflow:visible}.puces.onglets-clan button{padding:8px 11px;font-size:14px}
+.liste-clans{display:flex;flex-direction:column;gap:8px}.un-clan{display:flex;align-items:center;gap:10px;background:var(--fond);border-radius:14px;padding:10px}.un-clan .qui{flex:1;min-width:0;display:flex;flex-direction:column;overflow-wrap:anywhere}.un-clan small{color:var(--doux)}.un-clan>button{flex:none;font-size:14px;padding:8px 11px}.un-clan.le-mien{outline:3px solid var(--soleil)}.rang-clan{font-weight:800;min-width:1.4em;text-align:center}
+.choix{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.choix button{padding:5px;box-shadow:none;border-color:transparent;background:var(--fond)}.choix button[aria-pressed=true]{border-color:var(--encre)}.choix .teinte{width:36px;height:36px;border-radius:50%;border-width:3px;border-color:#fff}.choix .teinte[aria-pressed=true]{border-color:var(--soleil);outline:2px solid var(--encre)}
+.liste-amis button.ligne,.liste-amis a.ligne{width:100%;border:0;box-shadow:none;text-align:left;font:inherit;color:inherit;text-decoration:none}.liste-amis .pts{display:flex;flex-direction:column;text-align:right;flex:none}.liste-amis .pts small{color:var(--doux);font-weight:400}.liste-amis a.ligne img{width:56px;height:44px;object-fit:cover;border-radius:10px;flex:none}
+.jauge.grosse{height:18px}.coffres{list-style:none;padding:0;margin:10px 0}.coffres li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:2px solid var(--fond)}.coffres small{display:block;color:var(--doux)}
+#k-chat{padding:12px}.fil{height:min(52vh,460px);overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding:4px}
+.bulle{align-self:flex-start;max-width:85%;display:flex;flex-direction:column;text-align:left;background:var(--fond);border:0;box-shadow:none;border-radius:4px 16px 16px 16px;padding:7px 12px;font:inherit;color:var(--encre);overflow-wrap:anywhere;flex:none}.bulle small{color:var(--doux);font-weight:400;font-size:12px}.bulle span{font-weight:500}.bulle.moi{align-self:flex-end;background:var(--bleu);color:#fff;border-radius:16px 4px 16px 16px}.bulle.moi small{color:#dfe2ff}.bulle.efface{opacity:.55;font-style:italic}
+.fil-info{align-self:center;color:var(--doux);font-size:13px;margin:2px 0;text-align:center}.ecrire{display:flex;gap:8px}.ecrire input{flex:1;min-width:0;margin:0}
+.choix-msg{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border-top:2px solid var(--fond);padding:8px 0}.choix-msg[hidden]{display:none}.choix-msg span{flex:1 1 100%;font-size:14px;color:var(--doux);overflow-wrap:anywhere}.choix-msg button{font-size:14px;padding:6px 12px}
+#d-message{width:min(440px,calc(100vw - 20px))}#d-message>button{width:100%;margin-top:10px}#k-fiche button{display:block;width:100%;margin-top:8px}
+.blason svg,.blason svg *{fill:none;stroke:#fff;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.liste-amis button.ligne,.liste-amis a.ligne{flex-wrap:nowrap}
+.un-clan{flex-wrap:wrap}.un-clan .qui{flex:1 1 150px}.un-clan>button{margin-left:auto}
+#d-message{border:3px solid var(--encre);border-radius:22px;padding:18px;background:var(--blanc);color:var(--encre)}#d-message::backdrop,#k-fiche::backdrop{background:#12153ab8}#d-message h2{margin:0 0 8px}
+#k-fiche{width:min(360px,calc(100vw - 32px));border:3px solid var(--encre);border-radius:22px;padding:18px;color:var(--encre)}#k-fiche h2{margin:0 0 4px;overflow-wrap:anywhere}
+.fil{height:min(46vh,460px)}
+.liste-amis button.ligne .portrait+.qui,.liste-amis a.ligne .qui{min-width:0}

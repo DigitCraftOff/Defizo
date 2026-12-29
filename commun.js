@@ -263,7 +263,8 @@ const codeSalon = () => Array.from(crypto.getRandomValues(new Uint8Array(5)), x 
 let demandes = 0;
 function pastilleAmis() {
   const a = document.getElementById('lien-amis'); if (!a) return;
-  a.querySelector('em').textContent = demandes || ''; a.setAttribute('aria-label', demandes ? `Amis, ${demandes} demande${demandes > 1 ? 's' : ''}` : 'Amis');
+  const msg = Object.values(nonLus.amis || {}).reduce((t, x) => t + x, 0), n = demandes + msg;
+  a.querySelector('em').textContent = n || ''; a.setAttribute('aria-label', n ? `Amis, ${demandes} demande${demandes > 1 ? 's' : ''}, ${msg} message${msg > 1 ? 's' : ''} non lu${msg > 1 ? 's' : ''}` : 'Amis');
 }
 function proposerPartie(i) {
   if (document.getElementById('invite') || !JEUX[i.jeu] || !/^[A-Z0-9]{5}$/.test(i.code) || location.search.includes('code=' + i.code)) return;
@@ -278,7 +279,9 @@ async function presence() {
   if (!sb || document.hidden) return;
   const { data:s } = await sb.auth.getSession(); if (!s.session) return;
   const { data, error } = await sb.rpc('presence'); if (error || !data) return;
-  demandes = data.demandes; pastilleAmis(); await rattacher();
+  demandes = data.demandes;
+  const n = await sb.rpc('non_lus'); if (!n.error && n.data) nonLus = n.data;
+  pastilleAmis(); pastilleClan(); await rattacher();
   if (data.invitations.length) proposerPartie(data.invitations[0]); else document.getElementById('invite')?.remove();
 }
 /* ---------- Parrainage : on retient qui a envoyé le lien jusqu’à la connexion ---------- */
@@ -309,3 +312,52 @@ presence(); setInterval(presence, 30000); document.addEventListener('visibilityc
 
 /* La vente n'ouvre que si tout est rempli dans config.js. */
 function venteOuverte() { const c = window.PLAYZO || {}; return !!(sb && c.paiement && c.mediateur?.nom && c.tva); }
+
+/* ---------- Clans et discussions ---------- */
+var nonLus = { clan:0, demandes:0, amis:{} };
+function pastilleClan() {
+  const n = (nonLus.clan || 0) + (nonLus.demandes || 0);
+  document.querySelectorAll('a[href="clan.html"]').forEach(a => { let e = a.querySelector('em'); if (!e) a.append(e = el('em', 'pastille')); e.textContent = n > 99 ? '99+' : n || ''; });
+  const l = document.getElementById('k-nl'); if (l) l.textContent = location.hash && location.hash !== '#discussion' ? nonLus.clan || '' : '';
+}
+// Une discussion : celle du clan (ami = null) ou celle avec un ami. Relue toutes les 4 secondes tant qu'elle est affichée.
+function discussion(boite, ami, accueil) {
+  const fil = el('div', 'fil'), choix = el('div', 'choix-msg'), form = el('form', 'ecrire'), champ = el('input'), envoi = el('button', 'plein', 'Envoyer'), etat = el('p', 'note');
+  champ.maxLength = 300; champ.placeholder = 'Ton message'; champ.setAttribute('aria-label', 'Ton message'); champ.autocomplete = 'off'; envoi.type = 'submit';
+  fil.setAttribute('role', 'log'); etat.setAttribute('role', 'status'); choix.hidden = true;
+  form.append(champ, envoi); boite.replaceChildren(fil, choix, etat, form);
+  let vu = null, fini = false;
+  const dire = e => { etat.textContent = e ? (e.code === 'P0001' ? e.message[0].toUpperCase() + e.message.slice(1) + '.' : 'La discussion n’est pas disponible.') : ''; };
+  const heure = q => { const d = new Date(q), h = d.toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit' }); return d.toDateString() === new Date().toDateString() ? h : d.toLocaleDateString('fr-FR', { day:'numeric', month:'short' }) + ' ' + h; };
+  function options(m) {
+    const b = (t, f) => { const x = el('button', '', t); x.type = 'button'; x.onclick = async () => { choix.hidden = true; if (f) await f(); }; return x; };
+    const l = [];
+    if (m.effacable) l.push(b('Effacer', async () => { const r = await sb.rpc('effacer_message', { p_id:m.id }); dire(r.error); vu = null; lire(); }));
+    if (!m.moi) l.push(b('Signaler', async () => { const r = await sb.rpc('signaler_message', { p_id:m.id }); dire(r.error); if (!r.error) etat.textContent = 'Message signalé, merci.'; vu = null; lire(); }));
+    l.push(b('Annuler'));
+    choix.replaceChildren(el('span', '', `${m.pseudo} : ${m.texte.slice(0, 40)}${m.texte.length > 40 ? '…' : ''}`), ...l); choix.hidden = false;
+  }
+  function bulle(m) {
+    if (m.systeme) return el('p', 'fil-info', `${m.pseudo} ${m.texte}`);
+    const d = el(m.texte == null ? 'div' : 'button', 'bulle' + (m.moi ? ' moi' : '') + (m.texte == null ? ' efface' : ''));
+    d.append(el('small', '', `${m.moi ? 'Toi' : m.pseudo}, ${heure(m.quand)}`), el('span', '', m.texte ?? 'Message effacé'));
+    if (m.texte != null) { d.type = 'button'; d.onclick = () => options(m); }
+    return d;
+  }
+  async function lire() {
+    const { data, error } = await sb.rpc('lire_messages', { p_ami:ami }); if (fini) return;
+    if (error) { dire(error); return; }
+    const sceau = JSON.stringify(data.map(m => [m.id, m.texte == null])); if (sceau === vu) return;
+    const bas = vu === null || fil.scrollHeight - fil.scrollTop - fil.clientHeight < 60; vu = sceau;
+    fil.replaceChildren(...data.map(bulle)); if (!data.length) fil.append(el('p', 'vide', accueil));
+    if (bas) fil.scrollTop = fil.scrollHeight;
+  }
+  form.onsubmit = async ev => {
+    ev.preventDefault(); const t = champ.value.trim(); if (!t) return;
+    envoi.disabled = true; const { error } = await sb.rpc('envoyer_message', { p_texte:t, p_ami:ami }); envoi.disabled = false;
+    dire(error); if (!error) { champ.value = ''; vu = null; await lire(); }
+  };
+  const tour = setInterval(() => { if (!document.hidden && fil.offsetParent) lire(); }, 4000);
+  lire();
+  return { arreter() { fini = true; clearInterval(tour); } };
+}

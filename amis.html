@@ -2,7 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Amis · Playzo</title><meta name="theme-color" content="#2a3bd6"><link rel="icon" href="icones/icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icones/180.png"><link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="style.css"></head><body>
-<header class="haut"><div><a class="logo" href="index.html" data-logo aria-label="Playzo, accueil"></a><nav><a href="index.html" data-ic="jeux">Jeux</a><a href="defis.html" data-ic="cible">Défis</a><a href="boutique.html" data-ic="sac">Boutique</a><a href="classements.html" data-ic="coupe">Classements</a><a href="compte.html" data-ic="compte">Profil</a></nav><div class="bourse" id="bourse"></div></div></header>
+<header class="haut"><div><a class="logo" href="index.html" data-logo aria-label="Playzo, accueil"></a><nav><a href="index.html" data-ic="jeux">Jeux</a><a href="defis.html" data-ic="cible">Défis</a><a href="clan.html" data-ic="blason">Clan</a><a href="boutique.html" data-ic="sac">Boutique</a><a href="classements.html" data-ic="coupe">Scores</a><a href="compte.html" data-ic="compte">Profil</a></nav><div class="bourse" id="bourse"></div></div></header>
 <main class="etroit"><h1>Mes amis</h1><p class="sous" id="a-resume">Vois qui est là, compare-toi et propose une partie.</p>
 <div id="a-corps" hidden>
 <nav class="puces onglets-amis" id="onglets" aria-label="Rubriques"><button type="button" data-o="liste">Amis<em id="n-demandes"></em></button><button type="button" data-o="classement">Classement</button><button type="button" data-o="nouvelles">Nouvelles</button><button type="button" data-o="parrainage">Parrainage</button></nav>
@@ -22,9 +22,9 @@
 <section class="carte"><h2 id="pr-titre">Tes filleuls</h2><p class="note" id="pr-bilan"></p><div class="filleuls" id="pr-filleuls"></div></section>
 <section class="carte"><h2>Cadeaux de parrain</h2><ul class="paliers" id="pr-paliers"></ul></section></div></div>
 <p class="vide" id="a-hors" hidden></p>
-<dialog id="fiche-ami" aria-labelledby="fa-nom"></dialog></main>
+<dialog id="fiche-ami" aria-labelledby="fa-nom"></dialog><dialog id="d-message"></dialog></main>
 <footer class="pied"><span data-logo></span><p>Des petits jeux faits maison.</p><a href="conditions.html">Conditions et confidentialité</a> <a href="cgv.html">Conditions de vente</a></footer>
-<nav class="onglets" aria-label="Navigation"><a href="index.html" data-ic="jeux">Jeux</a><a href="defis.html" data-ic="cible">Défis</a><a href="boutique.html" data-ic="sac">Boutique</a><a href="classements.html" data-ic="coupe">Classements</a><a href="compte.html" data-ic="compte">Profil</a></nav>
+<nav class="onglets" aria-label="Navigation"><a href="index.html" data-ic="jeux">Jeux</a><a href="defis.html" data-ic="cible">Défis</a><a href="clan.html" data-ic="blason">Clan</a><a href="boutique.html" data-ic="sac">Boutique</a><a href="classements.html" data-ic="coupe">Scores</a><a href="compte.html" data-ic="compte">Profil</a></nav>
 <script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="catalogue.js"></script><script src="jeux.js"></script><script src="fiches.js"></script><script src="essai.js"></script><script src="marque.js"></script><script src="commun.js"></script>
 <script>
 (()=>{
@@ -58,11 +58,18 @@ async function charger(){
   const amis=liste.filter(a=>a.mutuel), ici=amis.filter(a=>a.en_ligne).length;
   $('a-titre').textContent=ici?`Tes amis, ${ici} en ligne`:'Tes amis';
   if(amis.length)$('a-resume').textContent=`${amis.length} ami${s(amis.length)}, ${ici} en ligne.`;
-  $('a-liste').replaceChildren(...liste.map(a=>a.mutuel?ligne(a,`Niv. ${a.niveau}, ${enLigneDepuis(a).toLowerCase()}`,...(a.en_ligne?[bouton('Jouer','plein',()=>proposer(a))]:[]),bouton('Fiche','',()=>ouvrir(a)))
+  $('a-liste').replaceChildren(...liste.map(a=>a.mutuel?ligne(a,`Niv. ${a.niveau}, ${enLigneDepuis(a).toLowerCase()}`,...(a.en_ligne?[bouton('Jouer','plein',()=>proposer(a))]:[]),boutonMessage(a.pseudo),bouton('Fiche','',()=>ouvrir(a)))
     :ligne(a,'En attente de sa réponse',bouton('Annuler','',()=>retirer(a.pseudo)))));
   if(!liste.length)$('a-liste').append(el('p','vide','Personne pour l’instant. Ajoute un pseudo ou envoie ton lien.'));
   classer(v.error); nouvelles(f); filleuls(p);
 }
+let chatAmi=null; const boite=$('d-message');
+function boutonMessage(nom){const b=bouton('Message','',()=>ecrire(nom)); b.dataset.msg=nom; const n=nonLus.amis?.[nom]; if(n)b.append(el('em','pastille',n)); return b}
+function ecrire(nom){
+  const zone=el('div'); boite.replaceChildren(el('h2','',nom),zone,bouton('Fermer','',()=>boite.close())); boite.showModal(); chatAmi=discussion(zone,nom,'Écris le premier message.');
+  document.querySelector(`[data-msg="${CSS.escape(nom)}"] em`)?.remove();
+}
+boite.addEventListener('close',()=>{chatAmi?.arreter(); chatAmi=null; presence()});
 
 /* Classement entre amis */
 function classer(erreur){

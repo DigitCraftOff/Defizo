@@ -84,6 +84,7 @@ const ICONES = {
   coeur:   '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500S3 15 3 8.800A4.700 4.700 0 0 1 12 6.500a4.700 4.700 0 0 1 9 2.300c0 6.200-9 11.700-9 11.700z" stroke-width="2.200" stroke-linejoin="round"/></svg>',
   cartes:  I('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/>'),
   coche:   I('<path d="M5 13l5 5 9-11"/>'),
+  blason:  I('<path d="M12 3l8 3v5c0 5-3.500 8.500-8 10-4.500-1.500-8-5-8-10V6z"/><path d="M9 12l2 2 4-4.500"/>'),
   retour:  I('<path d="M11 5l-7 7 7 7M5 12h15"/>'),
 };
 

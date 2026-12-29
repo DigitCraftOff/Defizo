@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Clan · Playzo</title><meta name="theme-color" content="#2a3bd6"><link rel="icon" href="icones/icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icones/180.png"><link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css"></head><body>
+<header class="haut"><div><a class="logo" href="index.html" data-logo aria-label="Playzo, accueil"></a><nav><a href="index.html" data-ic="jeux">Jeux</a><a href="defis.html" data-ic="cible">Défis</a><a href="clan.html" data-ic="blason" aria-current=page>Clan</a><a href="boutique.html" data-ic="sac">Boutique</a><a href="classements.html" data-ic="coupe">Scores</a><a href="compte.html" data-ic="compte">Profil</a></nav><div class="bourse" id="bourse"></div></div></header>
+<main class="etroit"><div id="k-hors" hidden><h1>Les clans</h1><p class="vide" id="k-pourquoi"></p></div>
+<div id="k-sans" hidden><h1>Les clans</h1><p class="sous">Fais équipe : chaque partie jouée fait monter ton clan.</p>
+<p class="note" id="k-info-s" role="status"></p>
+<section class="carte"><h2>Rejoindre un clan</h2><input type="search" id="k-chercher" placeholder="Nom ou sigle" aria-label="Chercher un clan" autocomplete="off"><div class="liste-clans" id="k-annuaire"></div></section>
+<section class="carte"><h2>Créer ton clan</h2><form id="k-creer"><label>Nom<input id="c-nom" minlength="3" maxlength="24" required autocomplete="off"></label>
+<label>Sigle (2 à 4 lettres)<input id="c-sigle" minlength="2" maxlength="4" required autocomplete="off"></label>
+<label>En une phrase<input id="c-desc" maxlength="140" autocomplete="off"></label>
+<div id="c-blason"></div><label class="case"><input type="checkbox" id="c-ouvert" checked><span>Ouvert à tous (sinon tu acceptes chaque demande)</span></label>
+<button class="plein gros">Créer le clan</button></form></section></div>
+<div id="k-avec" hidden>
+<header class="tete-clan" id="k-tete"></header>
+<nav class="puces onglets-clan" id="k-onglets" aria-label="Rubriques du clan"><button type="button" data-o="discussion">Discussion<em id="k-nl"></em></button><button type="button" data-o="membres">Membres<em id="k-nd"></em></button><button type="button" data-o="objectif">Objectif</button><button type="button" data-o="records">Records</button><button type="button" data-o="clans">Clans</button></nav>
+<p class="note" id="k-info" role="status"></p>
+<div data-vue="discussion"><section class="carte" id="k-chat"></section></div>
+<div data-vue="membres" hidden><section class="carte" id="k-demandes" hidden><h2>Ils veulent entrer</h2><div class="liste-amis" id="k-dl"></div></section>
+<section class="carte"><h2 id="k-mt"></h2><p class="note">Classés sur les points de la semaine. Touche un membre pour le gérer ou l’ajouter en ami.</p><div class="liste-amis" id="k-membres"></div></section>
+<section class="carte" id="k-reglages" hidden><h2>Réglages du clan</h2><form id="k-modif"><label>Description<input id="m-desc" maxlength="140" autocomplete="off"></label><div id="m-blason"></div><label class="case"><input type="checkbox" id="m-ouvert"><span>Ouvert à tous</span></label><button class="plein">Enregistrer</button></form></section>
+<button type="button" id="k-quitter">Quitter le clan</button></div>
+<div data-vue="objectif" hidden><section class="carte"><h2>Le coffre de la semaine</h2><p id="k-semaine"></p><div class="jauge grosse"><i id="k-jauge"></i></div><ul class="coffres" id="k-coffres"></ul><p class="note" id="k-moi"></p></section>
+<section class="carte"><h2>Niveau du clan</h2><p id="k-niveau"></p><div class="jauge"><i id="k-jn"></i></div><p class="note">Chaque niveau ajoute 2 places, jusqu’à 40.</p></section>
+<section class="carte texte"><h2>Bientôt : les batailles de clans</h2><p>Deux clans, plusieurs jeux, un vainqueur. Recrute et entraîne-toi en attendant.</p></section></div>
+<div data-vue="records" hidden><section class="carte"><h2>Les records du clan</h2><p class="note">Le meilleur score du clan sur chaque jeu.</p><div class="liste-amis" id="k-records"></div></section></div>
+<div data-vue="clans" hidden><section class="carte"><h2>Classement des clans</h2><div class="puces" id="k-tri"><button type="button" data-t="semaine" aria-pressed="true">Cette semaine</button><button type="button" data-t="total" aria-pressed="false">Depuis toujours</button></div><div class="liste-clans" id="k-classement"></div></section></div></div>
+<dialog id="k-fiche"></dialog></main>
+<footer class="pied"><span data-logo></span><p>Des petits jeux faits maison.</p><a href="conditions.html">Conditions et confidentialité</a> <a href="cgv.html">Conditions de vente</a></footer>
+<nav class="onglets" aria-label="Navigation"><a href="index.html" data-ic="jeux">Jeux</a><a href="defis.html" data-ic="cible">Défis</a><a href="clan.html" data-ic="blason" aria-current=page>Clan</a><a href="boutique.html" data-ic="sac">Boutique</a><a href="classements.html" data-ic="coupe">Scores</a><a href="compte.html" data-ic="compte">Profil</a></nav>
+<script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="catalogue.js"></script><script src="jeux.js"></script><script src="fiches.js"></script><script src="essai.js"></script><script src="marque.js"></script><script src="commun.js"></script>
+<script>
+(()=>{
+
+const $=i=>document.getElementById(i), fiche=$('k-fiche'); let clan=null, chat=null, tri='semaine';
+const bouton=(t,c,f)=>{const b=el('button',c,t);b.type='button';b.onclick=f;return b};
+const phrase=e=>e?.code==='P0001'?e.message[0].toUpperCase()+e.message.slice(1)+'.':'Les clans ne sont pas encore disponibles.';
+const COULEURS=['#2a3bd6','#f0533a','#17a673','#ffc62b','#8b3fd6','#e0479e','#0f9bb8','#12153a'], EMBLEMES=['eclair','coupe','coeur','jeton','cible','cadeau','jeux','cartes'];
+const ROLES={chef:'Chef',adjoint:'Adjoint',membre:'Membre'}, PALIERS=[[2000,100],[6000,250],[15000,500]];
+const info=t=>{$('k-info').textContent=$('k-info-s').textContent=t||''};
+function blason(c){const b=el('span','blason'); b.style.setProperty('--c',COULEURS[c.couleur]||COULEURS[0]); b.innerHTML=ICONES[EMBLEMES.includes(c.embleme)?c.embleme:'eclair']; return b}
+function choixBlason(boite,v){
+  const rendu=()=>{const e=el('div','choix'), t=el('div','choix');
+    EMBLEMES.forEach((n,i)=>{const x=bouton('', '',()=>{v.embleme=n;rendu()}); x.append(blason({embleme:n,couleur:v.couleur})); x.setAttribute('aria-pressed',v.embleme===n); x.setAttribute('aria-label','Emblème '+(i+1)); e.append(x)});
+    COULEURS.forEach((c,i)=>{const x=bouton('','teinte',()=>{v.couleur=i;rendu()}); x.style.background=c; x.setAttribute('aria-pressed',v.couleur===i); x.setAttribute('aria-label','Couleur '+(i+1)); t.append(x)});
+    boite.replaceChildren(el('p','','Ton blason'),e,t)};
+  rendu(); return v;
+}
+async function appeler(nom,args){const {data,error}=await sb.rpc(nom,args); if(error){info(phrase(error));return {ok:false}} info(''); return {ok:true,data}}
+
+function carteClan(c,i){
+  const d=el('div','un-clan'), t=el('div','qui');
+  t.append(el('b','',`${c.nom} [${c.sigle}]`),el('small','',`Niv. ${c.niveau}, ${c.membres}/${c.places} membres, ${nombre(tri==='total'?c.points:c.semaine)} points${tri==='total'?'':' cette semaine'}`));
+  if(c.description)t.append(el('small','desc',c.description));
+  if(i!=null)d.append(el('span','rang-clan',i+1));
+  d.append(blason(c),t);
+  if(!clan){const plein=c.membres>=c.places, b=bouton(c.demande?'Demandé':plein?'Complet':c.ouvert?'Rejoindre':'Demander','plein',async()=>{const r=await appeler('rejoindre_clan',{p_clan:c.id}); if(r.ok){if(r.data==='demande')info('Demande envoyée. Le chef doit l’accepter.'); charger()}}); b.disabled=c.demande||plein; d.append(b)}
+  else if(c.id===clan.id)d.classList.add('le-mien');
+  return d;
+}
+async function annuaire(){
+  const r=await appeler('clans_liste',{p_recherche:clan?'':$('k-chercher').value,p_tri:tri}); if(!r.ok)return;
+  const boite=clan?$('k-classement'):$('k-annuaire');
+  boite.replaceChildren(...r.data.map((c,i)=>carteClan(c,clan?i:null)));
+  if(!r.data.length)boite.append(el('p','vide',$('k-chercher').value?'Aucun clan à ce nom.':'Aucun clan pour l’instant : crée le premier.'));
+}
+let attente; $('k-chercher').oninput=()=>{clearTimeout(attente); attente=setTimeout(annuaire,300)};
+$('k-tri').querySelectorAll('button').forEach(b=>b.onclick=()=>{tri=b.dataset.t; $('k-tri').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b)); annuaire()});
+
+function onglet(o){
+  if(!document.querySelector(`#k-avec [data-vue="${o}"]`))o='discussion';
+  document.querySelectorAll('#k-avec [data-vue]').forEach(v=>v.hidden=v.dataset.vue!==o);
+  $('k-onglets').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===o));
+  history.replaceState(null,'',location.pathname+location.search+(o==='discussion'?'':'#'+o));
+  if(o==='clans')annuaire();
+}
+$('k-onglets').querySelectorAll('button').forEach(b=>b.onclick=()=>{info('');onglet(b.dataset.o)});
+
+function membre(m){
+  const d=el('button','ligne'+(m.en_ligne?' la':'')), f=el('span','portrait'), t=el('span','qui'); d.type='button'; f.innerHTML=persoSVG(m.avatar,m.perso);
+  t.append(el('b','',m.pseudo+(m.moi?' (toi)':'')),el('small','',`${ROLES[m.role]}, niv. ${m.niveau}, ${enLigneDepuis(m).toLowerCase()}`));
+  const p=el('span','pts'); p.append(el('b','',nombre(m.semaine)),el('small','',`${nombre(m.points)} en tout`)); d.append(f,t,p); d.onclick=()=>gerer(m); return d;
+}
+function gerer(m){
+  if(m.moi)return;
+  const faire=async(a,q)=>{if(q&&!confirm(q))return; fiche.close(); const r=await appeler('gerer_membre',{p_pseudo:m.pseudo,p_action:a}); if(r.ok)charger()};
+  const l=[bouton('Ajouter en ami','plein',async()=>{fiche.close(); const r=await appeler('ajouter_ami',{p_pseudo:m.pseudo}); if(r.ok)info('Demande d’ami envoyée à '+m.pseudo+'.')})];
+  if(clan.role==='chef'){l.push(m.role==='adjoint'?bouton('Retirer le rôle d’adjoint','',()=>faire('membre')):bouton('Nommer adjoint','',()=>faire('adjoint')),
+    bouton('Donner la place de chef','',()=>faire('chef',`Donner la place de chef à ${m.pseudo} ?`)))}
+  if(clan.role==='chef'||(clan.role==='adjoint'&&m.role==='membre'))l.push(bouton('Exclure du clan','',()=>faire('exclure',`Exclure ${m.pseudo} ?`)));
+  fiche.replaceChildren(el('h2','',m.pseudo),...l,bouton('Fermer','',()=>fiche.close())); fiche.showModal();
+}
+function peindre(){
+  const c=clan, t=el('div');
+  t.append(el('h1','',c.nom),el('p','',`[${c.sigle}] Niveau ${c.niveau}, ${c.membres.length}/${c.places} membres`)); if(c.description)t.append(el('p','desc',c.description));
+  $('k-tete').replaceChildren(blason(c),t);
+  $('k-mt').textContent=`Membres (${c.membres.length})`; $('k-membres').replaceChildren(...c.membres.map(membre));
+  $('k-demandes').hidden=!c.demandes.length; $('k-nd').textContent=c.demandes.length||'';
+  $('k-dl').replaceChildren(...c.demandes.map(x=>{const d=el('div','ligne'), f=el('span','portrait'), q=el('div','qui'), a=el('div','actions'); f.innerHTML=persoSVG(x.avatar,x.perso);
+    q.append(el('b','',x.pseudo),el('small','','Niveau '+x.niveau));
+    const rep=v=>async()=>{const r=await appeler('gerer_membre',{p_pseudo:x.pseudo,p_action:v}); if(r.ok)charger()};
+    a.append(bouton('Accepter','plein',rep('accepter')),bouton('Refuser','',rep('refuser'))); d.append(f,q,a); return d}));
+  $('k-reglages').hidden=c.role!=='chef';
+  const prochain=PALIERS.find(p=>c.semaine<p[0])||PALIERS[2];
+  $('k-semaine').textContent=`${nombre(c.semaine)} points gagnés ensemble cette semaine.`;
+  $('k-jauge').style.width=Math.min(100,100*c.semaine/prochain[0])+'%';
+  $('k-coffres').replaceChildren(...PALIERS.map(([seuil,gain],i)=>{const li=el('li'), pris=c.coffres.includes(i+1), ok=c.semaine>=seuil;
+    const b=bouton(pris?'Ouvert':ok?'Ouvrir':'Fermé',ok&&!pris?'plein':'',async()=>{const r=await appeler('ouvrir_coffre_clan',{p_palier:i+1}); if(r.ok){confettis(); info(`+${r.data} jetons !`); bourse(); charger()}});
+    b.disabled=pris||!ok||c.moi_semaine<100; const d=el('div'); d.append(el('b','',`${nombre(seuil)} points`),el('small','',`${gain} jetons pour chacun`)); li.append(d,b); return li}));
+  $('k-moi').textContent=c.moi_semaine<100?`Tu as ${c.moi_semaine} points cette semaine. Il en faut 100 (environ 10 minutes de jeu) pour ouvrir les coffres.`:`Ta part cette semaine : ${nombre(c.moi_semaine)} points. Les compteurs repartent chaque lundi.`;
+  const bas=2000*(c.niveau-1)**2, haut=2000*c.niveau**2;
+  $('k-niveau').textContent=`Niveau ${c.niveau} : encore ${nombre(haut-c.points)} points avant le suivant.`; $('k-jn').style.width=Math.max(3,100*(c.points-bas)/(haut-bas))+'%';
+  const rec=c.records.filter(r=>JEUX[r.jeu]).sort((a,b)=>JEUX[a.jeu].nom.localeCompare(JEUX[b.jeu].nom,'fr'));
+  $('k-records').replaceChildren(...rec.map(r=>{const d=el('a','ligne'), img=el('img'), q=el('span','qui'); d.href='jouer.html?j='+r.jeu; img.src=vignetteJeu(r.jeu); img.alt='';
+    q.append(el('b','',JEUX[r.jeu].nom),el('small','',`${r.pseudo} : ${nombre(r.score)}${r.mien==null?'':r.mien>=r.score?'':', toi : '+nombre(r.mien)}`)); d.append(img,q); return d}));
+  if(!rec.length)$('k-records').append(el('p','vide','Aucun record pour l’instant.'));
+}
+async function charger(){
+  const r=await appeler('mon_clan'); if(!r.ok){$('k-sans').hidden=true; $('k-avec').hidden=true; $('k-hors').hidden=false; $('k-pourquoi').textContent='Les clans ne sont pas encore disponibles.'; return}
+  clan=r.data; $('k-sans').hidden=!!clan; $('k-avec').hidden=!clan;
+  if(!clan){chat?.arreter(); chat=null; annuaire(); return}
+  peindre();
+  if(!chat){$('m-desc').value=clan.description; $('m-ouvert').checked=clan.ouvert; const v=choixBlason($('m-blason'),{embleme:clan.embleme,couleur:clan.couleur});
+    $('k-modif').onsubmit=async e=>{e.preventDefault(); const x=await appeler('modifier_clan',{p_description:$('m-desc').value,p_ouvert:$('m-ouvert').checked,p_embleme:v.embleme,p_couleur:v.couleur}); if(x.ok){info('Enregistré.'); charger()}};
+    onglet(location.hash.slice(1)); chat=discussion($('k-chat'),null,'Dis bonjour à ton clan.')}
+}
+$('k-quitter').onclick=async()=>{if(!confirm('Quitter le clan ? Si tu es le chef, un autre membre prendra ta place.'))return; const r=await appeler('quitter_clan'); if(r.ok){chat?.arreter(); chat=null; clan=null; charger()}};
+(async()=>{
+  const {user,pseudo}=await moi().catch(()=>({}));
+  if(!sb||!pseudo){$('k-hors').hidden=false; const a=el('a','bouton plein',user?'Choisir mon pseudo':'Me connecter'); a.href='compte.html'; $('k-pourquoi').replaceChildren('Connecte-toi pour créer ou rejoindre un clan.',el('br'),a); return}
+  const neuf=choixBlason($('c-blason'),{embleme:'eclair',couleur:0});
+  $('k-creer').onsubmit=async e=>{e.preventDefault(); const r=await appeler('creer_clan',{p_nom:$('c-nom').value,p_sigle:$('c-sigle').value,p_embleme:neuf.embleme,p_couleur:neuf.couleur,p_description:$('c-desc').value,p_ouvert:$('c-ouvert').checked}); if(r.ok){await charger(); scrollTo(0,0)}};
+  await charger();
+  setInterval(()=>{if(!document.hidden&&clan&&!fiche.open)charger()},30000);
+})();
+})();
+</script></body></html>

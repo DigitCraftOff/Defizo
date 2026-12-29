@@ -2,7 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Amis · Playzo</title><meta name="theme-color" content="#2a3bd6"><link rel="icon" href="icones/icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icones/180.png"><link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="style.css"></head><body>
-<header class="haut"><div><a class="logo" href="index.html" data-logo aria-label="Playzo, accueil"></a><nav><a href="index.html" data-ic="jeux">Jeux</a><a href="defis.html" data-ic="cible">Défis</a><a href="clan.html" data-ic="blason">Clan</a><a href="boutique.html" data-ic="sac">Boutique</a><a href="classements.html" data-ic="coupe">Scores</a><a href="compte.html" data-ic="compte">Profil</a></nav><div class="bourse" id="bourse"></div></div></header>
+<header class="haut"><div><a class="logo" href="index.html" data-logo aria-label="Playzo, accueil"></a><nav><a href="index.html" data-ic="jeux">Jeux</a><a href="defis.html" data-ic="cible">Défis</a><a href="clan.html" data-ic="blason">Clan</a><a href="boutique.html" data-ic="sac">Boutique</a><a href="classements.html" data-ic="coupe">Scores</a><a href="compte.html" data-ic="compte">Profil</a></nav><div class="bourse" id="bourse"></div><a class="cloche" id="cloche" href="notifications.html" data-ic="cloche" aria-label="Notifications" hidden></a></div></header>
 <main class="etroit"><h1>Mes amis</h1><p class="sous" id="a-resume">Vois qui est là, compare-toi et propose une partie.</p>
 <div id="a-corps" hidden>
 <nav class="puces onglets-amis" id="onglets" aria-label="Rubriques"><button type="button" data-o="liste">Amis<em id="n-demandes"></em></button><button type="button" data-o="classement">Classement</button><button type="button" data-o="nouvelles">Nouvelles</button><button type="button" data-o="parrainage">Parrainage</button></nav>
@@ -64,7 +64,7 @@ async function charger(){
   classer(v.error); nouvelles(f); filleuls(p);
 }
 let chatAmi=null; const boite=$('d-message');
-function boutonMessage(nom){const b=bouton('Message','',()=>ecrire(nom)); b.dataset.msg=nom; const n=nonLus.amis?.[nom]; if(n)b.append(el('em','pastille',n)); return b}
+function boutonMessage(nom){const b=bouton('Message','',()=>ecrire(nom)); b.dataset.msg=nom; const n=nonLus.amis?.[nom]; if(n)b.append(el('em','compteur',n)); return b}
 function ecrire(nom){
   const zone=el('div'); boite.replaceChildren(el('h2','',nom),zone,bouton('Fermer','',()=>boite.close())); boite.showModal(); chatAmi=discussion(zone,nom,'Écris le premier message.');
   document.querySelector(`[data-msg="${CSS.escape(nom)}"] em`)?.remove();
@@ -163,7 +163,7 @@ $('a-inviter').onclick=async()=>{const u=new URL('index.html?parrain='+encodeURI
 moi().then(r=>{pseudo=r.pseudo; bourse();
   if(!sb||!pseudo){const p=$('a-hors'); p.hidden=false; if(!sb){p.textContent='Les amis sont disponibles sur le site en ligne.';return}
     const a=el('a','bouton plein','Me connecter'); a.href='compte.html'; p.textContent='Connecte-toi et choisis un pseudo pour avoir des amis. '; p.append(a); return}
-  $('a-corps').hidden=false; onglet(invite?'liste':location.hash.slice(1)); charger(); if(invite){$('a-pseudo').value=invite; $('a-info').textContent='Touche Ajouter pour devenir amis avec '+invite+'.'}
+  $('a-corps').hidden=false; onglet(invite?'liste':location.hash.slice(1)); charger(); const msg=new URLSearchParams(location.search).get('msg'); if(msg){history.replaceState(null,'',location.pathname); ecrire(msg)} if(invite){$('a-pseudo').value=invite; $('a-info').textContent='Touche Ajouter pour devenir amis avec '+invite+'.'}
   setInterval(()=>{if(!document.hidden&&!fiche.open)charger()},30000)});
 })();
 </script></body></html>

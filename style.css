@@ -611,9 +611,9 @@ a.ban-tournoi{display:flex;gap:12px;align-items:center;background:var(--encre);c
 .achats{list-style:none;padding:0;margin:0}.achats li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:2px solid var(--fond)}.achats small{display:block;color:var(--doux)}.achats span{font-weight:800;white-space:nowrap}.pied a{margin-right:12px}
 
 /* Clans et discussions */
-.pastille,.onglets-clan button em{display:inline-block;min-width:17px;padding:0 4px;border-radius:9px;background:#f0533a;color:#fff;font:800 11px/17px Gabarito,sans-serif;font-style:normal;text-align:center}
-.pastille:empty,.onglets-clan button em:empty{display:none}.onglets-clan button em{margin-left:5px}
-a[href="clan.html"]{position:relative}.onglets a .pastille{position:absolute;top:3px;left:calc(50% + 4px)}.actions .pastille{margin-left:5px}
+.compteur,.onglets-clan button em{display:inline-block;min-width:17px;padding:0 4px;border-radius:9px;background:#f0533a;color:#fff;font:800 11px/17px Gabarito,sans-serif;font-style:normal;text-align:center}
+.compteur:empty,.onglets-clan button em:empty{display:none}.onglets-clan button em{margin-left:5px}
+a[href="clan.html"]{position:relative}.onglets a .compteur{position:absolute;top:3px;left:calc(50% + 4px)}.actions .compteur{margin-left:5px}
 .blason{--c:var(--bleu);display:inline-grid;place-items:center;flex:none;width:44px;height:50px;color:#fff;background:var(--c);clip-path:polygon(0 0,100% 0,100% 62%,50% 100%,0 62%);padding-bottom:6px}.blason svg{width:24px;height:24px}
 .tete-clan{display:flex;gap:14px;align-items:center;margin-bottom:12px}.tete-clan .blason{width:72px;height:84px}.tete-clan .blason svg{width:40px;height:40px}.tete-clan h1{margin:0;overflow-wrap:anywhere}.tete-clan p{margin:2px 0}.tete-clan>div{min-width:0}.desc{color:var(--doux);overflow-wrap:anywhere}
 .puces.onglets-clan{display:flex;flex-wrap:wrap;gap:6px;overflow:visible}.puces.onglets-clan button{padding:8px 11px;font-size:14px}
@@ -636,3 +636,18 @@ a[href="clan.html"]{position:relative}.onglets a .pastille{position:absolute;top
 
 .duel-clans{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;text-align:center;margin:6px 0 12px}.duel-clans>div{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;overflow-wrap:anywhere}.duel-clans strong{font-size:34px;white-space:nowrap}
 .manche{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 0;border-top:2px solid var(--fond)}.manche img{width:56px;height:56px;object-fit:cover;border-radius:12px;flex:none}.manche .qui{flex:1 1 150px;min-width:0;display:flex;flex-direction:column;gap:4px;overflow-wrap:anywhere}.manche small{color:var(--doux)}.manche>.bouton{margin-left:auto}
+
+/* Notifications et récompenses de clan */
+.cloche{position:relative;display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:12px;background:var(--bleu-f)}.cloche[hidden]{display:none}
+.cloche .ic{width:22px;height:22px}.cloche .compteur{position:absolute;top:-5px;right:-5px}
+body:has(.une) .cloche{background:#00000038}
+@media(max-width:400px){.haut>div:has(.cloche:not([hidden])){gap:5px}.haut>div:has(.cloche:not([hidden])) .logo{width:70px}.cloche{width:32px;height:32px}.haut>div:has(.cloche:not([hidden])) .bourse{gap:4px}.haut>div:has(.cloche:not([hidden])) .bourse span{padding:5px 6px;gap:4px}.haut>div:has(.cloche:not([hidden])) .bourse a{width:34px;height:34px}}
+.liste-notifs{display:grid;gap:8px}.notif{display:flex;gap:12px;align-items:flex-start;text-decoration:none;color:var(--encre);border:2px solid var(--encre);border-radius:14px;padding:11px;background:var(--blanc)}
+.notif.neuve{background:#fff3cc}.notif .qui{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}.notif small{opacity:.7}.n-ic{flex:none}.n-ic .ic{width:24px;height:24px}
+#n-genres .case span{display:flex;flex-direction:column}
+.recompenses{list-style:none;padding:0;margin:0;display:grid;gap:10px}.recompenses li{display:flex;align-items:center;gap:12px;border:2px solid var(--encre);border-radius:14px;padding:10px;background:var(--blanc);color:var(--encre)}
+.recompenses li.prete{background:#fff3cc}.recompenses .qui{flex:1;min-width:0;display:flex;flex-direction:column}.r-img{width:64px;height:64px;flex:none;display:grid;place-items:center;overflow:hidden}.r-img>*{max-width:100%;max-height:100%}
+.choix button.verrou{position:relative;opacity:.5}.choix button.verrou small{position:absolute;left:0;right:0;bottom:-2px;font-size:10px;font-weight:800;text-align:center}
+@media(max-width:360px){.haut>div:has(.cloche:not([hidden])){padding:10px 8px;gap:4px}.haut>div:has(.cloche:not([hidden])) .logo{width:62px}.haut>div:has(.cloche:not([hidden])) .bourse a{width:32px;height:32px}}
+@media(min-width:761px) and (max-width:1300px){.haut>div:has(.cloche:not([hidden])){gap:10px}.haut>div:has(.cloche:not([hidden])) nav a{padding:8px 8px}.haut>div:has(.cloche:not([hidden])) .logo{width:92px}}
+@media(min-width:761px) and (max-width:999px){.haut nav{gap:2px}.haut nav a{font-size:0;gap:4px;padding:9px 9px}.haut nav a .ic{width:22px;height:22px}}

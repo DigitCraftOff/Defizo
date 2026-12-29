@@ -251,6 +251,12 @@ insert into public.objets values
  ('x_flammes','aura','Flammes',1500,10,'flammes',0),
  ('x_arcenciel','aura','Arc-en-ciel',2500,14,'arcenciel',0),
  ('x_or','aura','Pluie d’or',0,1,'or',-2),
+ ('t_equipe','titre','Esprit d’équipe',0,1,'Esprit d’équipe',-2),
+ ('d_blason','cadre','Cadre des blasons',0,1,'blason',-2),
+ ('o_banniere','objet','Bannière de clan',0,1,'banniere',-2),
+ ('t_guerrier','titre','Guerrier',0,1,'Guerrier',-2),
+ ('d_bataille','cadre','Cadre de bataille',0,1,'bataille',-2),
+ ('t_conquerant','titre','Conquérant',0,1,'Conquérant',-2),
  ('t_champion','titre','Champion',0,1,'Champion',-2),
  ('t_ambassadeur','titre','Ambassadeur',0,1,'Ambassadeur',-2)
 on conflict (id) do update set type = excluded.type, nom = excluded.nom, prix = excluded.prix, niveau = excluded.niveau, valeur = excluded.valeur, cents = excluded.cents;

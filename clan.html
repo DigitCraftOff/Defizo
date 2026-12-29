@@ -2,7 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Clan · Playzo</title><meta name="theme-color" content="#2a3bd6"><link rel="icon" href="icones/icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icones/180.png"><link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="style.css"></head><body>
-<header class="haut"><div><a class="logo" href="index.html" data-logo aria-label="Playzo, accueil"></a><nav><a href="index.html" data-ic="jeux">Jeux</a><a href="defis.html" data-ic="cible">Défis</a><a href="clan.html" data-ic="blason" aria-current=page>Clan</a><a href="boutique.html" data-ic="sac">Boutique</a><a href="classements.html" data-ic="coupe">Scores</a><a href="compte.html" data-ic="compte">Profil</a></nav><div class="bourse" id="bourse"></div></div></header>
+<header class="haut"><div><a class="logo" href="index.html" data-logo aria-label="Playzo, accueil"></a><nav><a href="index.html" data-ic="jeux">Jeux</a><a href="defis.html" data-ic="cible">Défis</a><a href="clan.html" data-ic="blason" aria-current=page>Clan</a><a href="boutique.html" data-ic="sac">Boutique</a><a href="classements.html" data-ic="coupe">Scores</a><a href="compte.html" data-ic="compte">Profil</a></nav><div class="bourse" id="bourse"></div><a class="cloche" id="cloche" href="notifications.html" data-ic="cloche" aria-label="Notifications" hidden></a></div></header>
 <main class="etroit"><div id="k-hors" hidden><h1>Les clans</h1><p class="vide" id="k-pourquoi"></p></div>
 <div id="k-sans" hidden><h1>Les clans</h1><p class="sous">Fais équipe : chaque partie jouée fait monter ton clan.</p>
 <p class="note" id="k-info-s" role="status"></p>
@@ -14,7 +14,7 @@
 <button class="plein gros">Créer le clan</button></form></section></div>
 <div id="k-avec" hidden>
 <header class="tete-clan" id="k-tete"></header>
-<nav class="puces onglets-clan" id="k-onglets" aria-label="Rubriques du clan"><button type="button" data-o="discussion">Discussion<em id="k-nl"></em></button><button type="button" data-o="bataille">Bataille<em id="k-nb"></em></button><button type="button" data-o="membres">Membres<em id="k-nd"></em></button><button type="button" data-o="objectif">Objectif</button><button type="button" data-o="records">Records</button><button type="button" data-o="clans">Clans</button></nav>
+<nav class="puces onglets-clan" id="k-onglets" aria-label="Rubriques du clan"><button type="button" data-o="discussion">Discussion<em id="k-nl"></em></button><button type="button" data-o="bataille">Bataille<em id="k-nb"></em></button><button type="button" data-o="membres">Membres<em id="k-nd"></em></button><button type="button" data-o="objectif">Objectif</button><button type="button" data-o="recompenses">Récompenses<em id="k-nr"></em></button><button type="button" data-o="records">Records</button><button type="button" data-o="clans">Clans</button></nav>
 <p class="note" id="k-info" role="status"></p>
 <div data-vue="discussion"><section class="carte" id="k-chat"></section></div>
 <div data-vue="bataille" hidden><div id="k-bataille"></div></div>
@@ -25,6 +25,7 @@
 <div data-vue="objectif" hidden><section class="carte"><h2>Le coffre de la semaine</h2><p id="k-semaine"></p><div class="jauge grosse"><i id="k-jauge"></i></div><ul class="coffres" id="k-coffres"></ul><p class="note" id="k-moi"></p></section>
 <section class="carte"><h2>Niveau du clan</h2><p id="k-niveau"></p><div class="jauge"><i id="k-jn"></i></div><p class="note">Chaque niveau ajoute 2 places, jusqu’à 40.</p></section>
 </div>
+<div data-vue="recompenses" hidden><section class="carte"><h2>Récompenses de clan</h2><p class="note" id="k-rn"></p><ul class="recompenses" id="k-rec"></ul></section></div>
 <div data-vue="records" hidden><section class="carte"><h2>Les records du clan</h2><p class="note">Le meilleur score du clan sur chaque jeu.</p><div class="liste-amis" id="k-records"></div></section></div>
 <div data-vue="clans" hidden><section class="carte"><h2>Classement des clans</h2><div class="puces" id="k-tri"><button type="button" data-t="semaine" aria-pressed="true">Cette semaine</button><button type="button" data-t="total" aria-pressed="false">Depuis toujours</button></div><div class="liste-clans" id="k-classement"></div></section></div></div>
 <dialog id="k-fiche"></dialog></main>
@@ -37,13 +38,15 @@
 const $=i=>document.getElementById(i), fiche=$('k-fiche'); let clan=null, chat=null, tri='semaine';
 const bouton=(t,c,f)=>{const b=el('button',c,t);b.type='button';b.onclick=f;return b};
 const phrase=e=>e?.code==='P0001'?e.message[0].toUpperCase()+e.message.slice(1)+'.':'Les clans ne sont pas encore disponibles.';
-const COULEURS=['#2a3bd6','#f0533a','#17a673','#ffc62b','#8b3fd6','#e0479e','#0f9bb8','#12153a'], EMBLEMES=['eclair','coupe','coeur','jeton','cible','cadeau','jeux','cartes'];
+const COULEURS=['#2a3bd6','#f0533a','#17a673','#ffc62b','#8b3fd6','#e0479e','#0f9bb8','#12153a'], EMBLEMES=['eclair','coupe','coeur','jeton','cible','cadeau','jeux','cartes','amis','sac','blason'], NIVEAU_EMBLEME={amis:2,sac:3,blason:4};
+let victoires={};
 const ROLES={chef:'Chef',adjoint:'Adjoint',membre:'Membre'}, PALIERS=[[2000,100],[6000,250],[15000,500]];
 const info=t=>{$('k-info').textContent=$('k-info-s').textContent=t||''};
 function blason(c){const b=el('span','blason'); b.style.setProperty('--c',COULEURS[c.couleur]||COULEURS[0]); b.innerHTML=ICONES[EMBLEMES.includes(c.embleme)?c.embleme:'eclair']; return b}
 function choixBlason(boite,v){
   const rendu=()=>{const e=el('div','choix'), t=el('div','choix');
-    EMBLEMES.forEach((n,i)=>{const x=bouton('', '',()=>{v.embleme=n;rendu()}); x.append(blason({embleme:n,couleur:v.couleur})); x.setAttribute('aria-pressed',v.embleme===n); x.setAttribute('aria-label','Emblème '+(i+1)); e.append(x)});
+    EMBLEMES.forEach((n,i)=>{const x=bouton('', '',()=>{v.embleme=n;rendu()}); x.append(blason({embleme:n,couleur:v.couleur})); x.setAttribute('aria-pressed',v.embleme===n); x.setAttribute('aria-label','Emblème '+(i+1));
+      const besoin=NIVEAU_EMBLEME[n]; if(besoin&&(clan?.niveau||1)<besoin){x.disabled=true; x.classList.add('verrou'); x.append(el('small','','Niv. '+besoin)); x.setAttribute('aria-label',`Emblème ${i+1}, débloqué au niveau ${besoin}`)} e.append(x)});
     COULEURS.forEach((c,i)=>{const x=bouton('','teinte',()=>{v.couleur=i;rendu()}); x.style.background=c; x.setAttribute('aria-pressed',v.couleur===i); x.setAttribute('aria-label','Couleur '+(i+1)); t.append(x)});
     boite.replaceChildren(el('p','','Ton blason'),e,t)};
   rendu(); return v;
@@ -52,7 +55,7 @@ async function appeler(nom,args){const {data,error}=await sb.rpc(nom,args); if(e
 
 function carteClan(c,i){
   const d=el('div','un-clan'), t=el('div','qui');
-  t.append(el('b','',`${c.nom} [${c.sigle}]`),el('small','',`Niv. ${c.niveau}, ${c.membres}/${c.places} membres, ${nombre(tri==='total'?c.points:c.semaine)} points${tri==='total'?'':' cette semaine'}`));
+  t.append(el('b','',`${c.nom} [${c.sigle}]`),el('small','',`Niv. ${c.niveau}, ${c.membres}/${c.places} membres, ${nombre(tri==='total'?c.points:c.semaine)} points${tri==='total'?'':' cette semaine'}${victoires[c.id]?`, ${victoires[c.id]} victoire${victoires[c.id]>1?'s':''}`:''}`));
   if(c.description)t.append(el('small','desc',c.description));
   if(i!=null)d.append(el('span','rang-clan',i+1));
   d.append(blason(c),t);
@@ -63,6 +66,7 @@ function carteClan(c,i){
 }
 async function annuaire(){
   const r=await appeler('clans_liste',{p_recherche:clan?'':$('k-chercher').value,p_tri:tri}); if(!r.ok)return;
+  victoires=(await sb.rpc('victoires_clans')).data||{};
   const boite=clan?$('k-classement'):$('k-annuaire');
   boite.replaceChildren(...r.data.map((c,i)=>carteClan(c,clan?i:null)));
   if(!r.data.length)boite.append(el('p','vide',$('k-chercher').value?'Aucun clan à ce nom.':'Aucun clan pour l’instant : crée le premier.'));
@@ -78,6 +82,7 @@ function onglet(o){
   if(o==='clans')annuaire();
 }
 $('k-onglets').querySelectorAll('button').forEach(b=>b.onclick=()=>{info('');onglet(b.dataset.o)});
+addEventListener('hashchange',()=>{if(clan)onglet(location.hash.slice(1))});
 
 function membre(m){
   const d=el('button','ligne'+(m.en_ligne?' la':'')), f=el('span','portrait'), t=el('span','qui'); d.type='button'; f.innerHTML=persoSVG(m.avatar,m.perso);
@@ -152,11 +157,22 @@ async function batailles(){
     const u=el('ul','coffres'); u.append(...h); l.push(carte('Batailles passées',el('p','note',`${b.bilan.v} victoire${b.bilan.v>1?'s':''}, ${b.bilan.n} nul${b.bilan.n>1?'s':''}, ${b.bilan.d} défaite${b.bilan.d>1?'s':''}`),u))}
   $('k-bataille').replaceChildren(...l);
 }
+async function recompenses(){
+  const {data:x,error}=await sb.rpc('recompenses_clan');
+  if(error||!x){$('k-rn').textContent='Les récompenses ne sont pas encore disponibles.'; $('k-rec').replaceChildren(); return}
+  $('k-rn').textContent=`Ton clan est au niveau ${x.niveau} et compte ${x.victoires_clan} victoire${x.victoires_clan>1?'s':''}. Elles restent à toi, même si tu changes de clan.`;
+  $('k-nr').textContent=x.liste.filter(r=>r.ok&&!r.pris).length||'';
+  $('k-rec').replaceChildren(...x.liste.map(r=>{const o=CATALOGUE.find(c=>c.id===r.id), li=el('li',r.pris?'pris':r.ok?'prete':''), img=el('span','r-img'), t=el('div','qui'); if(o)img.innerHTML=vignette(o);
+    const faire=r.pris?'Dans ta collection':r.niveau?(x.niveau<r.niveau?`Clan au niveau ${r.niveau}`:r.ok?'Débloqué':`Encore ${nombre(500-x.mes_points)} points de ta part`):r.ok?'Débloqué':`${Math.min(x.mes_victoires,r.victoires)} sur ${r.victoires} bataille${r.victoires>1?'s':''} gagnée${r.victoires>1?'s':''}`;
+    t.append(el('b','',r.nom),el('small','',({titre:'Titre',cadre:'Cadre de profil',objet:'Objet'})[r.type]+'. '+faire)); li.append(img,t);
+    if(r.ok&&!r.pris)li.append(bouton('Prendre','plein',async()=>{const a=await appeler('reclamer_recompense_clan',{p_objet:r.id}); if(a.ok){confettis(); info(`${r.nom} est dans ta collection.`); recompenses()}}));
+    else if(r.pris){const a=el('a','bouton','Porter'); a.href='boutique.html?o='+r.id; li.append(a)} return li}));
+}
 async function charger(){
   const r=await appeler('mon_clan'); if(!r.ok){$('k-sans').hidden=true; $('k-avec').hidden=true; $('k-hors').hidden=false; $('k-pourquoi').textContent='Les clans ne sont pas encore disponibles.'; return}
   clan=r.data; $('k-sans').hidden=!!clan; $('k-avec').hidden=!clan;
   if(!clan){chat?.arreter(); chat=null; annuaire(); return}
-  peindre(); await batailles();
+  peindre(); await batailles(); await recompenses();
   if(!chat){$('m-desc').value=clan.description; $('m-ouvert').checked=clan.ouvert; const v=choixBlason($('m-blason'),{embleme:clan.embleme,couleur:clan.couleur});
     $('k-modif').onsubmit=async e=>{e.preventDefault(); const x=await appeler('modifier_clan',{p_description:$('m-desc').value,p_ouvert:$('m-ouvert').checked,p_embleme:v.embleme,p_couleur:v.couleur}); if(x.ok){info('Enregistré.'); charger()}};
     onglet(location.hash.slice(1)); chat=discussion($('k-chat'),null,'Dis bonjour à ton clan.')}

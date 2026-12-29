@@ -2,7 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Profil · Playzo</title><meta name="theme-color" content="#2a3bd6"><link rel="icon" href="icones/icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icones/180.png"><link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="style.css"></head><body>
-<header class="haut"><div><a class="logo" href="index.html" data-logo aria-label="Playzo, accueil"></a><nav><a href="index.html" data-ic="jeux">Jeux</a><a href="defis.html" data-ic="cible">Défis</a><a href="clan.html" data-ic="blason">Clan</a><a href="boutique.html" data-ic="sac">Boutique</a><a href="classements.html" data-ic="coupe">Scores</a><a href="compte.html" data-ic="compte" aria-current=page>Profil</a></nav><div class="bourse" id="bourse"></div></div></header>
+<header class="haut"><div><a class="logo" href="index.html" data-logo aria-label="Playzo, accueil"></a><nav><a href="index.html" data-ic="jeux">Jeux</a><a href="defis.html" data-ic="cible">Défis</a><a href="clan.html" data-ic="blason">Clan</a><a href="boutique.html" data-ic="sac">Boutique</a><a href="classements.html" data-ic="coupe">Scores</a><a href="compte.html" data-ic="compte" aria-current=page>Profil</a></nav><div class="bourse" id="bourse"></div><a class="cloche" id="cloche" href="notifications.html" data-ic="cloche" aria-label="Notifications" hidden></a></div></header>
 <main class="etroit"><h1>Profil</h1><p class="sous" id="etat">Chargement…</p><section class="carte connexion" id="connexion" hidden><h2 data-ic="compte">Se connecter</h2><p class="note" id="c-note"></p><div class="fournisseurs" id="fournisseurs"></div></section>
 <div id="profil" hidden>
 <section class="joueur garde-robe" id="joueur"><span id="j-av"></span><div><strong id="j-nom"></strong><span id="j-titre"></span><small id="j-niveau"></small></div><a class="bouton" href="vestiaire.html">Habiller mon personnage</a><div class="xp"><div class="jauge"><i id="j-xp"></i></div><small id="j-reste"></small></div></section>
@@ -112,8 +112,8 @@ async function montrer(){
 }
 $('f-pseudo').onsubmit=async e=>{e.preventDefault();const {error}=await sb.rpc('choisir_pseudo',{p:$('pseudo').value});
   if(error){etat(error.code==='23505'?'Ce pseudo est déjà pris.':error.code==='P0001'?'Ce pseudo n’est pas autorisé. Choisis-en un autre.':'Pseudo refusé : lettres, chiffres, espaces, . _ - uniquement.');return}montrer()};
-$('sortir').onclick=async()=>{await sb.auth.signOut();montrer()};
-$('effacer').onclick=async()=>{if(!confirm('Supprimer définitivement ton compte, tes records et tes achats ? Les articles payés seront perdus.'))return;const {error}=await sb.rpc('supprimer_mon_compte');if(error){etat('La suppression a échoué.');return}await sb.auth.signOut({scope:'local'});montrer()};
+$('sortir').onclick=async()=>{await couperPush().catch(()=>{});await sb.auth.signOut();montrer()};
+$('effacer').onclick=async()=>{if(!confirm('Supprimer définitivement ton compte, tes records et tes achats ? Les articles payés seront perdus.'))return;await couperPush().catch(()=>{});const {error}=await sb.rpc('supprimer_mon_compte');if(error){etat('La suppression a échoué.');return}await sb.auth.signOut({scope:'local'});montrer()};
 montrer();
 })();
 </script></body></html>

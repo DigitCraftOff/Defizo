@@ -43,7 +43,8 @@ const jeuDuTournoi = () => TOURNOI[Math.floor((jourParis() + 3) / 7) % TOURNOI.l
 const RANGS = [[1,'Débutant'],[3,'Habitué'],[5,'Joueur confirmé'],[8,'As de la salle'],[10,'Expert'],[15,'Maître'],[20,'Légende']];
 const rangDe = n => RANGS.filter(r => n >= r[0]).pop()[1];
 // Comment obtenir ce qui ne s’achète pas.
-const A_GAGNER = { h_champion:'Finis dans les 3 premiers d’un tournoi.', t_champion:'Gagne un tournoi de la semaine.', o_fanion:'Joue un tournoi de la semaine.',
+const A_GAGNER = { t_equipe:'Récompense de clan : niveau 2.', d_blason:'Récompense de clan : niveau 3.', o_banniere:'Récompense de clan : niveau 5.',
+  t_guerrier:'Gagne une bataille de clans.', d_bataille:'Gagne 5 batailles de clans.', t_conquerant:'Gagne 15 batailles de clans.', h_champion:'Finis dans les 3 premiers d’un tournoi.', t_champion:'Gagne un tournoi de la semaine.', o_fanion:'Joue un tournoi de la semaine.',
   k_escargot:'Réunis 10 tampons dans ton carnet.', v_cape:'Réunis 20 tampons dans ton carnet.', h_explorateur:'Remplis tout ton carnet de tampons.',
   k_fantome:'Tiens une série de 7 jours au parcours.', k_minizo:'Parraine 3 joueurs.', h_parrain:'Parraine 5 joueurs.', x_or:'Parraine 10 joueurs.', t_ambassadeur:'Parraine 10 joueurs.', o_trophee:'Tiens une série de 30 jours au parcours.' };
 // Envoie la série et les tampons sur le compte, et reprend ce qui vient d’un autre appareil.
@@ -268,6 +269,7 @@ function pastilleAmis() {
 }
 function proposerPartie(i) {
   if (document.getElementById('invite') || !JEUX[i.jeu] || !/^[A-Z0-9]{5}$/.test(i.code) || location.search.includes('code=' + i.code)) return;
+  document.getElementById('annonce')?.remove();
   const b = el('div', 'invite'); b.id = 'invite'; b.setAttribute('role', 'alertdialog');
   const oui = el('button', 'plein', 'Jouer'), non = el('button', '', 'Plus tard'); oui.type = non.type = 'button';
   const fini = () => sb.rpc('effacer_invitation', { p_pseudo:i.pseudo });
@@ -281,7 +283,7 @@ async function presence() {
   const { data, error } = await sb.rpc('presence'); if (error || !data) return;
   demandes = data.demandes;
   const n = await sb.rpc('non_lus'); if (!n.error && n.data) nonLus = n.data;
-  pastilleAmis(); pastilleClan(); await rattacher();
+  pastilleAmis(); pastilleClan(); await nouvellesNotifs(); await rattacher();
   if (data.invitations.length) proposerPartie(data.invitations[0]); else document.getElementById('invite')?.remove();
 }
 /* ---------- Parrainage : on retient qui a envoyé le lien jusqu’à la connexion ---------- */
@@ -308,6 +310,76 @@ async function rattacher() {
     b.append(el('p', '', `${lireParrain()} t’invite sur Playzo. Connecte-toi pour gagner 200 jetons avec ton parrain.`), oui, non); document.body.append(b);
   }, 1500);
 })();
+/* ---------- Notifications : la cloche, l'annonce dans l'application et le téléphone ---------- */
+let cloche = null, abonne = false;
+const lienSur = l => /^[a-z]+\.html([?#].*)?$/.test(l) ? l : 'index.html';
+function pastilleCloche(n) {
+  const a = document.getElementById('cloche'); if (!a) return;
+  cloche = n; a.hidden = false; let e = a.querySelector('em'); if (!e) a.append(e = el('em', 'compteur'));
+  e.textContent = n > 99 ? '99+' : n || ''; a.setAttribute('aria-label', n ? `Notifications, ${n} non lue${n > 1 ? 's' : ''}` : 'Notifications');
+}
+function annoncer(x) {
+  if (x.lien.startsWith('duel.html')) return;   // les invitations ont leur propre bandeau
+  if (/(jouer|duel|notifications)\.html$/.test(location.pathname) || document.querySelector('.fete, .invite, dialog[open]')) return;
+  if (x.genre === 'messages' && /(clan|amis)\.html$/.test(location.pathname)) return;
+  const b = el('div', 'invite'); b.id = 'annonce'; b.setAttribute('role', 'status');
+  const oui = el('button', 'plein', 'Voir'), non = el('button', '', 'Fermer'); oui.type = non.type = 'button';
+  oui.onclick = async () => { await sb.rpc('lire_notifications', { p_id:x.id }); location.href = lienSur(x.lien); b.remove(); };
+  non.onclick = () => b.remove();
+  b.append(el('p', '', x.texte ? `${x.titre}. ${x.texte}` : x.titre), oui, non); document.body.append(b); setTimeout(() => b.remove(), 8000);
+}
+async function nouvellesNotifs() {
+  let liste = null;
+  if (cloche === null) {   // premier passage sur la page
+    const r = await sb.rpc('mes_notifications'); if (r.error || !r.data) return;
+    liste = r.data.liste; pastilleCloche(liste.filter(x => !x.lue).length); renouvelerPush().catch(() => {});
+  } else {
+    const r = await sb.rpc('notifs_non_lues'); if (r.error) return;
+    const avant = cloche; pastilleCloche(r.data);
+    if (r.data <= avant) return;
+    liste = (await sb.rpc('mes_notifications')).data?.liste;
+  }
+  const neuve = liste?.find(x => !x.lue); if (!neuve) return;
+  let vue = ''; try { vue = localStorage.getItem('playzo_notif') || ''; } catch (e) {}
+  if (neuve.quand <= vue) return;
+  try { localStorage.setItem('playzo_notif', neuve.quand); } catch (e) {}
+  annoncer(neuve);
+}
+const surIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let clePush;
+async function lireClePush() {
+  if (clePush === undefined) clePush = await fetch('api/push').then(r => r.ok ? r.json() : {}).then(x => x.cle || null).catch(() => null);
+  return clePush;
+}
+const octets = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - s.length % 4) % 4)), c => c.charCodeAt(0));
+async function abonnement() { return (await (await navigator.serviceWorker.ready).pushManager.getSubscription()); }
+async function etatPush() {
+  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return surIOS() ? 'installer' : 'absent';
+  if (!await lireClePush()) return 'ferme';
+  if (Notification.permission === 'denied') return 'refuse';
+  return Notification.permission === 'granted' && await abonnement() ? 'actif' : 'inactif';
+}
+async function enregistrerPush(s) {
+  const j = s.toJSON(); const r = await sb.rpc('abonner_push', { p_endpoint:j.endpoint, p_p256dh:j.keys.p256dh, p_auth:j.keys.auth });
+  if (r.error) throw r.error;
+}
+async function activerPush() {
+  if (await Notification.requestPermission() !== 'granted') return;
+  const reg = await navigator.serviceWorker.ready;
+  const s = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({ userVisibleOnly:true, applicationServerKey:octets(await lireClePush()) });
+  await enregistrerPush(s);
+}
+// À chaque visite, l'appareil reste rattaché au compte connecté.
+async function renouvelerPush() {
+  if (abonne || !('serviceWorker' in navigator) || !('Notification' in window) || Notification.permission !== 'granted') return;
+  abonne = true; const s = await abonnement(); if (s) await enregistrerPush(s);
+}
+async function couperPush() {
+  if (!sb || !('serviceWorker' in navigator) || !('PushManager' in window) || !await navigator.serviceWorker.getRegistration()) return;
+  const s = await abonnement(); if (!s) return;
+  await sb.rpc('desabonner_push', { p_endpoint:s.endpoint }); await s.unsubscribe();
+}
+
 presence(); setInterval(presence, 30000); document.addEventListener('visibilitychange', presence);
 
 /* La vente n'ouvre que si tout est rempli dans config.js. */
@@ -317,7 +389,7 @@ function venteOuverte() { const c = window.PLAYZO || {}; return !!(sb && c.paiem
 var nonLus = { clan:0, demandes:0, amis:{} };
 function pastilleClan() {
   const n = (nonLus.clan || 0) + (nonLus.demandes || 0) + (nonLus.defis || 0);
-  document.querySelectorAll('a[href="clan.html"]').forEach(a => { let e = a.querySelector('em'); if (!e) a.append(e = el('em', 'pastille')); e.textContent = n > 99 ? '99+' : n || ''; });
+  document.querySelectorAll('a[href="clan.html"]').forEach(a => { let e = a.querySelector('em'); if (!e) a.append(e = el('em', 'compteur')); e.textContent = n > 99 ? '99+' : n || ''; });
   const l = document.getElementById('k-nl'); if (l) l.textContent = location.hash && location.hash !== '#discussion' ? nonLus.clan || '' : '';
 }
 // Une discussion : celle du clan (ami = null) ou celle avec un ami. Relue toutes les 4 secondes tant qu'elle est affichée.

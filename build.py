@@ -29,6 +29,37 @@ def page(nom,titre,corps,js='',large=False,avant=''):
 }})();
 </script></body></html>''')
 
+# ---------- Chat : général, clan, amis ----------
+page('chat.html','Chat','''<h1>Chat</h1>
+<p class="vide" id="t-hors" hidden></p>
+<div id="t-tout" hidden><nav class="puces onglets-amis" id="t-onglets" aria-label="Discussions"><button type="button" data-o="general">Général</button><button type="button" data-o="clan">Clan<em id="t-nc"></em></button><button type="button" data-o="amis">Amis<em id="t-na"></em></button></nav>
+<p class="note" id="t-regle"></p>
+<div id="t-amis"></div>
+<section class="carte" id="t-boite"></section></div>''',r'''
+const $=i=>document.getElementById(i); let fil=null, ami='';
+const REGLES={general:'Tout le monde peut lire. Reste poli et ne donne jamais ton nom, ton adresse, ton numéro ou ton école. Touche un message pour le signaler ou bloquer son auteur.',clan:'Visible des membres de ton clan.',amis:'Messages privés avec tes amis acceptés.'};
+function ouvrir(qui,accueil){fil?.arreter(); $('t-boite').hidden=false; const z=el('div'); $('t-boite').replaceChildren(z); fil=discussion(z,qui,accueil)}
+function compteurs(){$('t-nc').textContent=nonLus.clan||''; $('t-na').textContent=Object.values(nonLus.amis||{}).reduce((t,x)=>t+x,0)||''}
+async function amis(){
+  const {data,error}=await sb.rpc('mes_amis'); const l=(data||[]).filter(a=>a.mutuel);
+  if(error||!l.length){const p=el('p','vide','Pas encore d’ami à qui écrire. '), a=el('a','bouton plein','Ajouter des amis'); a.href='amis.html'; $('t-amis').replaceChildren(p,a); $('t-boite').hidden=true; return}
+  $('t-amis').replaceChildren(...l.map(a=>{const b=el('button','t-ami'+(a.pseudo===ami?' choisi':''),a.pseudo); b.type='button'; const n=nonLus.amis?.[a.pseudo]; if(n)b.append(el('em','compteur',n));
+    b.onclick=()=>{ami=a.pseudo; delete nonLus.amis?.[ami]; compteurs(); amis(); ouvrir(ami,'Écris le premier message.')}; return b}));
+}
+async function onglet(o){
+  o=REGLES[o]?o:'general'; fil?.arreter(); fil=null; $('t-boite').hidden=true; $('t-amis').replaceChildren(); $('t-regle').textContent=REGLES[o];
+  $('t-onglets').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===o));
+  if(o==='general')ouvrir(false,'Personne n’a encore écrit. Lance la discussion !');
+  if(o==='clan'){const {data}=await sb.rpc('mon_clan'); if(data){ouvrir(null,'Dis bonjour à ton clan.'); nonLus.clan=0; compteurs()} else {const a=el('a','bouton plein','Trouver un clan'); a.href='clan.html'; $('t-amis').replaceChildren(el('p','vide','Tu n’es dans aucun clan.'),a)}}
+  if(o==='amis'){ami=''; await amis()}
+}
+$('t-onglets').querySelectorAll('button').forEach(b=>b.onclick=()=>onglet(b.dataset.o));
+(async()=>{
+  const {user,pseudo}=await moi().catch(()=>({}));
+  if(!sb||!pseudo){$('t-hors').hidden=false; const a=el('a','bouton plein',user?'Choisir mon pseudo':'Me connecter'); a.href='compte.html'; $('t-hors').replaceChildren('Connecte-toi pour discuter.',el('br'),a); return}
+  $('t-tout').hidden=false; const n=await sb.rpc('non_lus'); if(!n.error&&n.data)nonLus=n.data; compteurs(); onglet(location.hash.slice(1));
+})();''')
+
 # ---------- Accueil ----------
 page('index.html','Jeux','''<div class="journee" id="journee" hidden>
 <a href="compte.html" id="j-moi"></a><a href="defis.html" data-ic="cadeau"><div><b>Cadeau du jour</b><small id="j-cadeau"></small></div></a><a href="defis.html" data-ic="cible"><div><b>Missions</b><small id="j-mission"></small></div></a></div>
@@ -36,6 +67,7 @@ page('index.html','Jeux','''<div class="journee" id="journee" hidden>
 <section class="parcours" id="parcours" aria-labelledby="p-titre"><div class="p-tete"><h2 id="p-titre">Le parcours du jour</h2><p id="p-etat"></p></div><ol id="p-jeux"></ol></section>
 <a class="ban-tournoi" id="ban-tournoi" href="defis.html"><img id="bt-img" alt=""><span><b id="bt-nom"></b><small>Tournoi de la semaine : une couronne à gagner</small></span></a>
 <div class="familles" id="familles"></div>
+<a class="salon-accueil" href="chat.html"><div><b>Le chat de Playzo</b><small id="salon-dernier">Viens discuter avec les autres joueurs.</small></div><em class="bouton plein">Discuter</em></a>
 <div class="tete" id="liste"><h2 id="titre-liste">Tous les jeux</h2><div class="puces" id="filtres"></div></div>
 <div class="outils"><input class="chercher" id="chercher" type="search" placeholder="Chercher un jeu" aria-label="Chercher un jeu" autocomplete="off"><select id="tri" aria-label="Ranger les jeux"><option value="famille">Par famille</option><option value="az">De A à Z</option><option value="records">Mes records d’abord</option></select><button type="button" id="hasard">Au hasard</button></div>
 <div id="rayons"></div>
@@ -43,6 +75,7 @@ page('index.html','Jeux','''<div class="journee" id="journee" hidden>
 <a class="vedettes" id="vedettes" href="vestiaire.html"><span class="troupe" id="troupe" aria-hidden="true"></span><span class="texte-v"><b>Crée ton personnage</b><small>Habits, montures et skins légendaires pour ton Zo</small></span><em class="bouton plein">Ouvrir le vestiaire</em></a>
 <a class="annonce" href="boutique.html"><span id="a-zo"></span><div><b>Les packs sont arrivés</b><small>Fondateur, Cosmos, Féerie et Découverte, à essayer sur ta carte.</small></div><em class="bouton plein">Voir</em></a>
 <section class="carte haut-du-tableau"><div class="tete"><h2>Les plus assidus cette semaine</h2><a class="bouton" href="classements.html">Tous les classements</a></div><div id="podium"></div></section>''',r'''
+if(sb)sb.rpc('lire_general',{p_nb:5}).then(({data})=>{const m=(data||[]).filter(x=>x.texte!=null).pop(); if(m)document.getElementById('salon-dernier').textContent=`${m.moi?'Toi':m.pseudo} : ${m.texte}`;},()=>{});
 const $=i=>document.getElementById(i), ids=Object.keys(JEUX);
 const lire=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 let favoris=lire('playzo_favoris',[]), filtre='tout';
@@ -825,7 +858,7 @@ page('conditions.html','Conditions','''<h1>Conditions et confidentialité</h1>
 <h2>Notifications</h2><p>Si tu les actives sur ton appareil, Playzo garde l’adresse technique que ton navigateur lui donne pour te les envoyer. Elle passe par le service de ton navigateur (Google, Apple, Mozilla ou Microsoft). Tu peux les couper à tout moment sur la page Notifications.</p>
 <h2>Hébergement</h2><p>Site : Vercel Inc., 440 N Barranca Avenue #4133, Covina, CA 91723, États-Unis (privacy@vercel.com).<br>Comptes et classements : Supabase.</p></section>
 <section class="carte texte"><h2>Tes données</h2><p>Si tu bloques un joueur ou signales un problème, Playzo enregistre ce blocage, ton message, la page et le type d’appareil utilisé. La modération voit les signalements, ainsi que des statistiques de fréquentation.</p><p>Le responsable du traitement est l’éditeur ci-dessus. Sans compte, ta progression et tes records restent sur ton appareil. Avec un compte (Google ou Discord), Playzo enregistre ton adresse e-mail, ton pseudo, tes records, ton temps de jeu, ta collection, ta liste d’amis, tes invitations à jouer, qui t’a parrainé (ton parrain voit ton pseudo, ton personnage, ton niveau, ton temps de jeu et le nombre de jeux essayés ; tes amis voient en plus ta présence, ta fiche et tes records), ta dernière visite, ta série et tes tampons. Si tu te connectes avec Google, Discord ou un autre service, il peut aussi transmettre ton nom et ta photo, qui ne sont pas affichés.</p>
-<p>Si tu utilises les clans ou les messages, Playzo enregistre ton clan, les points que tu lui apportes et tes messages. Un message de clan est visible des membres du clan, un message privé de son destinataire ; ils sont effacés au bout de 30 jours. Un message signalé peut être lu par l’éditeur. Ces données servent à faire fonctionner ton compte et les classements, et à repérer les scores impossibles : ceux-ci sont mis de côté et vérifiés par l’éditeur, qui peut suspendre un compte en cas de triche. Tes amis acceptés voient aussi si tu es en ligne ou depuis quand tu ne l’es plus, et ta fiche. Ton pseudo, ton personnage, tes records et ton temps de jeu sont visibles des autres joueurs. Elles sont gardées jusqu’à la suppression de ton compte, que tu peux faire toi-même depuis la page Profil.</p>
+<p>Si tu utilises les clans ou les messages, Playzo enregistre ton clan, les points que tu lui apportes et tes messages. Un message du chat général est visible de tous les joueurs connectés, un message de clan des membres du clan, un message privé de son destinataire ; ils sont effacés au bout de 30 jours. Un message signalé peut être lu par l’éditeur. Ces données servent à faire fonctionner ton compte et les classements, et à repérer les scores impossibles : ceux-ci sont mis de côté et vérifiés par l’éditeur, qui peut suspendre un compte en cas de triche. Tes amis acceptés voient aussi si tu es en ligne ou depuis quand tu ne l’es plus, et ta fiche. Ton pseudo, ton personnage, tes records et ton temps de jeu sont visibles des autres joueurs. Elles sont gardées jusqu’à la suppression de ton compte, que tu peux faire toi-même depuis la page Profil.</p>
 <p>Tu peux demander à consulter, corriger, récupérer ou effacer tes données, ou t’opposer à leur traitement, en écrivant à <a href="mailto:contact@digitcraft.fr">contact@digitcraft.fr</a>. Si la réponse ne te convient pas, tu peux saisir la CNIL (cnil.fr).</p>
 <p>Playzo n’affiche pas de publicité. Le site garde sur ton appareil ce qu’il faut pour fonctionner : connexion, records, favoris.</p></section>
 <section class="carte texte"><h2>Règles</h2><p>Le jeu est gratuit. Les jetons se gagnent en jouant (le pass de saison, payant, en ajoute à ses paliers) et n’ont aucune valeur en argent. <span id="c-vente">Playzo ne vend rien pour le moment.</span> Choisis un pseudo correct : un compte qui triche ou qui insulte peut être retiré des classements. Dans les discussions : pas d’insultes, pas de harcèlement, pas de liens, et ne donne jamais ton adresse, ton numéro, ton école ou tes mots de passe. Un message gênant se signale en le touchant. Si tu as moins de 15 ans, demande l’accord d’un parent avant de créer un compte.</p>

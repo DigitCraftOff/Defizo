@@ -411,7 +411,7 @@ async function presence() {
   const { data, error } = await sb.rpc('presence'); if (error || !data) return;
   demandes = data.demandes;
   const n = await sb.rpc('non_lus'); if (!n.error && n.data) nonLus = n.data;
-  pastilleAmis(); pastilleClan(); await nouvellesNotifs(); await rattacher();
+  pastilleAmis(); pastilleClan(); pastilleChat(); await nouvellesNotifs(); await rattacher();
   if (data.invitations.length) proposerPartie(data.invitations[0]); else document.getElementById('invite')?.remove();
 }
 /* ---------- Parrainage : on retient qui a envoyé le lien jusqu’à la connexion ---------- */
@@ -520,10 +520,10 @@ function pastilleClan() {
   document.querySelectorAll('a[href="clan.html"]').forEach(a => { let e = a.querySelector('em'); if (!e) a.append(e = el('em', 'compteur')); e.textContent = n > 99 ? '99+' : n || ''; });
   const l = document.getElementById('k-nl'); if (l) l.textContent = location.hash && location.hash !== '#discussion' ? nonLus.clan || '' : '';
 }
-// Une discussion : celle du clan (ami = null) ou celle avec un ami. Relue toutes les 4 secondes tant qu'elle est affichée.
+// Une discussion : générale (ami = false), du clan (ami = null) ou avec un ami. Relue toutes les 4 secondes tant qu'elle est affichée.
 function discussion(boite, ami, accueil) {
   const fil = el('div', 'fil'), choix = el('div', 'choix-msg'), form = el('form', 'ecrire'), champ = el('input'), envoi = el('button', 'plein', 'Envoyer'), etat = el('p', 'note');
-  champ.maxLength = 300; champ.placeholder = 'Ton message'; champ.setAttribute('aria-label', 'Ton message'); champ.autocomplete = 'off'; envoi.type = 'submit';
+  champ.maxLength = ami === false ? 200 : 300; champ.placeholder = 'Ton message'; champ.setAttribute('aria-label', 'Ton message'); champ.autocomplete = 'off'; envoi.type = 'submit';
   fil.setAttribute('role', 'log'); etat.setAttribute('role', 'status'); choix.hidden = true;
   form.append(champ, envoi); boite.replaceChildren(fil, choix, etat, form);
   let vu = null, fini = false;
@@ -547,7 +547,7 @@ function discussion(boite, ami, accueil) {
     return d;
   }
   async function lire() {
-    const { data, error } = await sb.rpc('lire_messages', { p_ami:ami }); if (fini) return;
+    const { data, error } = await (ami === false ? sb.rpc('lire_general') : sb.rpc('lire_messages', { p_ami:ami })); if (fini) return;
     if (error) { dire(error); return; }
     const vus = data.filter(m => !bloques.has(m.pseudo));
     const sceau = JSON.stringify(vus.map(m => [m.id, m.texte == null])); if (sceau === vu) return;
@@ -557,13 +557,27 @@ function discussion(boite, ami, accueil) {
   }
   form.onsubmit = async ev => {
     ev.preventDefault(); const t = champ.value.trim(); if (!t) return;
-    envoi.disabled = true; const { error } = await sb.rpc('envoyer_message', { p_texte:t, p_ami:ami }); envoi.disabled = false;
+    envoi.disabled = true; const { error } = await (ami === false ? sb.rpc('envoyer_general', { p_texte:t }) : sb.rpc('envoyer_message', { p_texte:t, p_ami:ami })); envoi.disabled = false;
     dire(error); if (!error) { champ.value = ''; vu = null; await lire(); }
   };
   const tour = setInterval(() => { if (!document.hidden && fil.offsetParent) lire(); }, 4000);
   lire();
   return { arreter() { fini = true; clearInterval(tour); } };
 }
+
+/* La bulle « Messages », en bas à droite de toutes les pages du site. */
+function pastilleChat() {
+  const e = document.querySelector('#bulle-chat em'); if (!e) return;
+  const n = (nonLus.clan || 0) + Object.values(nonLus.amis || {}).reduce((t, x) => t + x, 0);
+  e.textContent = n > 99 ? '99+' : n || '';
+  e.parentNode.setAttribute('aria-label', n ? `Messages, ${n} non lu${n > 1 ? 's' : ''}` : 'Messages');
+}
+(() => {
+  if (!document.querySelector('nav.onglets') || /(chat|jouer|duel)(\.html)?$/.test(location.pathname)) return;
+  const a = document.createElement('a'); a.id = 'bulle-chat'; a.href = 'chat.html'; a.setAttribute('aria-label', 'Messages');
+  a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H10l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="currentColor"/></svg><span>Chat</span><em class="compteur"></em>';
+  document.body.append(a); document.body.classList.add('avec-bulle');
+})();
 
 // ---------- Bloquer un joueur ----------
 async function bloquerJoueur(pseudo) {

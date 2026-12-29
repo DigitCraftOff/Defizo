@@ -11,6 +11,7 @@
 <section class="parcours" id="parcours" aria-labelledby="p-titre"><div class="p-tete"><h2 id="p-titre">Le parcours du jour</h2><p id="p-etat"></p></div><ol id="p-jeux"></ol></section>
 <a class="ban-tournoi" id="ban-tournoi" href="defis.html"><img id="bt-img" alt=""><span><b id="bt-nom"></b><small>Tournoi de la semaine : une couronne à gagner</small></span></a>
 <div class="familles" id="familles"></div>
+<a class="salon-accueil" href="chat.html"><div><b>Le chat de Playzo</b><small id="salon-dernier">Viens discuter avec les autres joueurs.</small></div><em class="bouton plein">Discuter</em></a>
 <div class="tete" id="liste"><h2 id="titre-liste">Tous les jeux</h2><div class="puces" id="filtres"></div></div>
 <div class="outils"><input class="chercher" id="chercher" type="search" placeholder="Chercher un jeu" aria-label="Chercher un jeu" autocomplete="off"><select id="tri" aria-label="Ranger les jeux"><option value="famille">Par famille</option><option value="az">De A à Z</option><option value="records">Mes records d’abord</option></select><button type="button" id="hasard">Au hasard</button></div>
 <div id="rayons"></div>
@@ -24,6 +25,7 @@
 <script>
 (()=>{
 
+if(sb)sb.rpc('lire_general',{p_nb:5}).then(({data})=>{const m=(data||[]).filter(x=>x.texte!=null).pop(); if(m)document.getElementById('salon-dernier').textContent=`${m.moi?'Toi':m.pseudo} : ${m.texte}`;},()=>{});
 const $=i=>document.getElementById(i), ids=Object.keys(JEUX);
 const lire=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 let favoris=lire('playzo_favoris',[]), filtre='tout';

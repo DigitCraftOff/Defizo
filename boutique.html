@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="style.css"></head><body>
 <header class="haut"><div><a class="logo" href="index.html" data-logo aria-label="Playzo, accueil"></a><nav><a href="index.html" data-ic="jeux">Jeux</a><a href="defis.html" data-ic="cible">Défis</a><a href="boutique.html" data-ic="sac" aria-current=page>Boutique</a><a href="classements.html" data-ic="coupe">Classements</a><a href="compte.html" data-ic="compte">Profil</a></nav><div class="bourse" id="bourse"></div></div></header>
 <main class="etroit"><h1>Boutique</h1><p class="sous" id="etat">Chargement…</p><div id="contenu" hidden>
-<section class="joueur" id="joueur" aria-label="Ta carte de joueur"><span id="j-av"></span><div><strong id="j-nom"></strong><span id="j-titre"></span><small id="j-niveau"></small></div></section>
+<section class="joueur garde-robe" id="joueur" aria-label="Ton personnage"><span id="j-av"></span><div><strong id="j-nom"></strong><span id="j-titre"></span><small id="j-niveau"></small></div></section>
 <div class="essayage" id="essayage" hidden><span id="e-av"></span><div><b id="e-nom"></b><small id="e-info"></small></div><button id="e-action"></button></div>
 <div class="puces" id="onglets-b" role="tablist"></div><p class="note" id="collection"></p>
 <div class="grille-b" id="rayon"></div>
@@ -14,41 +14,42 @@
 <button class="plein gros" id="p-payer">Payer par carte</button><button type="button" id="p-fermer">Fermer</button></form></div></main>
 <footer class="pied"><span data-logo></span><p>Des petits jeux faits maison.</p><a href="conditions.html">Conditions et confidentialité</a></footer>
 <nav class="onglets" aria-label="Navigation"><a href="index.html" data-ic="jeux">Jeux</a><a href="defis.html" data-ic="cible">Défis</a><a href="boutique.html" data-ic="sac" aria-current=page>Boutique</a><a href="classements.html" data-ic="coupe">Classements</a><a href="compte.html" data-ic="compte">Profil</a></nav>
-<script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="catalogue.js"></script><script src="jeux.js"></script><script src="essai.js"></script><script src="marque.js"></script><script src="commun.js"></script>
+<script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="catalogue.js"></script><script src="jeux.js"></script><script src="fiches.js"></script><script src="essai.js"></script><script src="marque.js"></script><script src="commun.js"></script>
 <script>
 (()=>{
 
 const $=i=>document.getElementById(i);
-const RAYONS={pack:'Packs',avatar:'Avatars',cadre:'Cadres',fond:'Fonds',couleur:'Couleurs',titre:'Titres',recharge:'Éclairs'};
+const RAYONS={pack:'Packs',chapeau:'Chapeaux',lunettes:'Lunettes',tenue:'Tenues',objet:'Objets',compagnon:'Compagnons',avatar:'Têtes',cadre:'Cadres',fond:'Fonds',couleur:'Couleurs',titre:'Titres',recharge:'Éclairs'};
 const THEMES={p_fondateur:['or','Le premier pack de Playzo'],p_cosmos:['nuit','La tête dans les étoiles'],p_feerie:['arcenciel','Licorne et petits cœurs'],p_depart:['damier','Pour bien commencer, en jetons']};
 const paiement=!!(sb&&window.PLAYZO?.paiement);
-let rayon='pack', essai=null, E=null, occupe=false, neuf=true, essaye='';
+let rayon=new URLSearchParams(location.search).get('r'); if(!Object.hasOwn(RAYONS,rayon||''))rayon='chapeau'; let essai=null, E=null, occupe=false, neuf=true, essaye='';
 const retour=new URLSearchParams(location.search).get('paiement');
 for(const [k,n] of Object.entries(RAYONS)){const b=el('button','',n);b.dataset.r=k;b.setAttribute('role','tab');b.onclick=()=>{rayon=k;essai=null;neuf=true;dessiner()};$('onglets-b').append(b)}
 habiller($('onglets-b'));
-const porte=o=>E[o.type]===o.valeur, aMoi=o=>o.type==='pack'?o.valeur.split(',').every(i=>E.possede.includes(i)):E.possede.includes(o.id);
+const porte=o=>(PERSO.includes(o.type)?E.perso?.[o.type]:E[o.type])===o.valeur, aMoi=o=>o.type==='pack'?o.valeur.split(',').every(i=>E.possede.includes(i)):E.possede.includes(o.id);
 const rarete=o=>o.cents?'or':o.prix>=800||o.niveau>=7?'epique':o.prix>=350||o.niveau>=4?'rare':'';
 function carte(){
   const lot=essai&&essai.type==='pack'?essai.valeur.split(',').map(i=>E.boutique.find(o=>o.id===i)):essai?[essai]:[];
-  const v={avatar:E.avatar,cadre:E.cadre,fond:E.fond,couleur:E.couleur,titre:E.titre};
-  for(const o of lot) if(o.type in v) v[o.type]=o.valeur;
-  $('joueur').className='joueur fond-'+(v.fond||'bleu');
-  $('j-av').innerHTML=avatarSVG(v.avatar,v.cadre);
+  const v={avatar:E.avatar,cadre:E.cadre,fond:E.fond,couleur:E.couleur,titre:E.titre}, habits={...E.perso};
+  for(const o of lot) if(PERSO.includes(o.type)) habits[o.type]=o.valeur; else if(o.type in v) v[o.type]=o.valeur;
+  $('joueur').className='joueur garde-robe fond-'+(v.fond||'bleu');
+  $('j-av').innerHTML=persoSVG(v.avatar,habits)+avatarSVG(v.avatar,v.cadre);
   $('j-nom').textContent=E.pseudo; $('j-nom').style.color=v.couleur||''; $('j-nom').classList.toggle('colore',!!v.couleur);
-  $('j-titre').textContent=v.titre||''; $('j-niveau').textContent=`Niveau ${E.niveau}`;
-  const cle=JSON.stringify(v); if(essaye&&cle!==essaye&&!calme()){const c=$('joueur');void c.offsetWidth;c.classList.add('change')} essaye=cle;
+  $('j-titre').textContent=v.titre||''; $('j-niveau').textContent=`Niveau ${E.niveau}, ${rangDe(E.niveau)}`;
+  const cle=JSON.stringify([v,habits]); if(essaye&&cle!==essaye&&!calme()){const c=$('joueur');void c.offsetWidth;c.classList.add('change')} essaye=cle;
 }
 // Ce qu'on peut faire avec l'article essayé.
 function action(o){
   const b=$('e-action'); b.disabled=false; b.className=''; delete b.dataset.sur;
   $('essayage').hidden=!o; if(!o)return;
-  $('e-av').innerHTML=$('j-av').innerHTML; $('e-nom').textContent=o.nom;
+  $('e-av').innerHTML=PERSO.includes(o.type)?persoSVG(E.avatar,{...E.perso,[o.type]:o.valeur}):$('j-av').lastElementChild.outerHTML; $('e-nom').textContent=o.nom;
   const info=t=>$('e-info').textContent=t;
   if(o.type!=='recharge'&&aMoi(o)){
     if(o.type==='pack'){info('Tout le pack est à toi.');b.textContent='Obtenu';b.disabled=true}
     else if(porte(o)){info('Tu le portes.');b.textContent=o.type==='avatar'?'Porté':'Retirer';b.disabled=o.type==='avatar';b.onclick=()=>agir('equiper',{p_objet:o.id,p_retirer:true})}
     else{info('Dans ta collection.');b.textContent='Porter';b.className='plein';b.onclick=()=>agir('equiper',{p_objet:o.id})}
-  }else if(o.cents===-1){info('Seulement dans le Pack Fondateur.');b.textContent='Voir le pack';b.onclick=()=>{rayon='pack';essai=E.boutique.find(x=>x.type==='pack'&&x.valeur.split(',').includes(o.id));neuf=true;dessiner()}}
+  }else if(o.cents===-2){info(A_GAGNER[o.id]||'À gagner en jouant.');b.textContent='À gagner';b.disabled=true}
+  else if(o.cents===-1){info('Seulement dans le Pack Fondateur.');b.textContent='Voir le pack';b.onclick=()=>{rayon='pack';essai=E.boutique.find(x=>x.type==='pack'&&x.valeur.split(',').includes(o.id));neuf=true;dessiner()}}
   else if(o.cents>0){info(o.type==='pack'?'Les '+o.valeur.split(',').length+' objets, pour toujours.':'Payé par carte, une seule fois.');b.textContent=euros(o.cents);b.className='plein';b.onclick=()=>payer(o)}
   else if(E.niveau<o.niveau){info(o.prix?`Se débloque au niveau ${o.niveau}.`:`Offert au niveau ${o.niveau}.`);b.textContent='Niveau '+o.niveau;b.disabled=true}
   else{
@@ -61,6 +62,7 @@ const trouve=i=>E.boutique.find(o=>o.id===i);
 const prix=o=>{const p=el('span','prix');
   if(o.type!=='recharge'&&aMoi(o)){p.innerHTML=ICONES.coche;p.append(porte(o)?'Porté':'À toi')}
   else if(o.cents===-1)p.textContent='En pack';
+  else if(o.cents===-2)p.textContent='À gagner';
   else if(o.cents>0)p.textContent=euros(o.cents);
   else if(E.niveau<o.niveau)p.textContent='Niveau '+o.niveau;
   else{p.innerHTML=ICONES.jeton;p.append(nombre(o.prix))}
@@ -98,7 +100,7 @@ async function montrer(){
   const e=api&&(await api.rpc('mon_etat')).data;
   if(!e){$('contenu').hidden=true;$('etat').innerHTML='Connecte-toi et choisis un pseudo dans <a href="compte.html">Compte</a> pour ouvrir ta boutique.';return}
   E=e; $('contenu').hidden=false;
-  $('etat').textContent=retour==='ok'?'Merci ! Ton achat arrive dans ta collection (quelques secondes).':retour==='annule'?'Paiement annulé, rien n’a été débité.':'Touche un article pour l’essayer sur ta carte.';
+  $('etat').textContent=retour==='ok'?'Merci ! Ton achat arrive dans ta collection (quelques secondes).':retour==='annule'?'Paiement annulé, rien n’a été débité.':'Touche un article pour l’essayer sur ton personnage.';
   if(essai) essai=E.boutique.find(o=>o.id===essai.id);
   dessiner();
 }

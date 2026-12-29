@@ -4,20 +4,23 @@
 <link rel="stylesheet" href="style.css"></head><body>
 <header class="haut"><div><a class="logo" href="index.html" data-logo aria-label="Playzo, accueil"></a><nav><a href="index.html" data-ic="jeux">Jeux</a><a href="defis.html" data-ic="cible">Défis</a><a href="boutique.html" data-ic="sac">Boutique</a><a href="classements.html" data-ic="coupe">Classements</a><a href="compte.html" data-ic="compte" aria-current=page>Profil</a></nav><div class="bourse" id="bourse"></div></div></header>
 <main class="etroit"><h1>Profil</h1><p class="sous" id="etat">Chargement…</p><section class="carte connexion" id="connexion" hidden><h2 data-ic="compte">Se connecter</h2><p class="note" id="c-note"></p><div class="fournisseurs" id="fournisseurs"></div><p class="ou" id="c-ou">ou avec ton e-mail</p>
-<form id="f-mail"><label>Ton adresse e-mail<input id="mail" type="email" autocomplete="email" required></label><button class="plein">Recevoir mon lien de connexion</button></form></section>
+<form id="f-mail"><label>Ton adresse e-mail<input id="mail" type="email" autocomplete="email" required></label><button class="plein" id="b-mail">Recevoir mon lien de connexion</button></form></section>
 <div id="profil" hidden>
-<section class="joueur" id="joueur"><span id="j-av"></span><div><strong id="j-nom"></strong><span id="j-titre"></span><small id="j-niveau"></small></div><a class="bouton" href="boutique.html">Changer de look</a><div class="xp"><div class="jauge"><i id="j-xp"></i></div><small id="j-reste"></small></div></section>
+<section class="joueur garde-robe" id="joueur"><span id="j-av"></span><div><strong id="j-nom"></strong><span id="j-titre"></span><small id="j-niveau"></small></div><a class="bouton" href="boutique.html?r=chapeau">Habiller mon personnage</a><div class="xp"><div class="jauge"><i id="j-xp"></i></div><small id="j-reste"></small></div></section>
 <dl class="chiffres" id="chiffres"></dl>
+<section class="carte"><h2>Prochaines récompenses</h2><p class="note" id="rang"></p><div class="chemin" id="chemin"></div></section>
 <section class="carte"><div class="ligne"><h2 data-ic="coupe">Trophées</h2><span class="note" id="t-compte"></span></div><ul class="trophees" id="trophees"></ul></section>
 <section class="carte"><h2>Tes records</h2><div id="records"></div></section></div>
+<section class="carte"><div class="ligne"><h2>Ton carnet de tampons</h2><span class="note" id="ca-compte"></span></div><p class="note">Joue une minute à un jeu pour gagner son tampon.</p><div class="carnet" id="carnet"></div></section>
+<section class="carte"><h2>Récompenses du carnet et de la série</h2><p class="note" id="pa-info"></p><ul class="paliers" id="paliers"></ul></section>
 <section class="carte" id="installer" hidden><h2>Playzo sur ton écran d’accueil</h2><p class="note" id="i-info">Une icône, plein écran, comme une application.</p><button class="plein" id="i-bouton">Installer</button></section>
 <form class="carte" id="f-code" hidden><p>Ouvre le lien reçu par e-mail. Si le message contient un code à 6 chiffres, tu peux aussi le saisir ici.</p><input id="code" inputmode="numeric" autocomplete="one-time-code" required><button class="plein">Valider le code</button></form>
 <form class="carte" id="f-pseudo" hidden><label>Ton pseudo (visible dans les classements, 3 à 20 caractères)<input id="pseudo" minlength="3" maxlength="20" required></label><button class="plein">Enregistrer</button></form>
 <div id="actions" hidden><button id="sortir">Se déconnecter</button> <button id="effacer">Supprimer mon compte</button></div>
-<p class="note" style="margin-top:24px">Playzo garde ton e-mail (pour te connecter), ton pseudo, tes records et ton temps de jeu. Avec Google, Discord ou Apple, le service peut aussi transmettre ton nom et ta photo : ils sont gardés avec ton compte, sans être affichés. Seuls le pseudo, les records et le temps de jeu sont visibles des autres.</p></main>
+<p class="note" style="margin-top:24px">Playzo garde ton e-mail (pour te connecter), ton pseudo, tes records et ton temps de jeu. Avec Google, Discord ou Apple, le service peut aussi transmettre ton nom et ta photo : ils sont gardés avec ton compte, sans être affichés. Seuls le pseudo, le personnage, les records et le temps de jeu sont visibles des autres.</p></main>
 <footer class="pied"><span data-logo></span><p>Des petits jeux faits maison.</p><a href="conditions.html">Conditions et confidentialité</a></footer>
 <nav class="onglets" aria-label="Navigation"><a href="index.html" data-ic="jeux">Jeux</a><a href="defis.html" data-ic="cible">Défis</a><a href="boutique.html" data-ic="sac">Boutique</a><a href="classements.html" data-ic="coupe">Classements</a><a href="compte.html" data-ic="compte" aria-current=page>Profil</a></nav>
-<script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="catalogue.js"></script><script src="jeux.js"></script><script src="essai.js"></script><script src="marque.js"></script><script src="commun.js"></script>
+<script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="catalogue.js"></script><script src="jeux.js"></script><script src="fiches.js"></script><script src="essai.js"></script><script src="marque.js"></script><script src="commun.js"></script>
 <script>
 (()=>{
 
@@ -27,12 +30,39 @@ const TROPHEES=(e,s)=>[
   ['Premier pas','Joue ta première partie','1','#ffc62b',s.jeux,1],['Curieux','Essaie 5 jeux','5','#17a673',s.jeux,5],['Tour complet','Essaie tous les jeux',''+Object.keys(JEUX).length,'#8566f2',s.jeux,Object.keys(JEUX).length],
   ['Échauffé','Joue une heure en tout','1h','#3f8cff',Math.floor(s.secondes/60),60],['Marathon','Joue 10 heures en tout','10h','#f0533a',Math.floor(s.secondes/60),600],['Habitué','Joue 7 jours différents','7j','#ff8fc4',s.jours,7],
   ['Niveau 5','Atteins le niveau 5','N5','#17a673',e.niveau,5],['Niveau 10','Atteins le niveau 10','N10','#8566f2',e.niveau,10],['Chasseur de records','Un record dans 5 jeux','×5','#ffc62b',Object.keys(s.records).length,5]];
+function carnet(){
+  const t=tampons(), ids=Object.keys(JEUX); $('ca-compte').textContent=t.length+' sur '+ids.length;
+  $('carnet').replaceChildren(...ids.map(k=>{const a=el('a',t.includes(k)?'tampon pris':'tampon'), img=el('img'); a.href='jeu.html?j='+k; a.title=JEUX[k].nom; a.setAttribute('aria-label',JEUX[k].nom+(t.includes(k)?', tamponné':', à découvrir')); img.src=typeof IMG!=='undefined'?IMG[k]:`img/${k}.webp`; img.alt=''; img.loading='lazy'; a.append(img); return a}));
+}
+carnet();
+// [clé, objet montré, ce qu'il faut, but, est-ce la série ?, ce qu'on gagne]
+const PALIERS=[['tampons10','k_escargot','10 tampons',10,0,'Escargot voyageur'],['tampons20','v_cape','20 tampons',20,0,'Cape de héros'],['tampons37','h_explorateur','Carnet complet',Object.keys(JEUX).length,0,'Chapeau d’explorateur'],
+  ['serie3',null,'Série de 3 jours',3,1,'150 jetons'],['serie7','k_fantome','Série de 7 jours',7,1,'Fantôme timide'],['serie30','o_trophee','Série de 30 jours',30,1,'Grand trophée']];
+let cn=null;
+function paliers(){
+  $('pa-info').textContent=cn?'Ton carnet et ta série sont gardés sur ton compte.':'Avec un compte, ils sont gardés partout et tu peux prendre les récompenses.';
+  const serie=cn?cn.meilleure:parcours().serie, n=tampons().length;
+  $('paliers').replaceChildren(...PALIERS.map(([cle,obj,quoi,but,s,gain])=>{
+    const fait=Math.min(but,s?serie:n), pris=cn?.pris.includes(cle), li=el('li',pris?'pris':''), v=el('span','apercu'), d=el('div'), o=obj&&CATALOGUE.find(x=>x.id===obj);
+    if(o)v.innerHTML=vignette(o); else v.innerHTML=ICONES.jeton;
+    const j=el('div','jauge'), i=el('i'); i.style.width=100*fait/but+'%'; j.append(i);
+    d.append(el('b','',gain),el('small','',`${quoi} (${fait}/${but})`),j); li.append(v,d);
+    if(pris){const c=el('span','ok'); c.innerHTML=ICONES.coche; c.append('À toi'); li.append(c)}
+    else if(cn&&fait>=but){const b=el('button','plein','Prendre'); b.type='button'; b.onclick=async()=>{b.disabled=true; const {error}=await sb.rpc('reclamer_palier',{p_cle:cle});
+      if(error){fete('Impossible',[error.message+'.'],'salut');b.disabled=false;return} fete('C’est à toi',[gain],'coupe'); cn.pris.push(cle); paliers(); bourse()}; li.append(b)}
+    return li}));
+}
+paliers();
+(async()=>{try{if(await synchroniser()&&(await moi()).pseudo){cn=await synchroCarnet(); carnet(); paliers()}}catch(e){}})();
 async function profil(){
   const e=api&&(await api.rpc('mon_etat')).data, s=e&&(await api.rpc('mes_stats')).data;
   $('profil').hidden=!s; if(!s)return;
-  $('joueur').className='joueur fond-'+(e.fond||'bleu'); $('j-av').innerHTML=avatarSVG(e.avatar,e.cadre);
+  $('joueur').className='joueur garde-robe fond-'+(e.fond||'bleu'); $('j-av').innerHTML=persoSVG(e.avatar,e.perso)+avatarSVG(e.avatar,e.cadre);
+  $('rang').textContent=`Tu es ${rangDe(e.niveau)}, niveau ${e.niveau}. Chaque niveau rapporte 100 jetons.`;
+  const suivants=e.boutique.filter(o=>!o.prix&&!o.cents&&o.niveau>e.niveau).sort((a,b)=>a.niveau-b.niveau).slice(0,8);
+  $('chemin').replaceChildren(...suivants.map(o=>{const c=el('div'),v=el('span','apercu');v.innerHTML=vignette(o);c.append(v,el('b','',o.nom),el('small','','Niveau '+o.niveau));return c}));
   $('j-nom').textContent=e.pseudo; $('j-nom').style.color=e.couleur||''; $('j-nom').classList.toggle('colore',!!e.couleur);
-  $('j-titre').textContent=e.titre||''; $('j-niveau').textContent=`Niveau ${e.niveau}`;
+  $('j-titre').textContent=e.titre||''; $('j-niveau').textContent=`Niveau ${e.niveau}, ${rangDe(e.niveau)}`;
   const bas=100*(e.niveau-1)**2, haut=100*e.niveau**2; $('j-xp').style.width=100*(e.xp-bas)/(haut-bas)+'%'; $('j-reste').textContent=`${nombre(haut-e.xp)} XP avant le niveau ${e.niveau+1}`;
   $('chiffres').replaceChildren(...[['Temps de jeu',duree(s.secondes)],['Jeux essayés',s.jeux],['Jours joués',s.jours],['Série de cadeaux',e.serie]].map(([n,v])=>{const d=el('div');d.append(el('dt','',n),el('dd','',v));return d}));
   const t=TROPHEES(e,s);
@@ -52,6 +82,8 @@ function installation(){
 }
 document.addEventListener('installable',installation); installation();
 // Les services proposés : ceux activés dans Supabase apparaissent tout seuls.
+const LOGOS={"google": "<svg class=\"marque\" viewBox=\"0 0 256 262\" aria-hidden=\"true\"><path fill=\"#4285f4\" d=\"M255.878 133.451c0-10.734-.871-18.567-2.756-26.69H130.55v48.448h71.947c-1.45 12.04-9.283 30.172-26.69 42.356l-.244 1.622l38.755 30.023l2.685.268c24.659-22.774 38.875-56.282 38.875-96.027\"/><path fill=\"#34a853\" d=\"M130.55 261.1c35.248 0 64.839-11.605 86.453-31.622l-41.196-31.913c-11.024 7.688-25.82 13.055-45.257 13.055c-34.523 0-63.824-22.773-74.269-54.25l-1.531.13l-40.298 31.187l-.527 1.465C35.393 231.798 79.49 261.1 130.55 261.1\"/><path fill=\"#fbbc05\" d=\"M56.281 156.37c-2.756-8.123-4.351-16.827-4.351-25.82c0-8.994 1.595-17.697 4.206-25.82l-.073-1.73L15.26 71.312l-1.335.635C5.077 89.644 0 109.517 0 130.55s5.077 40.905 13.925 58.602z\"/><path fill=\"#eb4335\" d=\"M130.55 50.479c24.514 0 41.05 10.589 50.479 19.438l36.844-35.974C195.245 12.91 165.798 0 130.55 0C79.49 0 35.393 29.301 13.925 71.947l42.211 32.783c10.59-31.477 39.891-54.251 74.414-54.251\"/></svg>", "discord": "<svg class=\"marque\" viewBox=\"0 0 256 199\" aria-hidden=\"true\"><path fill=\"#fff\" d=\"M216.856 16.597A208.5 208.5 0 0 0 164.042 0c-2.275 4.113-4.933 9.645-6.766 14.046q-29.538-4.442-58.533 0c-1.832-4.4-4.55-9.933-6.846-14.046a207.8 207.8 0 0 0-52.855 16.638C5.618 67.147-3.443 116.4 1.087 164.956c22.169 16.555 43.653 26.612 64.775 33.193A161 161 0 0 0 79.735 175.3a136.4 136.4 0 0 1-21.846-10.632a109 109 0 0 0 5.356-4.237c42.122 19.702 87.89 19.702 129.51 0a132 132 0 0 0 5.355 4.237a136 136 0 0 1-21.886 10.653c4.006 8.02 8.638 15.67 13.873 22.848c21.142-6.58 42.646-16.637 64.815-33.213c5.316-56.288-9.08-105.09-38.056-148.36M85.474 135.095c-12.645 0-23.015-11.805-23.015-26.18s10.149-26.2 23.015-26.2s23.236 11.804 23.015 26.2c.02 14.375-10.148 26.18-23.015 26.18m85.051 0c-12.645 0-23.014-11.805-23.014-26.18s10.148-26.2 23.014-26.2c12.867 0 23.236 11.804 23.015 26.2c0 14.375-10.148 26.18-23.015 26.18\"/></svg>", "apple": "<svg class=\"marque\" viewBox=\"0 0 256 315\" aria-hidden=\"true\"><g fill=\"#fff\"><path d=\"M213.803 167.03c.442 47.58 41.74 63.413 42.197 63.615c-.35 1.116-6.599 22.563-21.757 44.716c-13.104 19.153-26.705 38.235-48.13 38.63c-21.05.388-27.82-12.483-51.888-12.483c-24.061 0-31.582 12.088-51.51 12.871c-20.68.783-36.428-20.71-49.64-39.793c-27-39.033-47.633-110.3-19.928-158.406c13.763-23.89 38.36-39.017 65.056-39.405c20.307-.387 39.475 13.662 51.889 13.662c12.406 0 35.699-16.895 60.186-14.414c10.25.427 39.026 4.14 57.503 31.186c-1.49.923-34.335 20.044-33.978 59.822M174.24 50.199c10.98-13.29 18.369-31.79 16.353-50.199c-15.826.636-34.962 10.546-46.314 23.828c-10.173 11.763-19.082 30.589-16.678 48.633c17.64 1.365 35.66-8.964 46.64-22.262\"/></g></svg>", "email": "<svg class=\"marque\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"3\"/><path d=\"M4 7l8 6 8-6\"/></svg>"};
+$('b-mail').insertAdjacentHTML('afterbegin',LOGOS.email);
 const SERVICES={google:'Google',apple:'Apple',discord:'Discord',facebook:'Facebook',twitch:'Twitch',github:'GitHub',azure:'Microsoft'};
 async function services(){
   if(!sb)return {google:true,apple:true,discord:true,email:true};
@@ -60,7 +92,7 @@ async function services(){
 }
 async function connexion(){
   const actifs=await services();
-  $('fournisseurs').replaceChildren(...Object.entries(SERVICES).filter(([k])=>actifs[k]).map(([k,nom])=>{const b=el('button','service s-'+k,'Continuer avec '+nom); b.type='button'; b.disabled=!sb;
+  $('fournisseurs').replaceChildren(...Object.entries(SERVICES).filter(([k])=>actifs[k]).map(([k,nom])=>{const b=el('button','service s-'+k,'Continuer avec '+nom); b.type='button'; b.disabled=!sb; if(LOGOS[k])b.insertAdjacentHTML('afterbegin',LOGOS[k]);
     b.onclick=async()=>{etat('Ouverture de '+nom+'…');
       const {error}=await sb.auth.signInWithOAuth({provider:k,options:{redirectTo:new URL('compte.html',location.href).href,...(k==='azure'?{scopes:'email'}:{})}});
       if(error)etat('La connexion avec '+nom+' n’a pas pu démarrer.')};
@@ -90,7 +122,7 @@ $('f-mail').onsubmit=async e=>{e.preventDefault();adresse=$('mail').value.trim()
   $('connexion').hidden=true;$('f-code').hidden=false;etat('E-mail envoyé à '+adresse+'.')};
 $('f-code').onsubmit=async e=>{e.preventDefault();const {error}=await sb.auth.verifyOtp({email:adresse,token:$('code').value.trim(),type:'email'});if(error)etat('Code incorrect ou expiré.');else montrer()};
 $('f-pseudo').onsubmit=async e=>{e.preventDefault();const {error}=await sb.rpc('choisir_pseudo',{p:$('pseudo').value});
-  if(error){etat(error.code==='23505'?'Ce pseudo est déjà pris.':'Pseudo refusé : lettres, chiffres, espaces, . _ - uniquement.');return}montrer()};
+  if(error){etat(error.code==='23505'?'Ce pseudo est déjà pris.':error.code==='P0001'?'Ce pseudo n’est pas autorisé. Choisis-en un autre.':'Pseudo refusé : lettres, chiffres, espaces, . _ - uniquement.');return}montrer()};
 $('sortir').onclick=async()=>{await sb.auth.signOut();montrer()};
 $('effacer').onclick=async()=>{if(!confirm('Supprimer définitivement ton compte, tes records et tes achats ?'))return;const {error}=await sb.rpc('supprimer_mon_compte');if(error){etat('La suppression a échoué.');return}await sb.auth.signOut({scope:'local'});montrer()};
 montrer();

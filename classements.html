@@ -7,17 +7,21 @@
 <div class="selecteur"><button type="button" id="general">Général</button><button type="button" id="ouvrir" aria-haspopup="dialog"><img id="o-img" alt="" hidden><span id="o-nom">Choisir un jeu</span></button></div>
 <div class="mes-jeux" id="mes-jeux" hidden><p class="note">Tes jeux</p><div class="puces" id="raccourcis"></div></div>
 <dialog id="catalogue-jeux" aria-labelledby="d-titre"><div class="d-tete"><h2 id="d-titre">Choisir un jeu</h2><button type="button" id="d-fermer">Fermer</button></div><input class="chercher" id="d-chercher" type="search" placeholder="Chercher un jeu" aria-label="Chercher un jeu" autocomplete="off"><div id="d-rayons"></div><p class="vide" id="d-aucun" hidden>Aucun jeu ne porte ce nom.</p></dialog>
+<div class="puces" id="portee"><button type="button" data-a="" aria-pressed="true">Tout le monde</button><button type="button" data-a="1" aria-pressed="false">Mes amis</button></div>
+<section class="carte amis" id="amis" hidden><h2>Mes amis</h2><form id="f-ami"><input id="a-pseudo" maxlength="20" placeholder="Pseudo de ton ami" aria-label="Pseudo de ton ami" autocomplete="off" required><button class="plein">Ajouter</button></form><p class="note" id="a-info" role="status"></p><div class="bande" id="a-liste"></div><button type="button" id="a-inviter" hidden>Envoyer mon lien d’ami</button></section>
 <div class="puces" id="periode"><button data-j="7" aria-pressed="true">7 derniers jours</button><button data-j="" aria-pressed="false">Depuis toujours</button></div>
 <p class="alerte" id="autre-compte" hidden>Les records gardés sur cet appareil sont liés à un autre compte : ils ne sont pas envoyés sur celui-ci.</p>
-<section class="carte"><h2 id="titre"></h2><p class="note" id="legende"></p><div id="liste"></div></section></main>
+<section class="carte"><h2 id="titre"></h2><p class="note" id="legende"></p><div id="liste"></div></section>
+<details class="signaler" id="signaler" hidden><summary>Signaler un pseudo</summary><form id="f-signal"><input id="s-pseudo" maxlength="20" placeholder="Le pseudo à signaler" aria-label="Le pseudo à signaler" autocomplete="off" required><button>Signaler</button></form><p class="note" id="s-info" role="status"></p></details></main>
 <footer class="pied"><span data-logo></span><p>Des petits jeux faits maison.</p><a href="conditions.html">Conditions et confidentialité</a></footer>
 <nav class="onglets" aria-label="Navigation"><a href="index.html" data-ic="jeux">Jeux</a><a href="defis.html" data-ic="cible">Défis</a><a href="boutique.html" data-ic="sac">Boutique</a><a href="classements.html" data-ic="coupe" aria-current=page>Classements</a><a href="compte.html" data-ic="compte">Profil</a></nav>
-<script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="catalogue.js"></script><script src="jeux.js"></script><script src="essai.js"></script><script src="marque.js"></script><script src="commun.js"></script>
+<script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="catalogue.js"></script><script src="jeux.js"></script><script src="fiches.js"></script><script src="essai.js"></script><script src="marque.js"></script><script src="commun.js"></script>
 <script>
 (()=>{
 
 const $=i=>document.getElementById(i), periode=$('periode'), liste=$('liste'), dialogue=$('catalogue-jeux');
-let jeu=new URLSearchParams(location.search).get('j'), jours=7, tour=0, mes={};
+let jeu=new URLSearchParams(location.search).get('j'), jours=7, tour=0, mes={}, entreAmis=false, pseudo=null;
+const invitation=new URLSearchParams(location.search).get('ami');
 if(!Object.hasOwn(JEUX,jeu)) jeu='';
 const RAYONS={arcade:'Arcade et adresse',course:'Courses et sauts',puzzle:'Casse-têtes',cartes:'Cartes',societe:'Société et plateau'};
 const plat=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -55,19 +59,44 @@ async function montrer(){
   $('legende').textContent=j?'Record en '+j.unite:'Temps passé à jouer, tous jeux confondus';
   if(!api){liste.replaceChildren(el('p','vide','Connexion impossible. Réessaie dans un instant.'));return}
   liste.replaceChildren(el('p','vide','Chargement…'));
-  const {data,error}=j?await api.rpc('classement_jeu',{p_jeu:jeu}):await api.rpc('classement_general',{p_jours:jours});
+  if(entreAmis&&!pseudo){liste.replaceChildren(el('p','vide','Connecte-toi et choisis un pseudo dans Profil pour ajouter des amis.'));return}
+  const suite=entreAmis?'_amis':'';
+  const {data,error}=j?await api.rpc('classement_jeu'+suite,{p_jeu:jeu}):await api.rpc('classement_general'+suite,{p_jours:jours});
   if(t!==tour)return;
   if(error){liste.replaceChildren(el('p','vide','Impossible de charger le classement. Réessaie dans un instant.'));return}
   liste.replaceChildren(j?podium(data,l=>nombre(l.score),null,(d,m)=>`Encore ${nombre(d.score-m.score+1)} pour passer ${d.pseudo}.`)
     :podium(data,l=>duree(l.secondes),l=>l.nb_jeux+(l.nb_jeux>1?' jeux':' jeu'),(d,m)=>`Encore ${duree(d.secondes-m.secondes+60)} de jeu pour passer ${d.pseudo}.`));
-  if(j){const a=el('a','bouton plein gros jouer-ici','Jouer à '+j.nom); a.href='jouer.html?j='+jeu; liste.append(a)}
+  if(j){const a=el('a','bouton plein gros jouer-ici','Jouer à '+j.nom); a.href='jouer.html?j='+jeu; const f=el('a','bouton jouer-ici','Règles et fiche'); f.href='jeu.html?j='+jeu; liste.append(a,f)}
 }
 // Envoie d'abord les records de l'appareil, puis affiche.
 async function actualiser(){
   try{ $('autre-compte').hidden=await synchroniser(); if(api){const s=await api.rpc('mes_stats'); mes=s.data?.records||{}} }catch(e){}
   raccourcis(); montrer();
 }
+async function amis(){
+  $('amis').hidden=!entreAmis||!pseudo; if($('amis').hidden)return;
+  $('a-inviter').hidden=false;
+  const {data,error}=await sb.rpc('mes_amis');
+  if(error){$('a-info').textContent='Les amis ne sont pas encore disponibles.';return}
+  $('a-liste').replaceChildren(...data.map(a=>{const d=el('div','ami'), f=el('span'), x=el('button','','Retirer'); f.innerHTML=persoSVG(a.avatar,a.perso); x.type='button'; x.setAttribute('aria-label','Retirer '+a.pseudo);
+    x.onclick=async()=>{await sb.rpc('retirer_ami',{p_pseudo:a.pseudo}); $('a-info').textContent=a.pseudo+' n’est plus dans tes amis.'; amis(); montrer()};
+    d.append(f,el('b','',a.pseudo),el('small','','Niveau '+a.niveau),x); return d}));
+  if(!data.length&&!$('a-info').textContent)$('a-info').textContent='Ajoute un pseudo, ou envoie ton lien à un ami.';
+}
+async function ajouter(nom){
+  const {data,error}=await sb.rpc('ajouter_ami',{p_pseudo:nom});
+  $('a-info').textContent=error?(error.code==='P0001'?error.message[0].toUpperCase()+error.message.slice(1)+'.':'Les amis ne sont pas encore disponibles.'):data+' fait partie de tes amis.';
+  if(!error)$('a-pseudo').value=''; await amis(); montrer();
+}
+function portee(oui){entreAmis=oui; $('portee').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',!!x.dataset.a===oui)); amis(); montrer()}
+$('portee').querySelectorAll('button').forEach(b=>b.onclick=()=>portee(!!b.dataset.a));
+$('f-ami').onsubmit=e=>{e.preventDefault(); ajouter($('a-pseudo').value)};
+$('f-signal').onsubmit=async e=>{e.preventDefault(); const {error}=await sb.rpc('signaler',{p_pseudo:$('s-pseudo').value});
+  $('s-info').textContent=error?(error.code==='P0001'?error.message[0].toUpperCase()+error.message.slice(1)+'.':'Le signalement n’est pas encore disponible.'):'Merci, c’est noté.'; if(!error)$('s-pseudo').value=''};
+$('a-inviter').onclick=async()=>{const u=new URL('classements.html?ami='+encodeURIComponent(pseudo),location.href).href;
+  try{if(navigator.share)await navigator.share({title:'Playzo',text:'Ajoute-moi sur Playzo',url:u});else{await navigator.clipboard.writeText(u);$('a-info').textContent='Lien copié.'}}catch(e){}};
 raccourcis(); montrer(); actualiser();
+moi().then(r=>{pseudo=r.pseudo; $('signaler').hidden=!(sb&&pseudo); if(!sb)$('portee').hidden=true; if(invitation&&sb){portee(true); if(!pseudo){$('a-info').textContent='';return} $('a-pseudo').value=invitation; $('a-info').textContent='Touche Ajouter pour devenir amis avec '+invitation+'.'}});
 addEventListener('pageshow',e=>{if(e.persisted)actualiser()});
 })();
 </script></body></html>

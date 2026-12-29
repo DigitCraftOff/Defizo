@@ -86,8 +86,70 @@ const ICONES = {
   retour:  I('<path d="M11 5l-7 7 7 7M5 12h15"/>'),
 };
 
+// Le personnage en entier : la tête (avatar) et ce qu'on lui met.
+const P = (d, f) => `<path d="${d}" fill="${f}" stroke="${ENCRE}" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round"/>`;
+const C_ = (x, y, r, f) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${ENCRE}" stroke-width="2.200"/>`;
+const TORSE = 'M36 57Q50 63 64 57L69 92Q50 98 31 92Z';
+const TENUES = {
+  base:    () => P(TORSE, '#2a3bd6'),
+  marin:   () => P(TORSE, '#fff') + trait('M35 68h30M34 76h32M33 84h34', '#2a3bd6', 3.500),
+  sweat:   () => P(TORSE, '#f0533a') + P('M40 80h20l2 9H38z', '#d63f27') + trait('M45 62v10M55 62v10', '#fff', 2) + C_(50, 73, 4.500, '#ffc62b'),
+  maillot: () => P(TORSE, '#17a673') + trait('M50 62v32', '#fff', 6) + `<text x="50" y="82" text-anchor="middle" font-family="Gabarito,sans-serif" font-weight="800" font-size="14" fill="${ENCRE}">10</text>`,
+  pyjama:  () => P(TORSE, '#4b3fa8') + etoile(41, 70, 4, '#ffe45c') + etoile(58, 80, 5, '#ffe45c') + etoile(43, 87, 3, '#fff'),
+  costume: () => P(TORSE, '#242a52') + P('M42 60l8 18 8-18-8 3z', '#fff') + P('M50 66l-3 4 3 14 3-14z', '#f0533a'),
+  armure:  () => P(TORSE, '#c3c9dd') + trait('M50 62v32M34 80q16 7 32 0', '#8b91ad', 2.500) + C_(50, 71, 5, '#ffc62b'),
+  cape:    () => P(TORSE, '#2a3bd6') + P('M50 66l7 6-7 9-7-9z', '#ffc62b'),
+};
+const CHAPEAUX = {
+  bonnet:    () => P('M28 26Q30 5 50 5t22 21z', '#17a673') + P('M27 23h46v8H27z', '#1fc089') + C_(50, 4, 5, '#fff'),
+  casquette: () => P('M30 24Q31 8 50 8t20 16z', '#2a3bd6') + P('M58 24q22-3 26 6-14 0-26-1z', '#1b279c') + C_(50, 8, 3, '#ffc62b'),
+  fete:      () => P('M37 20L51-7l14 27z', '#ff8fc4') + trait('M43 9l15 4M40 15l21 5', '#ffe45c', 3) + C_(51, -7, 4, '#ffc62b'),
+  casque:    () => trait('M27 36Q25 8 50 8t23 28', ENCRE, 6) + P('M20 30h10v18H20z', '#f0533a') + P('M70 30h10v18H70z', '#f0533a'),
+  pirate:    () => P('M20 24Q32 18 36 6q14-7 28 0 4 12 16 18-30 9-60 0z', '#242a52') + C_(50, 15, 4.500, '#fff') + trait('M43 22l14-6M57 22l-14-6', '#fff', 2),
+  magicien:  () => P('M32 22Q46 14 50-9q14 10 14 31z', '#6b48e0') + P('M22 23q28-9 56 0-28 9-56 0z', '#8566f2') + etoile(50, 5, 5, '#ffe45c') + etoile(57, 15, 3.500, '#ffe45c'),
+  couronnep: () => P('M37 19L34 3l10 7 6-11 6 11 10-7-3 16z', '#ffc62b') + C_(50, 13, 2.500, '#f0533a'),
+  champion:  () => P('M32 20L27-1l13 9L50-9l10 17 13-9-5 21z', '#f2b705') + P('M32 17h36v6H32z', '#ffe45c') + C_(50, 8, 3.500, '#f0533a') + C_(27, -1, 3, '#fff') + C_(73, -1, 3, '#fff') + C_(50, -9, 3, '#fff'),
+  explorateur: () => P('M33 22Q34 4 50 4t17 18z', '#c9a15f') + P('M19 23q31-10 62 0-31 9-62 0z', '#e0bd7e') + trait('M34 17q16-4 32 0', '#8a5d2a', 4),
+};
+const LUNETTES = {
+  rondes: () => `<g fill="#ffffff55" stroke="${ENCRE}" stroke-width="2.500"><circle cx="43" cy="33" r="7"/><circle cx="57" cy="33" r="7"/></g>`,
+  soleil: () => P('M33 29h16v5q-2 7-8 7t-8-7zM51 29h16v5q-2 7-8 7t-8-7z', '#242a52') + trait('M49 31h2M37 32l4-1', '#fff', 1.500),
+  coeur:  () => [43, 57].map(x => P(`M${x} 41c-12-8-7-17 0-11 7-6 12 3 0 11z`, '#ff6f8a')).join('') + trait('M48 32h4', ENCRE, 2.500),
+  pixel:  () => `<path d="M31 29h38v4h-4v4h-4v4h-8v-4h-2v-4h-2v4h-2v4h-8v-4h-4v-4h-4z" fill="${ENCRE}"/><path d="M37 33h4v4h-4zM55 33h4v4h-4z" fill="#fff"/>`,
+};
+const OBJETS = {
+  ballon:   () => C_(81, 90, 11, '#fff') + P('M81 84l6 4-2 7h-8l-2-7z', ENCRE),
+  glace:    () => P('M75 82l6 20 6-20z', '#e0a75a') + C_(81, 77, 8, '#ff8fc4') + C_(81, 68, 7, '#fff1c2') + C_(81, 61, 2.500, '#f0533a'),
+  manette:  () => P('M69 80q12-6 24 0 6 16-3 16l-5-6h-8l-5 6q-9 0-3-16z', '#6b48e0') + C_(86, 84, 2.200, '#ffc62b') + trait('M73 84h6M76 81v6', '#fff', 2),
+  baguette: () => trait('M76 92l13-28', ENCRE, 4) + etoile(90, 61, 10, '#ffc62b') + etoile(80, 56, 4, '#8566f2') + etoile(95, 76, 3.500, '#ff6f8a'),
+  epee:     () => P('M80 78l8-36 5 4-7 34z', '#8fd3ff') + trait('M74 77l16 7', ENCRE, 5) + trait('M80 82l-3 10', '#8a5d2a', 5),
+  fanion:   () => trait('M80 98V52', '#8a5d2a', 3.500) + P('M81 54l17 8-17 8z', '#f0533a') + etoile(87, 62, 3.500, '#fff'),
+  trophee:  () => P('M70 66h22v8q0 12-11 12t-11-12z', '#f2b705') + trait('M70 70q-8 0-4 8t9 5M92 70q8 0 4 8t-9 5', '#f2b705', 3) + P('M78 86h6v7h-6zM73 93h16v6H73z', '#ffe45c'),
+};
+const PETITS = {
+  chaton:    () => P('M7 108l1-11 8 6h4l8-6 1 11q2 14-11 14T7 108z', '#f98b2f') + C_(14, 109, 1.800, ENCRE) + C_(22, 109, 1.800, ENCRE) + trait('M16 115q2 2 4 0', ENCRE, 1.800),
+  poussin:   () => C_(18, 112, 11, '#ffe45c') + C_(14, 109, 1.800, ENCRE) + C_(22, 109, 1.800, ENCRE) + P('M15 114h6l-3 4z', '#f98b2f') + trait('M16 101q2-5 5-3', ENCRE, 2),
+  robot:     () => trait('M18 98v-7') + C_(18, 90, 3, '#f0533a') + P('M7 98h22v17H7z', '#9fc4ff') + C_(13, 105, 2.500, ENCRE) + C_(23, 105, 2.500, ENCRE) + P('M11 115h14v7H11z', '#6f93d8'),
+  dragonnet: () => P('M7 104l-5-12 12 6zM29 104l5-12-12 6z', '#ffc62b') + C_(18, 110, 12, '#35c46a') + C_(14, 107, 2, ENCRE) + C_(22, 107, 2, ENCRE) + trait('M13 115q5 4 10 0', ENCRE, 2),
+  fantome:   () => P('M6 122v-18q0-13 12-13t12 13v18l-6-5-6 5-6-5z', '#f4f6ff') + C_(14, 103, 2, ENCRE) + C_(22, 103, 2, ENCRE) + C_(18, 110, 2.500, '#ff8fa8'),
+  escargot:  () => P('M3 122q0-8 10-8h22q2 8-6 8z', '#a9e8bd') + C_(14, 108, 11, '#e0a75a') + trait('M14 108q5-2 3 3t-9 1 1-11 12 4', ENCRE, 2) + trait('M31 114l3-10M27 114l-2-9', ENCRE, 2) + C_(34, 103, 2.500, '#fff') + C_(25, 104, 2.500, '#fff'),
+};
+const VUES = { plein:'-2 -13 104 140', chapeau:'18 -13 64 70', lunettes:'24 12 52 48', tenue:'24 50 52 52', objet:'62 46 38 58', compagnon:'0 86 38 40' };
+function persoSVG(avatar, perso = {}, vue = 'plein') {
+  const de = (liste, cle) => Object.hasOwn(liste, cle || '') ? liste[cle]() : '';
+  const bras = d => trait(d, ENCRE, 6), main = (x, y) => C_(x, y, 5, '#fff'), pied = x => `<ellipse cx="${x}" cy="117" rx="9" ry="5" fill="#f0533a" stroke="${ENCRE}" stroke-width="2.500"/>`;
+  const dos = perso.tenue === 'cape' ? P('M38 59Q22 80 17 108q33 9 66 0-5-28-21-49z', '#f0533a') : '';
+  return `<svg class="perso" viewBox="${VUES[vue]}" aria-hidden="true">${dos}${bras('M42 92v23M58 92v23')}${pied(40)}${pied(60)}${bras('M36 66Q24 74 23 86M64 66q12 8 13 20')}` +
+    `${de(TENUES, perso.tenue) || TENUES.base()}${main(23, 88)}${main(77, 88)}<g transform="translate(18 4)">${(AVATARS[avatar] || AVATARS.zo)()}</g>` +
+    `${de(LUNETTES, perso.lunettes)}${de(CHAPEAUX, perso.chapeau)}${de(OBJETS, perso.objet)}${de(PETITS, perso.compagnon)}</svg>`;
+}
+const PERSO = ['chapeau','lunettes','tenue','objet','compagnon'];
+
 // La petite image d'un article de la boutique.
 function vignette(o) {
+  const seul = { objet:OBJETS, compagnon:PETITS }[o.type];   // ces deux-là se montrent sans le personnage
+  if (seul) return `<svg class="perso" viewBox="${o.type === 'objet' ? '63 47 36 56' : '-1 85 40 40'}" aria-hidden="true">${seul[o.valeur]?.() || ''}</svg>`;
+  if (PERSO.includes(o.type)) return persoSVG('zo', { [o.type]:o.valeur }, o.type);
   if (o.type === 'avatar') return avatarSVG(o.valeur);
   if (o.type === 'cadre') return avatarSVG('zo', o.valeur);
   if (o.type === 'fond') return `<i class="echantillon fond-${o.valeur}"></i>`;

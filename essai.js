@@ -2,7 +2,7 @@
 function creerEssai() {
   const CLE = 'playzo_essai';
   const jour = (d = 0) => new Date(Date.now() - d * 864e5).toLocaleDateString('en-CA', { timeZone:'Europe/Paris' });
-  const neuf = () => ({ xp:0, pieces:100, eclairs:50, maj:Date.now(), serie:0, cadeau:'', prises:[], avatar:'zo', couleur:null, titre:null, cadre:null, fond:null, possede:[], records:{}, activite:{} });
+  const neuf = () => ({ xp:0, pieces:100, eclairs:50, maj:Date.now(), serie:0, cadeau:'', prises:[], avatar:'zo', couleur:null, titre:null, cadre:null, fond:null, perso:{}, possede:[], records:{}, activite:{} });
   let e; try { e = Object.assign(neuf(), JSON.parse(localStorage.getItem(CLE))); } catch (x) { e = neuf(); }
   const garder = () => { try { localStorage.setItem(CLE, JSON.stringify(e)); } catch (x) {} };
   const niv = x => Math.floor(Math.sqrt(x / 100)) + 1;
@@ -28,7 +28,7 @@ function creerEssai() {
   const exige = (ok, m) => { if (!ok) throw new Error(m); };
   const profil = () => ({ pseudo:'Toi', avatar:e.avatar, couleur:e.couleur, titre:e.titre, cadre:e.cadre, niveau:niv(e.xp), moi:true, rang:1 });
   const f = {
-    mon_etat: () => ({ ...profil(), fond:e.fond, xp:e.xp, pieces:e.pieces, eclairs:eclairs(), serie: e.cadeau >= jour(1) ? e.serie : 0, cadeau_dispo:e.cadeau !== jour(), missions:missions(), jeu_du_jour:vedette(), possede:CATALOGUE.filter(possede).map(o => o.id), boutique:[...CATALOGUE].sort((a,b) => a.niveau - b.niveau || a.prix - b.prix) }),
+    mon_etat: () => ({ ...profil(), perso:e.perso, fond:e.fond, xp:e.xp, pieces:e.pieces, eclairs:eclairs(), serie: e.cadeau >= jour(1) ? e.serie : 0, cadeau_dispo:e.cadeau !== jour(), missions:missions(), jeu_du_jour:vedette(), possede:CATALOGUE.filter(possede).map(o => o.id), boutique:[...CATALOGUE].sort((a,b) => a.niveau - b.niveau || a.prix - b.prix) }),
     mes_stats: () => { const par = {}, jours = new Set(); let secondes = 0; for (const [k, v] of Object.entries(e.activite)) { const [d, g] = k.split('|'); par[g] = (par[g] || 0) + v.s; secondes += v.s; if (v.s >= 60) jours.add(d); }
       return { records:{ ...e.records }, secondes, jeux:Object.values(par).filter(s => s >= 60).length, jours:jours.size }; },
     enregistrer: ({ p_jeu, p_score = 0, p_secondes = 0 }) => {
@@ -49,7 +49,7 @@ function creerEssai() {
       return { ...donner(xp, jetons), coffre }; },
     acheter: ({ p_objet }) => { const o = CATALOGUE.find(x => x.id === p_objet); exige(o, 'objet inconnu'); exige(!o.cents, 'cet objet ne s’achète pas avec des jetons'); exige(niv(e.xp) >= o.niveau, 'niveau insuffisant'); exige(o.type === 'recharge' || !possede(o), 'déjà à toi'); exige(o.type !== 'pack' || o.valeur.split(',').some(i => !e.possede.includes(i)), 'déjà à toi'); exige(e.pieces >= o.prix, 'pas assez de jetons');
       if (o.type === 'recharge') { exige(eclairs() < 50, 'éclairs déjà au maximum'); e.eclairs = 50; e.maj = Date.now(); } else if (o.type === 'pack') e.possede.push(...o.valeur.split(',').filter(i => !e.possede.includes(i))); else e.possede.push(o.id); e.pieces -= o.prix; },
-    equiper: ({ p_objet, p_retirer }) => { const o = CATALOGUE.find(x => x.id === p_objet); exige(o && !['recharge','pack'].includes(o.type) && possede(o), 'objet non possédé'); e[o.type] = p_retirer && o.type !== 'avatar' ? null : o.valeur; },
+    equiper: ({ p_objet, p_retirer }) => { const o = CATALOGUE.find(x => x.id === p_objet); exige(o && !['recharge','pack'].includes(o.type) && possede(o), 'objet non possédé'); if (PERSO.includes(o.type)) { if (p_retirer) delete e.perso[o.type]; else e.perso[o.type] = o.valeur; } else e[o.type] = p_retirer && o.type !== 'avatar' ? null : o.valeur; },
     classement_jeu: ({ p_jeu }) => e.records[p_jeu] ? [{ ...profil(), score:e.records[p_jeu] }] : [],
     classement_general: ({ p_jours }) => { const min = p_jours ? jour(p_jours - 1) : ''; const l = Object.entries(e.activite).filter(([k, v]) => k.slice(0, 10) >= min && v.s); return l.length ? [{ ...profil(), secondes:l.reduce((t, [, v]) => t + v.s, 0), nb_jeux:new Set(l.map(([k]) => k.split('|')[1])).size }] : []; },
   };

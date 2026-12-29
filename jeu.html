@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fiche du jeu · Playzo</title><meta name="theme-color" content="#2a3bd6"><link rel="icon" href="icones/icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icones/180.png"><link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css"></head><body>
+<header class="haut"><div><a class="logo" href="index.html" data-logo aria-label="Playzo, accueil"></a><nav><a href="index.html" data-ic="jeux">Jeux</a><a href="defis.html" data-ic="cible">Défis</a><a href="boutique.html" data-ic="sac">Boutique</a><a href="classements.html" data-ic="coupe">Classements</a><a href="compte.html" data-ic="compte">Profil</a></nav><div class="bourse" id="bourse"></div></div></header>
+<main class="etroit"><article id="fiche"><figure class="affiche"><img id="f-img" alt=""></figure><div class="f-tete"><h1 id="f-nom"></h1><p class="sous" id="f-genre"></p><p id="f-desc"></p><p class="f-record" id="f-record" hidden></p><div class="f-actions"><a class="bouton plein gros" id="f-jouer" href="#">Jouer</a><button type="button" id="f-fav"></button><button type="button" id="f-defi" hidden>Défier un ami</button></div></div></article>
+<section class="carte"><h2>Comment jouer</h2><ul class="regles" id="f-regles"></ul></section>
+<section class="carte"><div class="tete"><h2>Les meilleurs</h2><a class="bouton" id="f-tout" href="classements.html">Tout le classement</a></div><p class="note" id="f-unite"></p><div id="f-top"></div></section>
+<section><h2>Dans le même genre</h2><div class="voisins" id="f-voisins"></div></section></main>
+<footer class="pied"><span data-logo></span><p>Des petits jeux faits maison.</p><a href="conditions.html">Conditions et confidentialité</a></footer>
+<nav class="onglets" aria-label="Navigation"><a href="index.html" data-ic="jeux">Jeux</a><a href="defis.html" data-ic="cible">Défis</a><a href="boutique.html" data-ic="sac">Boutique</a><a href="classements.html" data-ic="coupe">Classements</a><a href="compte.html" data-ic="compte">Profil</a></nav>
+<script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="catalogue.js"></script><script src="jeux.js"></script><script src="fiches.js"></script><script src="essai.js"></script><script src="marque.js"></script><script src="commun.js"></script>
+<script>
+(()=>{
+
+const $=i=>document.getElementById(i);
+const id=window.FICHE||new URLSearchParams(location.search).get('j');
+const src=n=>typeof IMG!=='undefined'?IMG[n]:`img/${n}.webp`;
+if(!Object.hasOwn(JEUX,id)) location.replace('index.html');
+else{
+  const j=JEUX[id], mien=j.lire(); document.title=j.nom+' · Playzo';
+  $('f-img').src=src(id+'-h'); if(j.paysage)$('f-img').style.objectFit='contain';
+  $('f-nom').textContent=j.nom; $('f-genre').textContent=j.genre; $('f-desc').textContent=j.desc; $('f-jouer').href='jouer.html?j='+id;
+  if(mien){$('f-record').hidden=false; $('f-record').textContent='Ton record : '+nombre(mien)+' ('+j.unite+')'; $('f-defi').hidden=false; $('f-defi').onclick=()=>defier(id,mien)}
+  const fav=()=>{try{return JSON.parse(localStorage.getItem('playzo_favoris'))||[]}catch(e){return []}};
+  const peindre=()=>{const oui=fav().includes(id); $('f-fav').setAttribute('aria-pressed',oui); $('f-fav').textContent=oui?'Dans tes favoris':'Ajouter aux favoris'};
+  $('f-fav').onclick=()=>{const l=fav(), oui=!l.includes(id); try{localStorage.setItem('playzo_favoris',JSON.stringify(oui?[...l,id]:l.filter(x=>x!==id)))}catch(e){} peindre(); if(oui)coeurs($('f-fav'))}; peindre();
+  $('f-regles').replaceChildren(...(FICHES[id]||[j.desc]).map(t=>el('li','',t)));
+  $('f-tout').href='classements.html?j='+id; $('f-unite').textContent='Record en '+j.unite;
+  const autres=Object.keys(JEUX).filter(k=>k!==id&&JEUX[k].fam===j.fam), d=jourParis()%autres.length;
+  $('f-voisins').replaceChildren(...[...autres.slice(d),...autres.slice(0,d)].slice(0,4).map(k=>{const a=el('a'), img=el('img'); a.href='jeu.html?j='+k; img.src=src(k); img.alt=''; a.append(img,el('b','',JEUX[k].nom)); return a}));
+  (async()=>{const r=api?await api.rpc('classement_jeu',{p_jeu:id}):{error:true};
+    $('f-top').replaceChildren(r.error?el('p','vide','Le classement n’est pas disponible pour le moment.'):tableau(r.data.slice(0,3),l=>nombre(l.score)))})();
+}
+})();
+</script></body></html>

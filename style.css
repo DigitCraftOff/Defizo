@@ -441,3 +441,61 @@ main{animation:remonte .35s ease-out}
 .tuiles .tuile{display:flex;flex-direction:column;justify-content:flex-start;gap:4px;padding:4px 4px 8px;box-shadow:none;border-color:var(--bord);font-size:13px;line-height:1.2;min-width:0;text-align:center}
 .tuile img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px}.tuile small{color:var(--doux);font-weight:500}
 .tuiles .tuile[aria-pressed=true]{border-color:var(--encre);background:var(--soleil)}.tuile[aria-pressed=true] small{color:var(--encre)}
+
+/* Parcours du jour */
+.parcours{background:var(--encre);color:#fff;border-radius:22px;padding:16px;margin-bottom:18px}
+.p-tete{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-bottom:12px}.p-tete h2{margin:0}.p-tete p{margin:0;opacity:.85}
+#p-jeux{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#p-jeux a{display:flex;flex-direction:column;gap:3px;color:var(--encre);background:var(--blanc);border-radius:14px;padding:6px 6px 10px;text-decoration:none;text-align:center;height:100%;position:relative;line-height:1.2}
+#p-jeux img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:10px}#p-jeux b{font-size:14px}#p-jeux small{font-size:12px;color:var(--doux)}
+#p-jeux .fait a{background:var(--soleil)}#p-jeux .fait small{color:var(--encre);font-weight:800}
+.parcours.fini{background:var(--menthe)}
+/* Flocons de fin d'année */
+.une{position:relative}.flocons{position:absolute;inset:0;overflow:hidden;pointer-events:none;container-type:size;z-index:2}
+.flocons i{position:absolute;top:-12px;width:var(--t);height:var(--t);border-radius:50%;background:#fff;opacity:.75;animation:neige linear infinite}
+@keyframes neige{to{transform:translate(30px,calc(100cqh + 20px))}}
+/* Lien vers la fiche sur chaque carte */
+.jeu .info{position:absolute;top:8px;left:8px;z-index:2;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--blanc);color:var(--encre);border:2px solid var(--encre);font-weight:800;text-decoration:none}
+/* Fiche d'un jeu */
+.affiche{margin:0 0 14px;border:3px solid var(--encre);border-radius:22px;overflow:hidden;background:var(--encre);aspect-ratio:4/3;max-height:52vh;width:100%}.affiche img{width:100%;height:100%;object-fit:cover;display:block}
+.f-tete{margin-bottom:18px}.f-tete h1{margin-bottom:2px}.f-record{font-weight:800;background:var(--soleil);border:2px solid var(--encre);border-radius:12px;padding:8px 14px;display:inline-block;margin:0 0 12px}
+.f-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.regles{margin:0;padding-left:20px;display:grid;gap:8px}
+.voisins{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.voisins a{display:flex;flex-direction:column;gap:6px;background:var(--blanc);border-radius:16px;padding:6px 6px 10px;color:var(--encre);text-decoration:none;text-align:center}.voisins img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px}
+/* Carnet de tampons */
+.carnet{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px}
+.tampon{display:block;aspect-ratio:1;border-radius:50%;padding:3px;border:2px dashed var(--bord)}.tampon img{width:100%;height:100%;border-radius:50%;object-fit:cover;filter:grayscale(1);opacity:.3}
+.tampon.pris{border:2px solid var(--encre);background:var(--soleil);rotate:-6deg}.tampon.pris:nth-child(even){rotate:5deg}.tampon.pris img{filter:none;opacity:1}
+#p-jeux img{max-height:150px}
+
+/* Personnage */
+.garde-robe #j-av{position:relative;width:128px;height:172px;flex:none;display:block;background:#eef0fb;border:2px solid var(--encre);border-radius:18px;padding:4px}
+.garde-robe #j-av .perso{display:block;width:100%;height:100%}
+.garde-robe #j-av .av{position:absolute;right:-12px;top:-10px;width:42px;height:42px;background:#fff;border-radius:50%;border:2px solid var(--encre)}
+.essayage .perso{width:100%;height:100%;display:block}.essayage #e-av{width:52px;height:68px;background:#eef0fb;border-radius:12px;padding:2px;overflow:hidden}
+.apercu .perso,.paliers .perso{width:100%;height:100%}
+.puces#onglets-b{flex-wrap:wrap}
+@media(max-width:520px){.garde-robe #j-av{width:96px;height:130px}.garde-robe{gap:12px}}
+/* Tournoi */
+.tournoi-tete{display:flex;gap:12px;align-items:center}.tournoi-tete img{width:86px;aspect-ratio:4/3;object-fit:cover;border-radius:12px;border:2px solid var(--encre)}
+.tournoi-tete div{margin-right:auto;min-width:0}.tournoi-tete h2{margin:0;font-size:19px}.tournoi-tete p{margin:0;font-weight:800}.tournoi-tete small,.roi small{display:block;color:var(--doux)}
+.recompense{background:#fff3cc;border:2px solid var(--encre);border-radius:14px;padding:10px 12px;margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}.recompense[hidden]{display:none}.recompense p{margin:0;font-weight:700}
+.roi{display:flex;gap:14px;align-items:center;justify-content:center;background:var(--fond);border-radius:16px;padding:12px;margin:10px 0}.roi[hidden]{display:none}.roi .perso{width:92px;height:124px;display:block}.roi b{display:block;font-size:22px}
+a.ban-tournoi{display:flex;gap:12px;align-items:center;background:var(--encre);color:#fff;border-radius:18px;padding:10px 14px 10px 10px;margin:12px 0;text-decoration:none}
+.ban-tournoi img{width:74px;aspect-ratio:4/3;object-fit:cover;border-radius:10px}.ban-tournoi b,.ban-tournoi small{display:block}.ban-tournoi small{color:#c3c7ee}
+/* Amis */
+#f-ami{display:flex;gap:8px}#f-ami input{flex:1;min-width:0}
+.bande{display:flex;gap:10px;overflow-x:auto;padding:4px 0 8px}.ami{flex:none;width:104px;display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--fond);border-radius:14px;padding:8px}
+.ami .perso{width:64px;height:86px;display:block}.ami b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ami small{color:var(--doux)}.ami button{font-size:13px;padding:3px 10px}
+/* Récompenses du carnet */
+.paliers{list-style:none;padding:0;margin:0;display:grid;gap:8px}.paliers li{display:flex;gap:12px;align-items:center;background:var(--fond);border-radius:14px;padding:8px 10px}
+.paliers li>div{flex:1;min-width:0}.paliers b,.paliers small{display:block}.paliers small{color:var(--doux)}.paliers .apercu{flex:none;width:52px;height:52px;margin:0}.paliers .apercu .ic{width:30px;height:30px}
+.paliers .jauge{height:8px;background:#fff;border-radius:6px;overflow:hidden;margin-top:4px}.paliers .jauge i{display:block;height:100%;background:var(--menthe)}
+.paliers .ok{display:flex;gap:4px;align-items:center;font-weight:800;color:var(--menthe)}.paliers .ok .ic{width:18px;height:18px}
+/* Logos de connexion */
+.fournisseurs .service,#b-mail{display:flex;align-items:center;justify-content:center;gap:10px}
+.marque{width:22px;height:22px;flex:none}#b-mail{width:100%}
+.service.s-google{background:#fff;color:var(--encre)}
+.service:disabled .marque{filter:grayscale(1) brightness(.5)}
+.signaler{margin:14px 4px}.signaler summary{cursor:pointer;color:var(--doux);font-weight:700}#f-signal{display:flex;gap:8px;margin-top:10px}#f-signal input{flex:1;min-width:0}

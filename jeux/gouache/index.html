@@ -516,7 +516,7 @@ function jouer(){audio();nouvelle();ecran('jeu');affiche='';majHud();majClasse()
 function terminer(titre,gagne){
   if(etat!=='jeu')return;
   majRecord();
-  const p=Math.floor(pic);
+  const p=Math.floor(pic);try{parent.playzoPartie&&parent.playzoPartie(p)}catch(e){}
   $('#fintitre').textContent=titre;$('#finpct').textContent=p+' %';
   const m=Math.floor(temps/60),sec=String(Math.floor(temps%60)).padStart(2,'0');
   $('#finrec').textContent=(p>record0?'Nouveau record !':'Record : '+record+' %')+' · '+m+':'+sec+(coupes?' · '+coupes+(coupes>1?' adversaires coupés':' adversaire coupé'):'');

@@ -366,7 +366,7 @@ function accueil(){
   $('etTitre').hidden=!etoiles;$('etTitre').textContent=etoiles+(etoiles>1?' étoiles de mer ramassées':' étoile de mer ramassée');montrer('titre');
 }
 function finir(){
-  etat='fin';noter(null);const neuf=score>record;if(neuf){record=score;garder()}
+  etat='fin';noter(null);try{parent.playzoPartie&&parent.playzoPartie(score)}catch(e){}const neuf=score>record;if(neuf){record=score;garder()}
   $('finTitre').textContent=neuf&&score>0?'Nouveau record !':'Partie finie';
   $('finScore').textContent=score;
   $('finBilan').innerHTML=[['Château',niveau],['Blocs démolis',demolis],['Étoiles de mer',trouvees]].map(([t,n])=>'<div><b>'+n+'</b>'+t+'</div>').join('');$('recFin').textContent=record;montrer('fin');
@@ -934,7 +934,7 @@ $('bJouer').onclick=$('bRejouer').onclick=()=>{audio();commencer()};
 $('bSuite').onclick=()=>{audio();commencer(partie())};
 $('bPause').onclick=pause;
 $('bReprendre').onclick=()=>{etat='jeu';doigt=null;montrer(null)};
-$('bQuitter').onclick=()=>{if(score>record){record=score;garder()}accueil()};
+$('bQuitter').onclick=()=>{try{parent.playzoPartie&&parent.playzoPartie(score)}catch(e){}if(score>record){record=score;garder()}accueil()};
 $('bAccueil').onclick=accueil;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 

@@ -541,7 +541,7 @@ function chute(o){
   for(let i=0;i<14;i++)eclats.push({x:px,y:1.2,z:0,vx:(Math.random()-.5)*6,vy:3+Math.random()*5,vz:Math.random()*5,r:Math.random()*6});
 }
 function termine(){
-  const s=Math.floor(score),nouveau=s>record;
+  const s=Math.floor(score),nouveau=s>record;try{parent.playzoPartie&&parent.playzoPartie(s)}catch(e){}
   if(nouveau){record=s;ecrire(CLE,JSON.stringify({record}))}
   etat='fin';
   $('finTitre').textContent=nouveau?'Nouveau record !':'Patatras !';

@@ -3,14 +3,18 @@
 <title>Défis · Playzo</title><meta name="theme-color" content="#2a3bd6"><link rel="icon" href="icones/icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icones/180.png"><link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="style.css"></head><body>
 <header class="haut"><div><a class="logo" href="index.html" data-logo aria-label="Playzo, accueil"></a><nav><a href="index.html" data-ic="jeux">Jeux</a><a href="defis.html" data-ic="cible" aria-current=page>Défis</a><a href="boutique.html" data-ic="sac">Boutique</a><a href="classements.html" data-ic="coupe">Classements</a><a href="compte.html" data-ic="compte">Profil</a></nav><div class="bourse" id="bourse"></div></div></header>
-<main class="etroit"><div class="titre-zo"><div><h1>Défis</h1><p class="sous" id="etat">Chargement…</p></div><span id="zo"></span></div><div id="contenu" hidden>
+<main class="etroit"><div class="titre-zo"><div><h1>Défis</h1><p class="sous" id="etat">Chargement…</p></div><span id="zo"></span></div>
+<section class="carte tournoi" id="tournoi"><div class="tournoi-tete"><img id="to-img" alt=""><div><h2>Tournoi de la semaine</h2><p id="to-nom"></p><small id="to-reste"></small></div><a class="bouton plein" id="to-jouer" href="#">Jouer</a></div>
+<div class="recompense" id="to-prix" hidden><p id="to-resultat"></p><button type="button" class="plein" id="to-prendre">Prendre ma récompense</button></div>
+<p class="note">Ton meilleur score de la semaine compte, même sous ton record. 1er : 500 jetons, couronne et titre Champion. 2e et 3e : 350 et 250 jetons, et la couronne. Tous les joueurs : 80 jetons et le fanion.</p><div class="roi" id="to-roi" hidden></div><div id="to-liste"></div></section>
+<div id="contenu" hidden>
 <section class="carte"><div class="ligne"><h2 data-ic="cadeau">Cadeau du jour</h2><button class="plein" id="cadeau">Ouvrir</button></div><p class="note" id="serie"></p><ol class="semaine" id="piste"></ol></section>
 <section class="carte"><div class="ligne"><h2 data-ic="cible">Aujourd’hui</h2><span class="note" id="reste"></span></div><div id="m-jour"></div><p class="coffre" id="coffre"></p></section>
 <section class="carte"><h2 data-ic="coupe">Cette semaine</h2><div id="m-semaine"></div></section>
 <section class="carte"><h2>Offerts en montant de niveau</h2><p class="note" id="niveau"></p><div class="chemin" id="chemin"></div></section></div></main>
 <footer class="pied"><span data-logo></span><p>Des petits jeux faits maison.</p><a href="conditions.html">Conditions et confidentialité</a></footer>
 <nav class="onglets" aria-label="Navigation"><a href="index.html" data-ic="jeux">Jeux</a><a href="defis.html" data-ic="cible" aria-current=page>Défis</a><a href="boutique.html" data-ic="sac">Boutique</a><a href="classements.html" data-ic="coupe">Classements</a><a href="compte.html" data-ic="compte">Profil</a></nav>
-<script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="catalogue.js"></script><script src="jeux.js"></script><script src="essai.js"></script><script src="marque.js"></script><script src="commun.js"></script>
+<script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="catalogue.js"></script><script src="jeux.js"></script><script src="fiches.js"></script><script src="essai.js"></script><script src="marque.js"></script><script src="commun.js"></script>
 <script>
 (()=>{
 
@@ -53,6 +57,20 @@ async function agir(nom,args){
   await montrer(); await bourse(); occupe=false;
 }
 $('cadeau').onclick=()=>agir('ouvrir_cadeau');
-montrer();
+async function tournoi(){
+  const id=jeuDuTournoi(), j=JEUX[id], reste=7-(jourParis()+3)%7;
+  $('to-img').src=typeof IMG!=='undefined'?IMG[id]:`img/${id}.webp`; $('to-nom').textContent=j.nom; $('to-jouer').href='jouer.html?j='+id;
+  $('to-reste').textContent=reste>1?`Encore ${reste} jours, nouveau jeu lundi.`:'Dernier jour !';
+  const r=sb?await sb.rpc('mon_tournoi'):{error:true};
+  if(r.error||!r.data){$('to-liste').replaceChildren(el('p','vide',sb?'Le classement du tournoi n’est pas encore disponible.':'Le classement du tournoi s’affiche avec un compte en ligne.'));return}
+  const t=r.data, p=t.precedent;
+  $('to-prix').hidden=!p||p.reclame; if(p)$('to-resultat').textContent=`La semaine dernière, tu as fini ${p.rang===1?'1er':p.rang+'e'} à ${JEUX[p.jeu]?.nom||p.jeu}.`;
+  const roi=t.classement[0]; $('to-roi').hidden=!roi;
+  if(roi){const f=el('span'), d=el('div'); f.innerHTML=persoSVG(roi.avatar,roi.perso); d.append(el('small','','En tête cette semaine'),el('b','',roi.pseudo),el('small','',nombre(roi.score)+' '+j.unite)); $('to-roi').replaceChildren(f,d)}
+  $('to-liste').replaceChildren(tableau(t.classement,l=>nombre(l.score)));
+}
+$('to-prendre').onclick=async()=>{const b=$('to-prendre'); b.disabled=true; const {data,error}=await sb.rpc('reclamer_tournoi');
+  if(error)fete('Impossible',[error.message+'.'],'salut'); else{fete('Récompense du tournoi',[`+${data.jetons} jetons`,data.rang<=3?'La couronne de champion est à toi':'Le fanion est à toi'],'coupe'); await tournoi(); await montrer(); bourse()} b.disabled=false};
+montrer(); tournoi();
 })();
 </script></body></html>

@@ -7,6 +7,8 @@
 <main><div class="journee" id="journee" hidden>
 <a href="compte.html" id="j-moi"></a><a href="defis.html" data-ic="cadeau"><div><b>Cadeau du jour</b><small id="j-cadeau"></small></div></a><a href="defis.html" data-ic="cible"><div><b>Missions</b><small id="j-mission"></small></div></a></div>
 <a class="reprendre" id="reprendre" hidden><img alt=""><div><small>Reprendre</small><b></b><span></span></div><em class="bouton plein">Jouer</em></a>
+<section class="parcours" id="parcours" aria-labelledby="p-titre"><div class="p-tete"><h2 id="p-titre">Le parcours du jour</h2><p id="p-etat"></p></div><ol id="p-jeux"></ol></section>
+<a class="ban-tournoi" id="ban-tournoi" href="defis.html"><img id="bt-img" alt=""><span><b id="bt-nom"></b><small>Tournoi de la semaine : une couronne à gagner</small></span></a>
 <div class="familles" id="familles"></div>
 <div class="tete" id="liste"><h2 id="titre-liste">Tous les jeux</h2><div class="puces" id="filtres"></div></div>
 <div class="outils"><input class="chercher" id="chercher" type="search" placeholder="Chercher un jeu" aria-label="Chercher un jeu" autocomplete="off"><select id="tri" aria-label="Ranger les jeux"><option value="famille">Par famille</option><option value="az">De A à Z</option><option value="records">Mes records d’abord</option></select><button type="button" id="hasard">Au hasard</button></div>
@@ -16,7 +18,7 @@
 <section class="carte haut-du-tableau"><div class="tete"><h2>Les plus assidus cette semaine</h2><a class="bouton" href="classements.html">Tous les classements</a></div><div id="podium"></div></section></main>
 <footer class="pied"><span data-logo></span><p>Des petits jeux faits maison.</p><a href="conditions.html">Conditions et confidentialité</a></footer>
 <nav class="onglets" aria-label="Navigation"><a href="index.html" data-ic="jeux" aria-current=page>Jeux</a><a href="defis.html" data-ic="cible">Défis</a><a href="boutique.html" data-ic="sac">Boutique</a><a href="classements.html" data-ic="coupe">Classements</a><a href="compte.html" data-ic="compte">Profil</a></nav>
-<script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="catalogue.js"></script><script src="jeux.js"></script><script src="essai.js"></script><script src="marque.js"></script><script src="commun.js"></script>
+<script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="catalogue.js"></script><script src="jeux.js"></script><script src="fiches.js"></script><script src="essai.js"></script><script src="marque.js"></script><script src="commun.js"></script>
 <script>
 (()=>{
 
@@ -72,7 +74,8 @@ function carte(k){
   f.type='button'; f.dataset.fav=k; f.innerHTML=ICONES.coeur; f.setAttribute('aria-label','Favori : '+j.nom); f.setAttribute('aria-pressed',favoris.includes(k));
   f.onclick=()=>{const oui=!favoris.includes(k);favoris=oui?[...favoris,k]:favoris.filter(x=>x!==k);try{localStorage.setItem('playzo_favoris',JSON.stringify(favoris))}catch(e){}
     document.querySelectorAll(`[data-fav="${k}"]`).forEach(b=>b.setAttribute('aria-pressed',oui)); if(oui)coeurs(f); if(filtre==='fav')montrer()};
-  c.style.setProperty('--c',j.c); c.append(img,el('h3','',j.nom),el('p','',j.genre),a,f);
+  const info=el('a','info','?'); info.href='jeu.html?j='+k; info.setAttribute('aria-label','Règles et classement : '+j.nom);
+  c.style.setProperty('--c',j.c); c.append(img,el('h3','',j.nom),el('p','',j.genre),a,f,info);
   const record=j.lire(); if(record)c.append(el('span','record','Record '+nombre(record))); else if(j.nouveau)c.append(el('span','record neuf','Nouveau'));
   c.onpointermove=e=>{if(e.pointerType!=='mouse'||calme())return; const r=c.getBoundingClientRect(); c.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*12+'deg'); c.style.setProperty('--rx',(.5-(e.clientY-r.top)/r.height)*10+'deg')};
   c.onpointerleave=()=>{c.style.removeProperty('--rx');c.style.removeProperty('--ry')};
@@ -141,6 +144,19 @@ function reprendre(){
   r.href='jouer.html?j='+k; r.querySelector('img').src=src(k); r.querySelector('b').textContent=j.nom;
   r.querySelector('span').textContent=j.lire()?'Ton record : '+nombre(j.lire()):j.genre;
 }
+function leParcours(){
+  const p=parcours(), trois=jeuxDuParcours(), n=trois.filter(k=>p.faits.includes(k)).length;
+  $('p-etat').textContent=(n===3?'Terminé, reviens demain.':n?n+' sur 3. Encore un effort.':'Joue une minute à chacun.')+(p.serie?' Série : '+p.serie+(p.serie>1?' jours.':' jour.'):'');
+  $('p-jeux').replaceChildren(...trois.map(k=>{const li=el('li',p.faits.includes(k)?'fait':''), a=el('a'), img=el('img'); a.href='jouer.html?j='+k; img.src=src(k); img.alt=''; a.append(img,el('b','',JEUX[k].nom),el('small','',p.faits.includes(k)?'Fait':JEUX[k].genre)); li.append(a); return li}));
+  $('parcours').classList.toggle('fini',n===3);
+}
+// Fin d'année : quelques flocons sur la vitrine.
+function saison(){
+  const d=new Date(), m=d.getMonth(), q=d.getDate(); if(!((m===11&&q>=15)||(m===0&&q<=6))||calme())return;
+  const n=el('span','flocons'); n.setAttribute('aria-hidden','true');
+  for(let i=0;i<26;i++){const f=el('i'); f.style.cssText=`left:${(i*37)%100}%;--t:${5+i%5}px;animation-duration:${7+i%6}s;animation-delay:${-(i*1.3)%11}s`; n.append(f)}
+  une.append(n);
+}
 async function journee(){
   const e=api&&(await api.rpc('mon_etat')).data; $('journee').hidden=!e; if(!e)return;
   const bas=100*(e.niveau-1)**2, haut=100*e.niveau**2, m=$('j-moi');
@@ -155,6 +171,7 @@ async function assidus(){
   const r=api?await api.rpc('classement_general',{p_jours:7}):{error:true};
   $('podium').replaceChildren(r.error?el('p','vide','Le classement n’est pas disponible pour le moment.'):tableau(r.data.slice(0,3),l=>duree(l.secondes)));
 }
-aller_a(0); montrer(); entree($('familles').children); reprendre(); journee(); assidus(); accueillir();
+{const t=jeuDuTournoi(); $('bt-img').src=src(t); $('bt-nom').textContent=JEUX[t].nom;}
+aller_a(0); leParcours(); saison(); addEventListener('pageshow',e=>{if(e.persisted)leParcours()}); montrer(); entree($('familles').children); reprendre(); journee(); assidus(); accueillir();
 })();
 </script></body></html>

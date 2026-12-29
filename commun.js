@@ -25,12 +25,57 @@ async function synchroniser() {
     if (!localStorage.getItem('playzo_proprietaire')) localStorage.setItem('playzo_proprietaire', user.id);
     if (localStorage.getItem('playzo_proprietaire') !== user.id) return false;
   } catch (e) { return true; }
+  await synchroCarnet().catch(() => {});
   const { data, error } = await sb.rpc('mes_stats'); if (error || !data) return true;
   for (const id in JEUX) {
     const s = JEUX[id].lire();
     if (s > (data.records[id] || 0)) await sb.rpc('enregistrer', { p_jeu:id, p_score:s, p_secondes:0 });
   }
   return true;
+}
+// Parcours du jour : trois jeux, les mêmes pour tout le monde. Et le carnet : un tampon par jeu essayé une minute.
+// Le tournoi : un jeu par semaine, à partir du lundi (même liste que la base).
+const TOURNOI = ['enretard','coincoin','gouache','gloup','alambic','estran','sablefort','lacueillette'];
+const jeuDuTournoi = () => TOURNOI[Math.floor((jourParis() + 3) / 7) % TOURNOI.length];
+// Le rang qui accompagne le niveau.
+const RANGS = [[1,'Débutant'],[3,'Habitué'],[5,'Joueur confirmé'],[8,'As de la salle'],[10,'Expert'],[15,'Maître'],[20,'Légende']];
+const rangDe = n => RANGS.filter(r => n >= r[0]).pop()[1];
+// Comment obtenir ce qui ne s’achète pas.
+const A_GAGNER = { h_champion:'Finis dans les 3 premiers d’un tournoi.', t_champion:'Gagne un tournoi de la semaine.', o_fanion:'Joue un tournoi de la semaine.',
+  k_escargot:'Réunis 10 tampons dans ton carnet.', v_cape:'Réunis 20 tampons dans ton carnet.', h_explorateur:'Remplis tout ton carnet de tampons.',
+  k_fantome:'Tiens une série de 7 jours au parcours.', o_trophee:'Tiens une série de 30 jours au parcours.' };
+// Envoie la série et les tampons sur le compte, et reprend ce qui vient d’un autre appareil.
+async function synchroCarnet() {
+  if (!sb) return null;
+  const p = garde('playzo_parcours', {});
+  const { data, error } = await sb.rpc('synchro_carnet', { p_tampons:tampons(), p_faits:p.faits || [], p_jour:p.jour || 0, p_fini:p.fini || 0, p_serie:p.serie || 0 });
+  if (error || !data) return null;
+  range('playzo_tampons', data.tampons);
+  range('playzo_parcours', { jour:data.jour, faits:data.faits, fini:data.fini || undefined, serie:data.serie });
+  return data;
+}
+const garde = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+const range = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+function jeuxDuParcours() {
+  const j = jourParis(), groupes = [['arcade','course'], ['puzzle'], ['cartes','societe']];
+  return groupes.map((g, i) => { const l = Object.keys(JEUX).filter(k => g.includes(JEUX[k].fam) && !JEUX[k].paysage); return l[(j * (7 + 4 * i) + i) % l.length]; });
+}
+function parcours() {
+  const j = jourParis(), p = garde('playzo_parcours', {});
+  return { faits: p.jour === j ? p.faits || [] : [], serie: p.fini >= j - 1 ? p.serie || 0 : 0, fini: p.fini, jour: j };
+}
+function tampons() { const t = new Set(garde('playzo_tampons', [])); for (const k in JEUX) if (JEUX[k].lire()) t.add(k); return Object.keys(JEUX).filter(k => t.has(k)); }
+// Appelé après une minute de jeu. Rend le message à afficher, s'il y en a un.
+function tamponner(id) {
+  const avant = tampons(), neuf = !avant.includes(id); range('playzo_tampons', [...new Set([...garde('playzo_tampons', []), id])]);
+  const p = parcours(), trois = jeuxDuParcours();
+  if (trois.includes(id) && !p.faits.includes(id)) {
+    p.faits.push(id); const fini = trois.every(k => p.faits.includes(k));
+    if (fini && p.fini !== p.jour) { p.serie++; p.fini = p.jour; }
+    range('playzo_parcours', p);
+    return fini ? `Parcours du jour terminé ! Série : ${p.serie}` : `Parcours du jour : ${p.faits.length} sur 3`;
+  }
+  return neuf ? 'Nouveau tampon dans ton carnet !' : '';
 }
 // texte venu des autres joueurs : toujours en textContent
 function el(balise, classe, texte) { const e = document.createElement(balise); if (classe) e.className = classe; if (texte != null) e.textContent = texte; return e; }

@@ -1,0 +1,296 @@
+-- Playzo, mise à jour : amis, tournoi de la semaine, série et carnet sur le compte, personnage.
+-- À coller en entier dans Supabase > SQL Editor, puis Run. Peut être relancé sans risque.
+alter table public.profils add column if not exists perso jsonb not null default '{}';
+
+-- debut objets
+insert into public.objets values
+ ('a_zo','avatar','Zo',0,1,'zo',0),
+ ('a_chat','avatar','Chat',0,2,'chat',0),
+ ('a_fraise','avatar','Fraise',200,1,'fraise',0),
+ ('a_renard','avatar','Renard',200,1,'renard',0),
+ ('a_grenouille','avatar','Grenouille',250,1,'grenouille',0),
+ ('a_serpent','avatar','Serpent',300,2,'serpent',0),
+ ('a_panda','avatar','Panda',350,2,'panda',0),
+ ('a_pingouin','avatar','Pingouin',350,3,'pingouin',0),
+ ('a_dragon','avatar','Dragon',400,3,'dragon',0),
+ ('a_fee','avatar','Fée',500,4,'fee',0),
+ ('a_hibou','avatar','Hibou',0,5,'hibou',0),
+ ('a_poulpe','avatar','Poulpe',600,5,'poulpe',0),
+ ('a_fusee','avatar','Robot',800,6,'fusee',0),
+ ('a_lune','avatar','Lune',900,7,'lune',0),
+ ('a_couronne','avatar','Couronne',1500,10,'couronne',0),
+ ('a_licorne','avatar','Licorne',0,1,'licorne',199),
+ ('a_astronaute','avatar','Astronaute',0,1,'astronaute',199),
+ ('a_zo_or','avatar','Zo en or',0,1,'zo_or',-1),
+ ('d_menthe','cadre','Anneau menthe',150,1,'menthe',0),
+ ('d_pointille','cadre','Pointillés',250,2,'pointille',0),
+ ('d_jetons','cadre','Ronde de jetons',500,3,'jetons',0),
+ ('d_laurier','cadre','Laurier',0,8,'laurier',0),
+ ('d_etoiles','cadre','Étoiles',900,6,'etoiles',0),
+ ('d_flammes','cadre','Flammes',1200,9,'flammes',0),
+ ('d_or','cadre','Cadre doré',0,1,'or',-1),
+ ('f_nuit','fond','Nuit étoilée',300,1,'nuit',0),
+ ('f_damier','fond','Damier',300,1,'damier',0),
+ ('f_soleil','fond','Plein soleil',400,2,'soleil',0),
+ ('f_foret','fond','Sous-bois',500,3,'foret',0),
+ ('f_vagues','fond','Vagues',0,4,'vagues',0),
+ ('f_confettis','fond','Confettis',800,5,'confettis',0),
+ ('f_tomate','fond','Rouge borne',900,7,'tomate',0),
+ ('f_aurore','fond','Aurore',0,1,'aurore',149),
+ ('f_or','fond','Coffre doré',0,1,'or',-1),
+ ('c_menthe','couleur','Menthe',300,1,'#0d7d55',0),
+ ('c_rose','couleur','Rose',300,2,'#d0296a',0),
+ ('c_tomate','couleur','Tomate',400,3,'#c2361f',0),
+ ('c_violet','couleur','Violet',500,4,'#6b48e0',0),
+ ('c_bleu','couleur','Bleu Playzo',600,5,'#2a3bd6',0),
+ ('c_or','couleur','Or',1200,8,'#8a5d00',0),
+ ('t_curieux','titre','Curieux',100,1,'Curieux',0),
+ ('t_matinal','titre','Lève-tôt',300,1,'Lève-tôt',0),
+ ('t_gourmand','titre','Gourmand',300,2,'Gourmand',0),
+ ('t_charmeur','titre','Charmeur de serpents',500,3,'Charmeur de serpents',0),
+ ('t_acharne','titre','Acharné',600,5,'Acharné',0),
+ ('t_voltigeur','titre','Voltigeur',800,6,'Voltigeur',0),
+ ('t_devin','titre','Devin',0,7,'Devin',0),
+ ('t_legende','titre','Légende',2000,15,'Légende',0),
+ ('t_fondateur','titre','Fondateur',0,1,'Fondateur',-1),
+ ('r_eclairs','recharge','Recharge de 50 éclairs',150,1,'eclair',0),
+ ('d_comete','cadre','Comète',0,1,'comete',-1),
+ ('t_explorateur','titre','Explorateur',0,1,'Explorateur',-1),
+ ('f_arcenciel','fond','Arc-en-ciel',0,1,'arcenciel',-1),
+ ('d_coeurs','cadre','Cœurs',0,1,'coeurs',-1),
+ ('t_reveur','titre','Rêveur',0,1,'Rêveur',-1),
+ ('p_fondateur','pack','Pack Fondateur',0,1,'a_zo_or,d_or,f_or,t_fondateur',499),
+ ('p_cosmos','pack','Pack Cosmos',0,1,'a_astronaute,d_comete,f_aurore,t_explorateur',399),
+ ('p_feerie','pack','Pack Féerie',0,1,'a_licorne,d_coeurs,f_arcenciel,t_reveur',299),
+ ('p_depart','pack','Pack Découverte',500,1,'a_panda,d_pointille,f_damier',0),
+ ('h_bonnet','chapeau','Bonnet',0,2,'bonnet',0),
+ ('h_casquette','chapeau','Casquette',150,1,'casquette',0),
+ ('h_fete','chapeau','Chapeau de fête',200,1,'fete',0),
+ ('h_casque','chapeau','Casque audio',400,3,'casque',0),
+ ('h_pirate','chapeau','Tricorne pirate',500,4,'pirate',0),
+ ('h_magicien','chapeau','Chapeau de magicien',700,6,'magicien',0),
+ ('h_couronnep','chapeau','Petite couronne',0,12,'couronnep',0),
+ ('h_champion','chapeau','Couronne de champion',0,1,'champion',-2),
+ ('h_explorateur','chapeau','Chapeau d’explorateur',0,1,'explorateur',-2),
+ ('l_rondes','lunettes','Lunettes rondes',0,3,'rondes',0),
+ ('l_soleil','lunettes','Lunettes de soleil',250,1,'soleil',0),
+ ('l_coeur','lunettes','Lunettes cœur',400,4,'coeur',0),
+ ('l_pixel','lunettes','Lunettes pixel',600,7,'pixel',0),
+ ('v_marin','tenue','Marinière',200,1,'marin',0),
+ ('v_sweat','tenue','Sweat Playzo',0,4,'sweat',0),
+ ('v_maillot','tenue','Maillot de foot',300,2,'maillot',0),
+ ('v_pyjama','tenue','Pyjama étoilé',350,3,'pyjama',0),
+ ('v_costume','tenue','Costume chic',800,8,'costume',0),
+ ('v_armure','tenue','Armure',0,15,'armure',0),
+ ('v_cape','tenue','Cape de héros',0,1,'cape',-2),
+ ('o_ballon','objet','Ballon',150,1,'ballon',0),
+ ('o_glace','objet','Glace',250,2,'glace',0),
+ ('o_manette','objet','Manette',0,5,'manette',0),
+ ('o_baguette','objet','Baguette magique',500,5,'baguette',0),
+ ('o_epee','objet','Épée en mousse',0,10,'epee',0),
+ ('o_fanion','objet','Fanion du tournoi',0,1,'fanion',-2),
+ ('o_trophee','objet','Grand trophée',0,1,'trophee',-2),
+ ('k_chaton','compagnon','Chaton',600,3,'chaton',0),
+ ('k_poussin','compagnon','Poussin',0,6,'poussin',0),
+ ('k_robot','compagnon','Petit robot',900,7,'robot',0),
+ ('k_dragonnet','compagnon','Dragonnet',0,20,'dragonnet',0),
+ ('k_fantome','compagnon','Fantôme timide',0,1,'fantome',-2),
+ ('k_escargot','compagnon','Escargot voyageur',0,1,'escargot',-2),
+ ('t_champion','titre','Champion',0,1,'Champion',-2)
+on conflict (id) do update set type = excluded.type, nom = excluded.nom, prix = excluded.prix, niveau = excluded.niveau, valeur = excluded.valeur, cents = excluded.cents;
+-- fin objets
+
+create table if not exists public.amis (
+  joueur uuid not null references public.profils(id) on delete cascade,
+  ami uuid not null references public.profils(id) on delete cascade,
+  primary key (joueur, ami));
+create table if not exists public.tournoi (
+  semaine date not null, joueur uuid not null references public.profils(id) on delete cascade,
+  score bigint not null, quand timestamptz not null default now(), primary key (semaine, joueur));
+create table if not exists public.tournoi_prises (
+  semaine date not null, joueur uuid not null references public.profils(id) on delete cascade, primary key (semaine, joueur));
+create table if not exists public.carnets (
+  joueur uuid primary key references public.profils(id) on delete cascade,
+  tampons text[] not null default '{}', faits text[] not null default '{}',
+  jour int not null default 0, fini int not null default 0, serie int not null default 0, meilleure int not null default 0);
+create table if not exists public.paliers_pris (
+  joueur uuid not null references public.profils(id) on delete cascade, cle text not null, primary key (joueur, cle));
+alter table public.amis enable row level security;
+alter table public.tournoi enable row level security;
+alter table public.tournoi_prises enable row level security;
+alter table public.carnets enable row level security;
+alter table public.paliers_pris enable row level security;
+
+-- ---------- Personnage ----------
+create or replace function public.equiper(p_objet text, p_retirer boolean default false) returns void
+language plpgsql security definer set search_path = public as $$
+declare o objets%rowtype; v text;
+begin
+  select * into o from objets where id = p_objet;
+  if not found or o.type in ('recharge','pack') or not coalesce(possede(auth.uid(), o.id), false) then raise exception 'objet non possédé'; end if;
+  v := case when p_retirer then null else o.valeur end;
+  if o.type = 'avatar' then update profils set avatar = o.valeur where id = auth.uid();
+  elsif o.type = 'couleur' then update profils set couleur = v where id = auth.uid();
+  elsif o.type = 'titre' then update profils set titre = v where id = auth.uid();
+  elsif o.type = 'cadre' then update profils set cadre = v where id = auth.uid();
+  elsif o.type = 'fond' then update profils set fond = v where id = auth.uid();
+  elsif p_retirer then update profils set perso = perso - o.type where id = auth.uid();
+  else update profils set perso = perso || jsonb_build_object(o.type, o.valeur) where id = auth.uid();
+  end if;
+end $$;
+
+create or replace function public.mon_etat() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('pseudo', p.pseudo, 'xp', p.xp, 'niveau', niveau(p.xp), 'pieces', p.pieces,
+    'eclairs', eclairs_actuels(p.eclairs, p.eclairs_maj),
+    'serie', case when p.cadeau_le >= aujourdhui() - 1 then p.serie else 0 end,
+    'cadeau_dispo', p.cadeau_le is distinct from aujourdhui(),
+    'missions', missions(p.id), 'jeu_du_jour', jeu_du_jour(),
+    'avatar', p.avatar, 'couleur', p.couleur, 'titre', p.titre, 'cadre', p.cadre, 'fond', p.fond, 'perso', p.perso,
+    'possede', (select coalesce(jsonb_agg(o.id), '[]') from objets o where possede(p.id, o.id)),
+    'boutique', (select jsonb_agg(to_jsonb(o) order by o.niveau, o.prix) from objets o))
+  from profils p where p.id = auth.uid()
+$$;
+
+-- ---------- Amis ----------
+create or replace function public.ajouter_ami(p_pseudo text) returns text
+language plpgsql security definer set search_path = public as $$
+declare a profils%rowtype;
+begin
+  if not exists (select 1 from profils where id = auth.uid()) then raise exception 'pseudo requis'; end if;
+  select * into a from profils where lower(pseudo) = lower(btrim(p_pseudo));
+  if not found then raise exception 'aucun joueur ne porte ce pseudo'; end if;
+  if a.id = auth.uid() then raise exception 'c’est toi'; end if;
+  if (select count(*) from amis where joueur = auth.uid()) >= 100 then raise exception '100 amis au maximum'; end if;
+  insert into amis values (auth.uid(), a.id) on conflict do nothing;
+  return a.pseudo;
+end $$;
+create or replace function public.retirer_ami(p_pseudo text) returns void
+language sql security definer set search_path = public as $$
+  delete from amis where joueur = auth.uid() and ami = (select id from profils where lower(pseudo) = lower(btrim(p_pseudo)))
+$$;
+create or replace function public.mes_amis() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select coalesce(jsonb_agg(jsonb_build_object('pseudo', p.pseudo, 'avatar', p.avatar, 'perso', p.perso, 'niveau', niveau(p.xp), 'titre', p.titre) order by lower(p.pseudo)), '[]')
+  from amis a join profils p on p.id = a.ami where a.joueur = auth.uid()
+$$;
+create or replace function public.classement_jeu_amis(p_jeu text)
+returns table (rang bigint, pseudo text, score bigint, moi boolean, avatar text, couleur text, titre text, niveau int, cadre text)
+language sql stable security definer set search_path = public as $$
+  select rank() over (order by r.score desc), p.pseudo, r.score, r.joueur = auth.uid(), p.avatar, p.couleur, p.titre, niveau(p.xp), p.cadre
+  from records r join profils p on p.id = r.joueur
+  where r.jeu = p_jeu and (r.joueur = auth.uid() or r.joueur in (select ami from amis where joueur = auth.uid()))
+  order by 1, 2
+$$;
+create or replace function public.classement_general_amis(p_jours int default null)
+returns table (rang bigint, pseudo text, secondes bigint, nb_jeux bigint, moi boolean, avatar text, couleur text, titre text, niveau int, cadre text)
+language sql stable security definer set search_path = public as $$
+  select rank() over (order by sum(a.secondes) desc), p.pseudo, sum(a.secondes)::bigint, count(distinct a.jeu), p.id = auth.uid(),
+         p.avatar, p.couleur, p.titre, niveau(p.xp), p.cadre
+  from activite a join profils p on p.id = a.joueur
+  where (p_jours is null or a.jour > aujourdhui() - p_jours) and a.secondes > 0
+    and (p.id = auth.uid() or p.id in (select ami from amis where joueur = auth.uid()))
+  group by p.id order by 1, 2
+$$;
+
+-- ---------- Tournoi de la semaine (un jeu différent chaque lundi, même liste que commun.js) ----------
+create or replace function public.tournoi_semaine() returns date language sql stable as $$ select date_trunc('week', aujourdhui())::date $$;
+create or replace function public.tournoi_jeu(s date) returns text language sql immutable as $$
+  select (array['enretard','coincoin','gouache','gloup','alambic','estran','sablefort','lacueillette'])[((s - date '1969-12-29') / 7) % 8 + 1]
+$$;
+create or replace function public.inscrire_tournoi(p_jeu text, p_score bigint) returns boolean
+language plpgsql security definer set search_path = public as $$
+declare n int;
+begin
+  if not exists (select 1 from profils where id = auth.uid()) then return false; end if;
+  if p_jeu is distinct from tournoi_jeu(tournoi_semaine()) or p_score is null or p_score <= 0
+     or p_score > (select plafond from jeux where id = p_jeu) then return false; end if;
+  insert into tournoi(semaine, joueur, score) values (tournoi_semaine(), auth.uid(), p_score)
+  on conflict (semaine, joueur) do update set score = excluded.score, quand = now() where excluded.score > tournoi.score;
+  get diagnostics n = row_count;
+  return n > 0;
+end $$;
+create or replace function public.mon_tournoi() returns jsonb
+language sql stable security definer set search_path = public as $$
+  with r as (select t.semaine, t.joueur, rank() over (partition by t.semaine order by t.score desc) as rang, t.score
+             from tournoi t where t.semaine >= tournoi_semaine() - 7)
+  select jsonb_build_object(
+    'jeu', tournoi_jeu(tournoi_semaine()), 'fin', tournoi_semaine() + 6,
+    'classement', (select coalesce(jsonb_agg(jsonb_build_object('rang', r.rang, 'pseudo', p.pseudo, 'score', r.score, 'moi', coalesce(r.joueur = auth.uid(), false),
+        'avatar', p.avatar, 'couleur', p.couleur, 'titre', p.titre, 'niveau', niveau(p.xp), 'cadre', p.cadre, 'perso', p.perso) order by r.rang, p.pseudo), '[]')
+      from r join profils p on p.id = r.joueur where r.semaine = tournoi_semaine() and (r.rang <= 20 or r.joueur = auth.uid())),
+    'precedent', (select jsonb_build_object('jeu', tournoi_jeu(r.semaine), 'rang', r.rang, 'score', r.score,
+        'reclame', exists (select 1 from tournoi_prises x where x.semaine = r.semaine and x.joueur = r.joueur))
+      from r where r.joueur = auth.uid() and r.semaine = tournoi_semaine() - 7))
+$$;
+create or replace function public.reclamer_tournoi() returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare s date := tournoi_semaine() - 7; rg bigint; jetons int; objets_gagnes text[] := array['o_fanion'];
+begin
+  perform 1 from profils where id = auth.uid() for update;
+  if not found then raise exception 'pseudo requis'; end if;
+  select x.rang into rg from (select joueur, rank() over (order by score desc) as rang from tournoi where semaine = s) x where x.joueur = auth.uid();
+  if rg is null then raise exception 'tu n’as pas joué la semaine dernière'; end if;
+  insert into tournoi_prises values (s, auth.uid()) on conflict do nothing;
+  if not found then raise exception 'récompense déjà prise'; end if;
+  jetons := case rg when 1 then 500 when 2 then 350 when 3 then 250 else 80 end;
+  if rg <= 3 then objets_gagnes := objets_gagnes || 'h_champion'::text; end if;
+  if rg = 1 then objets_gagnes := objets_gagnes || 't_champion'::text; end if;
+  insert into possessions select auth.uid(), unnest(objets_gagnes) on conflict do nothing;
+  update profils set pieces = pieces + jetons where id = auth.uid();
+  return jsonb_build_object('rang', rg, 'jetons', jetons, 'objets', to_jsonb(objets_gagnes));
+end $$;
+
+-- ---------- Série et carnet de tampons ----------
+create or replace function public.synchro_carnet(p_tampons text[] default '{}', p_faits text[] default '{}', p_jour int default 0, p_fini int default 0, p_serie int default 0)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare c carnets%rowtype; auj int := aujourdhui() - date '1970-01-01';
+begin
+  if not exists (select 1 from profils where id = auth.uid()) then raise exception 'pseudo requis'; end if;
+  insert into carnets(joueur) values (auth.uid()) on conflict do nothing;
+  select * into c from carnets where joueur = auth.uid() for update;
+  c.tampons := array(select id from jeux where id = any(c.tampons || coalesce(p_tampons, '{}')) order by id);
+  if p_jour between c.jour and auj then
+    c.faits := array(select id from jeux where id = any(coalesce(p_faits, '{}') || case when p_jour = c.jour then c.faits else '{}' end) order by id);
+    c.jour := p_jour;
+  end if;
+  if p_fini between 1 and auj and p_serie between 1 and 10000 and (p_fini > c.fini or (p_fini = c.fini and p_serie > c.serie)) then
+    c.fini := p_fini; c.serie := p_serie;
+  end if;
+  c.meilleure := greatest(c.meilleure, c.serie);
+  update carnets set tampons = c.tampons, faits = c.faits, jour = c.jour, fini = c.fini, serie = c.serie, meilleure = c.meilleure where joueur = auth.uid();
+  return jsonb_build_object('tampons', to_jsonb(c.tampons), 'faits', to_jsonb(c.faits), 'jour', c.jour, 'fini', c.fini, 'serie', c.serie,
+    'meilleure', c.meilleure, 'pris', (select coalesce(jsonb_agg(cle), '[]') from paliers_pris where joueur = auth.uid()));
+end $$;
+create or replace function public.reclamer_palier(p_cle text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare c carnets%rowtype; ok boolean; objet text; jetons int := 0;
+begin
+  perform 1 from profils where id = auth.uid() for update;
+  if not found then raise exception 'pseudo requis'; end if;
+  select * into c from carnets where joueur = auth.uid();
+  case p_cle
+    when 'tampons10' then ok := cardinality(c.tampons) >= 10; objet := 'k_escargot';
+    when 'tampons20' then ok := cardinality(c.tampons) >= 20; objet := 'v_cape';
+    when 'tampons37' then ok := cardinality(c.tampons) >= (select count(*) from jeux where ordre is not null); objet := 'h_explorateur';
+    when 'serie3' then ok := c.meilleure >= 3; jetons := 150;
+    when 'serie7' then ok := c.meilleure >= 7; objet := 'k_fantome';
+    when 'serie30' then ok := c.meilleure >= 30; objet := 'o_trophee';
+    else raise exception 'récompense inconnue';
+  end case;
+  if not coalesce(ok, false) then raise exception 'pas encore gagné'; end if;
+  insert into paliers_pris values (auth.uid(), p_cle) on conflict do nothing;
+  if not found then raise exception 'récompense déjà prise'; end if;
+  if objet is not null then insert into possessions values (auth.uid(), objet) on conflict do nothing; end if;
+  update profils set pieces = pieces + jetons where id = auth.uid();
+  return jsonb_build_object('objet', objet, 'jetons', jetons);
+end $$;
+
+revoke execute on function public.ajouter_ami(text), public.retirer_ami(text), public.mes_amis(), public.classement_jeu_amis(text),
+  public.classement_general_amis(int), public.tournoi_semaine(), public.tournoi_jeu(date), public.inscrire_tournoi(text,bigint),
+  public.mon_tournoi(), public.reclamer_tournoi(), public.synchro_carnet(text[],text[],int,int,int), public.reclamer_palier(text)
+  from public, anon, authenticated;
+grant execute on function public.mon_tournoi() to anon, authenticated;
+grant execute on function public.ajouter_ami(text), public.retirer_ami(text), public.mes_amis(), public.classement_jeu_amis(text),
+  public.classement_general_amis(int), public.inscrire_tournoi(text,bigint), public.reclamer_tournoi(),
+  public.synchro_carnet(text[],text[],int,int,int), public.reclamer_palier(text) to authenticated;

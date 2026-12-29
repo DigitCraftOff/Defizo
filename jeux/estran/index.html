@@ -316,7 +316,7 @@ function rebattre(){
 }
 function finPlateau(){
  const bonus=bonusSec();
- score+=bonus;majHud();aide=null;oublierCoups();let nouveau=false;if(niveau<2)garderPartie(true);else{oublierPartie();if(score>record){nouveau=true;record=score;ecrireRecord(record)}}
+ score+=bonus;majHud();try{parent.playzoPartie&&parent.playzoPartie(score)}catch(e){}aide=null;oublierCoups();let nouveau=false;if(niveau<2)garderPartie(true);else{oublierPartie();if(score>record){nouveau=true;record=score;ecrireRecord(record)}}
  const n=niveau;
  setTimeout(()=>{if(niveau!==n||etat==='accueil')return;sons.gagne();vague(1.6);
   if(niveau<2){$('bonus').textContent=`+${bonus.toLocaleString('fr-FR')}`;$('total').textContent=`Score : ${score.toLocaleString('fr-FR')}`;montrer('palier')}

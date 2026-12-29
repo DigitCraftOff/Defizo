@@ -434,7 +434,7 @@ function meurt(cause){
 }
 function termine(){
   etat='fin';
-  const neuf=maxY>record;if(neuf){record=maxY;ecrire(CLE,{record})}
+  const neuf=maxY>record;try{parent.playzoPartie&&parent.playzoPartie(maxY)}catch(e){}if(neuf){record=maxY;ecrire(CLE,{record})}
   if(pts>recPts){recPts=pts;ecrire(CLE+'.points',recPts)}
   if(duJour&&maxY>meilleurJour())ecrire(CLE+'.jour',{j:jourJ(),record:maxY});
   $('#cause').textContent={eau:'Emportée par le courant !',auto:'Aïe, la route !',train:'Le train était là !',renard:'Le renard t’a rattrapée !',bord:'Partie avec le rondin !'}[fin.cause];

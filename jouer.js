@@ -31,6 +31,10 @@ function lancerJeu(id, { charger, defi = 0, quitter, autre }) {
   const plein = $('plein'); plein.hidden = !document.documentElement.requestFullscreen;
   plein.onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}).finally(() => cadre.focus());
 
+  function marquer() {
+    const t = tamponner(id); if (!t) return;
+    const b = $('gain'); b.textContent = t; b.hidden = false; if (t.includes('terminé')) tombent(); clearTimeout(minuterie); minuterie = setTimeout(() => b.hidden = true, 3500);
+  }
   function annoncer(g) {
     if (!g || !(g.xp || g.pieces)) return;
     bilan.xp += g.xp; bilan.pieces += g.pieces; bilan.niveau = g.niveau || bilan.niveau;
@@ -60,9 +64,20 @@ function lancerJeu(id, { charger, defi = 0, quitter, autre }) {
     } catch (e) {}
     return envoyer();
   });
-  toutesLes(1000, () => { if (!document.hidden && Date.now() - dernierGeste < 45000) { secondes++; bilan.secondes++; } });
+  toutesLes(1000, () => { if (!document.hidden && Date.now() - dernierGeste < 45000) { secondes++; if (++bilan.secondes === 60) marquer(); } });
   toutesLes(20000, envoyer);
   toutesLes(4000, () => { if (jeu.lire() > Math.max(envoye, depart)) envoyer(); });
+  // Tournoi de la semaine : le jeu annonce le score de la partie, record ou pas.
+  let aInscrire = 0, inscrit = 0, attenteT;
+  window.playzoPartie = s => {
+    aInscrire = Math.max(aInscrire, Math.floor(+s) || 0); clearTimeout(attenteT);
+    attenteT = setTimeout(async () => {
+      if (id !== jeuDuTournoi() || aInscrire <= inscrit || !sb) return;
+      await pret; if (!pseudo) return;
+      const v = aInscrire, { data } = await sb.rpc('inscrire_tournoi', { p_jeu:id, p_score:v });
+      if (data) { inscrit = v; const b = $('gain'); b.textContent = `Tournoi de la semaine : ${nombre(v)} inscrit !`; b.hidden = false; clearTimeout(minuterie); minuterie = setTimeout(() => b.hidden = true, 3500); }
+    }, 1200);
+  };
   const cache = () => { if (document.hidden) envoyer(); };
   document.addEventListener('visibilitychange', cache);
 
@@ -81,7 +96,7 @@ function lancerJeu(id, { charger, defi = 0, quitter, autre }) {
   $('fermer').onclick = () => ouvrir(false);
 
   function arreter() {
-    minuteries.forEach(clearInterval); clearTimeout(minuterie); document.removeEventListener('visibilitychange', cache);
+    minuteries.forEach(clearInterval); clearTimeout(minuterie); window.playzoPartie = null; document.removeEventListener('visibilitychange', cache);
     document.querySelector('.fete')?.remove(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   }
   // En partant : ce que la partie a rapporté, et un autre jeu à essayer.

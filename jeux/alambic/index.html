@@ -403,6 +403,7 @@ function ajusterCouleurs(){
 let recordDebut=0;
 function majRecord(){
  if(G.jour){if(G.score>(defi.d===G.jour?defi.s:0)){defi={d:G.jour,s:G.score};reglages();}return;}
+ try{parent.playzoPartie&&parent.playzoPartie(G.score)}catch(e){}
  if(G.score>record){record=G.score;ecrire(CLE,{record});}}
 function perdre(){finir(false);}
 function finir(gagne){

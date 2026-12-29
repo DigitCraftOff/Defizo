@@ -630,7 +630,7 @@ function accueil(){
 }
 function terminer(){
   const moi=trous[0],tri=[...trous].sort((a,b)=>b.score-a.score||(a.joueur?-1:1)),rang=tri.indexOf(moi)+1,ancien=lireRecord();
-  if(moi.score>ancien)ecrire('playzo.gloup',{record:moi.score});
+  try{parent.playzoPartie&&parent.playzoPartie(moi.score)}catch(e){}if(moi.score>ancien)ecrire('playzo.gloup',{record:moi.score});
   $('rang').textContent=rang===1?'1er sur 4 : quel appétit\u00a0!':`${rang}e sur 4`;
   $('score').textContent=moi.score;
   $('meilleur').textContent=moi.score>ancien?'Nouveau record !':`Record : ${ancien}`;

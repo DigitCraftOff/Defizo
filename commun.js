@@ -181,24 +181,44 @@ let invite = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); invite = e; document.dispatchEvent(new Event('installable')); });
 
 // Bienvenue : à la première visite, puis en touchant les jetons ou les éclairs.
-function commentCaMarche(premiere) {
+// Tutoriel de la première visite : trois écrans, une phrase chacun.
+function tutoriel(ensuite) {
+  document.querySelector('.fete')?.remove();
+  const depart = lireDepart() && CATALOGUE.find(o => o.id === lireDepart());
+  const jeux = Object.keys(JEUX).slice(0, 3).map(k => `<img src="${vignetteJeu(k)}" alt="">`).join('');
+  const ETAPES = [
+    ['Choisis un jeu', 'Chaque partie te rapporte des points et des jetons.', `<span class="tu-jeux">${jeux}</span>`],
+    ['Habille ton Zo', 'Avec tes jetons : habits, chapeaux et montures dans la boutique.', `<span class="modele">${persoSVG('zo', { tenue:depart ? depart.valeur : 'roi', monture:'skate' })}</span>`],
+    ['Reviens chaque jour', 'Dans Défis : un cadeau, des missions et le pass du mois.', `<span class="modele">${zoSVG('cadeau')}</span>`]];
+  const f = el('div', 'fete guide tuto'), b = el('div', 'boite'); f.setAttribute('role', 'dialog'); f.setAttribute('aria-label', 'Découvrir Playzo');
+  const image = el('div', 'tu-image'), titre = el('h2'), texte = el('p', 'sous'), points = el('div', 'tu-points');
+  const ok = el('button', 'plein gros'), non = el('button', '', 'Passer'); ok.type = non.type = 'button'; let i = 0;
+  texte.setAttribute('aria-live', 'polite'); points.setAttribute('aria-hidden', 'true'); points.append(...ETAPES.map(() => el('i')));
+  const voir = () => {
+    [titre.textContent, texte.textContent, image.innerHTML] = ETAPES[i];
+    [...points.children].forEach((p, k) => p.classList.toggle('ici', k === i));
+    const fin = i === ETAPES.length - 1; ok.textContent = fin ? 'C’est parti' : 'Suivant'; non.style.visibility = fin ? 'hidden' : '';
+  };
+  const fermer = () => { f.remove(); try { localStorage.setItem('playzo_vu', '1'); } catch (e) {} ensuite?.(); };
+  ok.onclick = () => { if (i < ETAPES.length - 1) { i++; voir(); } else fermer(); }; non.onclick = fermer; f.onkeydown = e => { if (e.key === 'Escape') fermer(); };
+  b.append(image, titre, texte, points, ok, non); f.append(b); document.body.append(f); voir(); ok.focus();
+}
+function commentCaMarche() {
   document.querySelector('.fete')?.remove();
   const f = el('div', 'fete guide'), b = el('div', 'boite'); f.setAttribute('role', 'dialog'); f.setAttribute('aria-label', 'Comment ça marche');
-  const tenue = premiere && lireDepart() && CATALOGUE.find(o => o.id === lireDepart());
-  b.innerHTML = tenue ? '<span class="modele">' + persoSVG('zo', { tenue:tenue.valeur }) + '</span>' : zoSVG('salut'); b.append(el('h2', '', premiere ? 'Salut, moi c’est Zo' : 'Comment ça marche'));
+  b.innerHTML = zoSVG(); b.append(el('h2', '', 'Comment ça marche'));
   const l = el('ul');
   for (const [ic, titre, texte] of [['jeton', 'Jetons', 'Tu les gagnes en jouant. Ils servent à la boutique.'],
     ['eclair', 'Éclairs', 'Ils doublent tes gains. Sans éclairs, tu joues quand même.'],
     ['cible', 'Défis', 'Un cadeau et des missions neuves chaque jour.']]) {
     const li = el('li'), t = el('div'); li.innerHTML = ICONES[ic]; t.append(el('b', '', titre), el('span', '', texte)); li.append(t); l.append(li);
   }
-  const ok = el('button', 'plein gros', premiere ? 'C’est parti' : 'Compris'); b.append(l, ok);
-  if (premiere && lireDepart()) { const c = el('a', 'bouton', 'Créer un compte pour garder ta tenue'); c.href = 'compte.html'; c.onclick = () => { try { localStorage.setItem('playzo_vu', '1'); } catch (e) {} }; b.append(c); } f.append(b); document.body.append(f);
-  const fermer = () => { f.remove(); try { localStorage.setItem('playzo_vu', '1'); } catch (e) {} };
+  const ok = el('button', 'plein gros', 'Compris'), revoir = el('button', '', 'Revoir le tutoriel'); b.append(l, ok, revoir); f.append(b); document.body.append(f);
+  const fermer = () => f.remove(); revoir.onclick = () => tutoriel();
   ok.onclick = fermer; f.onclick = e => { if (e.target === f) fermer(); }; f.onkeydown = e => { if (e.key === 'Escape') fermer(); }; ok.focus();
 }
-document.addEventListener('click', e => { if (e.target.closest('#bourse span')) commentCaMarche(false); });
-document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('#bourse span')) { e.preventDefault(); commentCaMarche(false); } });
+document.addEventListener('click', e => { if (e.target.closest('#bourse span')) commentCaMarche(); });
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('#bourse span')) { e.preventDefault(); commentCaMarche(); } });
 const LOGOS={"google": "<svg class=\"marque\" viewBox=\"0 0 256 262\" aria-hidden=\"true\"><path fill=\"#4285f4\" d=\"M255.878 133.451c0-10.734-.871-18.567-2.756-26.69H130.55v48.448h71.947c-1.45 12.04-9.283 30.172-26.69 42.356l-.244 1.622l38.755 30.023l2.685.268c24.659-22.774 38.875-56.282 38.875-96.027\"/><path fill=\"#34a853\" d=\"M130.55 261.1c35.248 0 64.839-11.605 86.453-31.622l-41.196-31.913c-11.024 7.688-25.82 13.055-45.257 13.055c-34.523 0-63.824-22.773-74.269-54.25l-1.531.13l-40.298 31.187l-.527 1.465C35.393 231.798 79.49 261.1 130.55 261.1\"/><path fill=\"#fbbc05\" d=\"M56.281 156.37c-2.756-8.123-4.351-16.827-4.351-25.82c0-8.994 1.595-17.697 4.206-25.82l-.073-1.73L15.26 71.312l-1.335.635C5.077 89.644 0 109.517 0 130.55s5.077 40.905 13.925 58.602z\"/><path fill=\"#eb4335\" d=\"M130.55 50.479c24.514 0 41.05 10.589 50.479 19.438l36.844-35.974C195.245 12.91 165.798 0 130.55 0C79.49 0 35.393 29.301 13.925 71.947l42.211 32.783c10.59-31.477 39.891-54.251 74.414-54.251\"/></svg>", "discord": "<svg class=\"marque\" viewBox=\"0 0 256 199\" aria-hidden=\"true\"><path fill=\"#fff\" d=\"M216.856 16.597A208.5 208.5 0 0 0 164.042 0c-2.275 4.113-4.933 9.645-6.766 14.046q-29.538-4.442-58.533 0c-1.832-4.4-4.55-9.933-6.846-14.046a207.8 207.8 0 0 0-52.855 16.638C5.618 67.147-3.443 116.4 1.087 164.956c22.169 16.555 43.653 26.612 64.775 33.193A161 161 0 0 0 79.735 175.3a136.4 136.4 0 0 1-21.846-10.632a109 109 0 0 0 5.356-4.237c42.122 19.702 87.89 19.702 129.51 0a132 132 0 0 0 5.355 4.237a136 136 0 0 1-21.886 10.653c4.006 8.02 8.638 15.67 13.873 22.848c21.142-6.58 42.646-16.637 64.815-33.213c5.316-56.288-9.08-105.09-38.056-148.36M85.474 135.095c-12.645 0-23.015-11.805-23.015-26.18s10.149-26.2 23.015-26.2s23.236 11.804 23.015 26.2c.02 14.375-10.148 26.18-23.015 26.18m85.051 0c-12.645 0-23.014-11.805-23.014-26.18s10.148-26.2 23.014-26.2c12.867 0 23.236 11.804 23.015 26.2c0 14.375-10.148 26.18-23.015 26.18\"/></svg>"};
 const SERVICES={google:'Google',discord:'Discord'};
 const seConnecter = k => sb.auth.signInWithOAuth({ provider:k, options:{ redirectTo:new URL('compte.html', location.href).href } });
@@ -271,13 +291,13 @@ function creerZo() {
   }
   const ok = el('button', 'plein gros', 'Prendre cette tenue');
   ok.onclick = () => { try { localStorage.setItem('playzo_depart', pris.id); } catch (e) {} f.remove(); offrirDepart().catch(() => {});
-    (async () => { if (sb && !(await sb.auth.getSession()).data.session) proposerConnexion(() => commentCaMarche(true)); else commentCaMarche(true); })();
+    tutoriel(async () => { if (sb && !(await sb.auth.getSession()).data.session) proposerConnexion(); });
   };
   b.append(el('h2', '', 'Crée ton Zo'), el('p', 'sous', 'Ta première tenue est offerte.'), zo, choix, ok); f.append(b); document.body.append(f); voir(); ok.focus();
 }
 async function accueillir() {
   try { if (localStorage.getItem('playzo_vu')) return; } catch (e) { return; }
-  if ((await moi()).pseudo && !ESSAI) commentCaMarche(true); else creerZo();
+  if ((await moi()).pseudo && !ESSAI) tutoriel(); else creerZo();
 }
 // Le podium des trois premiers, puis les autres en liste. Une marche libre reste à prendre.
 function podium(lignes, valeur, detail, ecart) {
@@ -294,15 +314,65 @@ function podium(lignes, valeur, detail, ecart) {
   if (lignes.length > 3) bloc.append(tableau(lignes.slice(3), valeur, detail));
   return bloc;
 }
-// Défier un ami : on partage un lien avec le score à battre (rien d'autre).
+// Défier un ami : une image avec son score et son personnage, plus le lien avec le score à battre.
+const imageDe = src => new Promise((ok, non) => { const i = new Image(); i.onload = () => ok(i); i.onerror = non; i.src = src; });
+async function carteScore(id, score) {
+  const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 1080; c.height = 1350;
+  await Promise.all(['800 80px Gabarito', '600 40px Gabarito'].map(p => document.fonts.load(p))).catch(() => {});
+  const moiSur = await (api ? api.rpc('mon_etat').then(r => r.data, () => null) : null);
+  const ecrire = (t, y, taille, couleur = '#fff', poids = 800, large = 960, cx = 540) => {
+    x.fillStyle = couleur; x.textAlign = 'center';
+    for (x.font = `${poids} ${taille}px Gabarito, sans-serif`; x.measureText(t).width > large && taille > 24; ) x.font = `${poids} ${taille -= 4}px Gabarito, sans-serif`;
+    x.fillText(t, cx, y);
+  };
+  x.fillStyle = '#2a3bd6'; x.fillRect(0, 0, c.width, c.height);
+  x.fillStyle = '#ffffff1f'; for (let h = 40; h < c.height; h += 90) for (let l = (h % 180 ? 40 : 85); l < c.width; l += 90) { x.beginPath(); x.arc(l, h, 5, 0, 7); x.fill(); }
+  ecrire('playzo', 110, 76);
+  ecrire(JEUX[id].nom, 215, 60, '#ffc62b');
+  ecrire(nombre(score), 420, 210);
+  ecrire(JEUX[id].unite, 495, 52, '#dfe2ff', 600);
+  // le jeu à gauche, le personnage à droite
+  try {
+    const j = await imageDe(window.VIGNETTES ? VIGNETTES[id] : `img/${id}.webp`);
+    const l = 520, h = Math.min(520, l * j.height / j.width), y = 570 + (520 - h) / 2;
+    x.save(); x.beginPath(); x.roundRect(70, y, l, h, 36); x.clip(); const e = Math.max(l / j.width, h / j.height); x.drawImage(j, 70 + (l - j.width * e) / 2, y + (h - j.height * e) / 2, j.width * e, j.height * e); x.restore();
+    x.lineWidth = 12; x.strokeStyle = '#12153a'; x.beginPath(); x.roundRect(70, y, l, h, 36); x.stroke();
+  } catch (e) {}
+  try {
+    const svg = persoSVG(moiSur?.avatar || 'zo', moiSur?.perso || {}), [, , vl, vh] = svg.match(/viewBox="([^"]+)"/)[1].split(' ').map(Number);
+    const e = Math.min(430 / vl, 540 / vh), p = await imageDe('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace('<svg ', `<svg xmlns="http://www.w3.org/2000/svg" width="${vl * e}" height="${vh * e}" `)));
+    x.drawImage(p, 835 - vl * e / 2, 1090 - vh * e);
+  } catch (e) {}
+  ecrire('Tu fais mieux ?', 1205, 88, '#ffc62b');
+  ecrire(location.host.includes('.') ? location.host : 'Playzo', 1290, 38, '#dfe2ff', 600);
+  return new Promise(ok => c.toBlob(ok, 'image/png'));
+}
 async function defier(id, score) {
   const lien = new URL('jouer.html?j=' + id + '&defi=' + score, location.href).href;
   const texte = `J’ai fait ${nombre(score)} ${JEUX[id].unite} à ${JEUX[id].nom} sur Playzo. Tu fais mieux ?`;
   if (window.APERCU) return fete('Ton défi', [texte, 'Une fois le site en ligne, ce message part avec le lien du jeu.'], 'salut');
-  try {
-    if (navigator.share) await navigator.share({ text:texte, url:lien });
-    else { await navigator.clipboard.writeText(texte + ' ' + lien); fete('Copié', ['Colle le message à un ami.'], 'salut'); }
-  } catch (e) { if (e.name !== 'AbortError') fete('Ton défi', [texte, lien], 'salut'); }
+  document.querySelector('.fete')?.remove();
+  const f = el('div', 'fete guide partage'), b = el('div', 'boite'), etat = el('p', 'note', 'Je prépare ta carte…'), ferme = el('button', '', 'Fermer');
+  f.setAttribute('role', 'dialog'); f.setAttribute('aria-label', 'Partager mon score'); etat.setAttribute('role', 'status'); ferme.type = 'button';
+  b.append(el('h2', '', 'Défie un ami'), etat, ferme); f.append(b); document.body.append(f);
+  let url = null; const fermer = () => { f.remove(); if (url) URL.revokeObjectURL(url); };
+  ferme.onclick = fermer; f.onclick = e => { if (e.target === f) fermer(); }; f.onkeydown = e => { if (e.key === 'Escape') fermer(); };
+  const png = await carteScore(id, score).catch(() => null);
+  if (!f.isConnected) return;
+  const fichier = png && new File([png], `playzo-${id}.png`, { type:'image/png' }), avecImage = fichier && navigator.canShare?.({ files:[fichier] });
+  if (png) { const i = el('img', 'carte-score'); url = URL.createObjectURL(png); i.src = url; i.alt = texte; etat.before(i); }
+  etat.textContent = '';
+  const envoyer = el('button', 'plein gros', 'Partager'); envoyer.type = 'button';
+  envoyer.onclick = async () => {
+    try {
+      if (avecImage) await navigator.share({ files:[fichier], text:texte + ' ' + lien });
+      else if (navigator.share) await navigator.share({ text:texte, url:lien });
+      else { await navigator.clipboard.writeText(texte + ' ' + lien); etat.textContent = 'Message et lien copiés.'; }
+    } catch (e) { if (e.name !== 'AbortError') etat.textContent = lien; }
+  };
+  etat.before(envoyer);
+  if (png) { const g = el('a', 'bouton', 'Enregistrer l’image'); g.href = url; g.download = fichier.name; etat.before(g); }
+  envoyer.focus();
 }
 function vignetteJeu(id) { return window.VIGNETTES ? VIGNETTES[id] : `img/${id}.webp`; }
 

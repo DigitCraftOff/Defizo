@@ -750,3 +750,9 @@ html.coque .onglets{position:static;flex:none;transform:none}
 .ban-saison em{font-style:normal;font-weight:800;flex:none;background:#ffc62b;color:var(--encre);border:2px solid var(--encre);border-radius:12px;padding:9px 14px}
 #ban-saison.en-tete{max-width:1040px;margin:12px auto;padding:0 12px}#ban-saison.en-tete .ban-saison{margin:0}
 .s-pages{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.s-pages button{padding:10px 2px;font-size:13px}
+/* Tutoriel de la première visite et carte de score */
+.tuto .boite,.partage .boite{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}.tuto .boite h2,.tuto .boite p,.partage .boite h2,.partage .boite p{margin:0}.tuto .boite>button,.partage .boite>button,.partage .boite>a{width:100%;justify-content:center;text-align:center}
+.tu-image{height:150px;width:100%;display:flex;align-items:center;justify-content:center}.tu-image .modele{width:130px}
+.tu-jeux{display:flex;align-items:center;gap:8px}.tu-jeux img{width:31%;min-width:0;border-radius:14px;border:3px solid var(--encre);aspect-ratio:4/3;object-fit:cover}
+.tu-points{display:flex;gap:8px}.tu-points i{width:9px;height:9px;border-radius:6px;background:var(--bord)}.tu-points i.ici{width:24px;background:var(--bleu)}
+.carte-score{display:block;max-width:100%;max-height:46dvh;border-radius:18px}

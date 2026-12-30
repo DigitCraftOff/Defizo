@@ -178,6 +178,15 @@
       });
     setTimeout(() => { if (canal === c && !partie && (!hote || enLigne)) enLigne ? chercher() : accueil('Aucun salon ouvert avec ce code. Vérifie-le avec ton ami.'); }, 9000);
 
+    // Comme dans les autres jeux, le temps joué rapporte XP et jetons (pas quand la partie dort).
+    let etatVu = '', remue = 0;
+    const paie = setInterval(() => {
+      if (canal !== c) return clearInterval(paie);
+      if (!partie || document.hidden) return;
+      const e = JSON.stringify(partie.s); if (e !== etatVu) { etatVu = e; remue = Date.now(); }
+      if (Date.now() - remue < 60000) sb.rpc('enregistrer', { p_jeu:jeu, p_score:0, p_secondes:20 }).then(() => {}, () => {});
+    }, 20000);
+
     /* --- dessin --- */
     function dessiner() {
       if (canal !== c || !partie) return;

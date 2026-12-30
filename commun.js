@@ -40,8 +40,9 @@ async function synchroniser() {
 // Le tournoi : un jeu par semaine, à partir du lundi (même liste que la base).
 const TOURNOI = ['enretard','coincoin','gouache','gloup','alambic','estran','sablefort','lacueillette'];
 const DUELS = ['morpion', 'alignes', 'dames'];   // les jeux à deux (duel.html)
-const DIRECTS = ['glow', 'gloup', 'gouache'];                        // les arènes en direct (jouer.html)
-const lienSalon = (jeu, code) => DIRECTS.includes(jeu) ? 'jouer.html?' + new URLSearchParams({ j:jeu, salon:code }) : 'duel.html?' + new URLSearchParams({ j:jeu, code });
+const DIRECTS = ['glow', 'gloup', 'gouache', 'grandgalop', 'letroquet'];                        // les arènes en direct (jouer.html)
+const SALONS = ['belote','tarot','rami','president','yams','petitbac','chromo','escalier','plusbas','troistours'];   // les jeux à plusieurs en salon
+const lienSalon = (jeu, code) => DIRECTS.includes(jeu) || SALONS.includes(jeu) ? 'jouer.html?' + new URLSearchParams({ j:jeu, salon:code }) : 'duel.html?' + new URLSearchParams({ j:jeu, code });
 const jeuDuTournoi = () => TOURNOI[Math.floor((jourParis() + 3) / 7) % TOURNOI.length];
 // Le rang qui accompagne le niveau.
 const RANGS = [[1,'Débutant'],[3,'Habitué'],[5,'Joueur confirmé'],[8,'As de la salle'],[10,'Expert'],[15,'Maître'],[20,'Légende']];

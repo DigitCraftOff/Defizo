@@ -33,8 +33,8 @@ document.querySelector('.scene-jeu').addEventListener('touchmove',e=>{if(e.cance
 const Q=new URLSearchParams(location.search), id=Q.get('j');
 if(!Object.hasOwn(JEUX,id)) location.replace('index.html');
 else {
-  const salon=(Q.get('salon')||'').toUpperCase(), direct=DIRECTS.includes(id)&&(Q.has('direct')||/^[A-Z0-9]{5}$/.test(salon))?{code:/^[A-Z0-9]{5}$/.test(salon)?salon:null}:null;
-  const jouer=()=>lancerJeu(id,{direct,charger:c=>c.src=`jeux/${id}/index.html`,defi:Q.get('defi'),quitter:()=>location.href='index.html',autre:k=>location.href='jouer.html?j='+k});
-  if(direct||!(DUELS.includes(id)||DIRECTS.includes(id))||Q.has('solo')||Q.has('defi')) jouer(); else choisirMode(id,()=>{history.replaceState(null,'','jouer.html?j='+id+'&solo=1'); jouer()});
+  const salon=(Q.get('salon')||'').toUpperCase(), direct=(DIRECTS.includes(id)||SALONS.includes(id))&&(Q.has('direct')||/^[A-Z0-9]{5}$/.test(salon))?{code:/^[A-Z0-9]{5}$/.test(salon)?salon:null}:null;
+  const jouer=()=>lancerJeu(id,{direct,charger:c=>c.src=`jeux/${id}/index.html`+(direct&&SALONS.includes(id)?'?salon':''),defi:Q.get('defi'),quitter:()=>location.href='index.html',autre:k=>location.href='jouer.html?j='+k});
+  if(direct||!(DUELS.includes(id)||DIRECTS.includes(id)||SALONS.includes(id))||Q.has('solo')||Q.has('defi')) jouer(); else choisirMode(id,()=>{history.replaceState(null,'','jouer.html?j='+id+'&solo=1'); jouer()});
 }
 </script></body></html>

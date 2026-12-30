@@ -1,8 +1,8 @@
 // Ce que les jeux en direct ont en commun : le salon (4 joueurs), la liste des présents,
 // les messages, les invitations et les fenêtres posées sur le jeu.
 // Ajouté dans le jeu par jouer.js, avant le module du jeu.
-window.salonDirect = function (jeu, { nom, message, change }) {
-  const D = window.PLAYZO_DIRECT, MAX = 4;
+window.salonDirect = function (jeu, { nom, message, change, max = 4, seul = 'Tu es seul pour l’instant, des robots jouent avec toi.' }) {
+  const D = window.PLAYZO_DIRECT, MAX = max;
   const moi = Array.from(crypto.getRandomValues(new Uint8Array(8)), x => 'abcdefghjkmnpqrstuvwxyz23456789'[x % 31]).join('');
   let canal = null, rang = 0, entre = false;
   const S = { D, MAX, moi, joueurs:[moi], noms:{ [moi]:'' } };
@@ -47,7 +47,7 @@ window.salonDirect = function (jeu, { nom, message, change }) {
     });
     return [faire('p', 'Code du salon'), faire('p', D.code, 'code'), partager, liste];
   }
-  const combien = () => S.joueurs.length < 2 ? 'Tu es seul pour l’instant, des robots jouent avec toi.' : `${S.joueurs.length} joueurs dans le salon.`;
+  const combien = () => S.joueurs.length < 2 ? seul : `${S.joueurs.length} joueurs dans le salon.`;
   const etat = faire('p'); S.etat = () => { etat.textContent = combien(); return etat; };
   S.entree = jouer => S.montrer(faire('h2', D.code ? 'Salon privé' : 'En direct'), ...invitation(), S.etat(), bouton('Jouer', jouer, 'go'));
   function salonOuvert() { const avant = [...panneau.children], cache = panneau.hidden; S.montrer(faire('h2', 'Inviter un ami'), ...invitation(), bouton('Retour au jeu', () => { panneau.replaceChildren(...avant); panneau.hidden = cache; })); }

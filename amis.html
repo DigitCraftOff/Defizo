@@ -135,7 +135,7 @@ async function retirer(nom){await sb.rpc('retirer_ami',{p_pseudo:nom}); $('a-inf
 function tete(a){const h=el('div','d-tete'), t=nomme(el('h2','',a.pseudo),a.pseudo); t.id='fa-nom'; h.append(t,bouton('Fermer','',()=>fiche.close())); return h}
 function proposer(a){
   const jeux=el('div','choix-duel');
-  jeux.append(...[...DUELS,...DIRECTS].map(j=>bouton(JEUX[j].nom,'gros',async()=>{const code=codeSalon(), {error}=await sb.rpc('inviter',{p_pseudo:a.pseudo,p_jeu:j,p_code:code});
+  jeux.append(...[...DUELS,...SALONS,...DIRECTS].map(j=>bouton(JEUX[j].nom,'gros',async()=>{const code=codeSalon(), {error}=await sb.rpc('inviter',{p_pseudo:a.pseudo,p_jeu:j,p_code:code});
     if(error){$('a-info').textContent=phrase(error);fiche.close();return}
     try{sessionStorage.setItem('duel_hote_'+code,'1')}catch(e){} location.href=lienSalon(j,code)})));
   fiche.replaceChildren(tete(a),el('p','','À quoi voulez-vous jouer ?'),jeux); if(!fiche.open)fiche.showModal();

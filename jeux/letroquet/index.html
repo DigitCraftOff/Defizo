@@ -1594,6 +1594,8 @@ window.__troquet = { get etat() { return { ecran, phase, mode, niveau, jeu, reco
 { const r = lire(CLE + '.reglages', {}) || {}; tapis = choisi(TAPIS, r.tapis); maQueue = choisi(QUEUES, r.queue); }
 majSon(); majMus(); taille(); montrer('titre');
 requestAnimationFrame(boucle);
+// Accroche pour le jeu à deux (letroquet-direct.js) : ses fonctions s'exécutent ici, à l'intérieur du jeu.
+window.dansLeJeu = f => eval('(' + f + ')()');
 })();
 
 </script>

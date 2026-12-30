@@ -91,7 +91,7 @@ const FAM={
 const deFamille=f=>ids.filter(k=>JEUX[k].fam===f);
 const RECENTS=['triomarche','demontage','porteaporte','tousabord','chatsperches'].filter(k=>JEUX[k]);
 const SELECTIONS=[   // des envies, à côté des familles
-  ['À jouer à deux','<circle cx="8" cy="9" r="3.5"/><circle cx="16.5" cy="10" r="3"/><path d="M2.5 20c0-7 11-7 11 0M14 16c3-2 8-1 8 4"/>','#d93f27',DUELS],
+  ['À jouer à plusieurs','<circle cx="8" cy="9" r="3.5"/><circle cx="16.5" cy="10" r="3"/><path d="M2.5 20c0-7 11-7 11 0M14 16c3-2 8-1 8 4"/>','#d93f27',[...DUELS,...SALONS,...DIRECTS]],
   ['Une partie en deux minutes','<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>','#0d6b4a',['zephyr','coincoin','enretard','lame','gloup','gouache','yams','morpion']],
   ['Pour jouer au calme','<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.500z"/>','#3d3f8f',['jardindesneuf','chatsperches','lareussite','triomarche','sirops','demontage','estran','miettes','tousabord','envol','deneige','lacueillette']]];
 
@@ -682,7 +682,7 @@ async function retirer(nom){await sb.rpc('retirer_ami',{p_pseudo:nom}); $('a-inf
 function tete(a){const h=el('div','d-tete'), t=nomme(el('h2','',a.pseudo),a.pseudo); t.id='fa-nom'; h.append(t,bouton('Fermer','',()=>fiche.close())); return h}
 function proposer(a){
   const jeux=el('div','choix-duel');
-  jeux.append(...[...DUELS,...DIRECTS].map(j=>bouton(JEUX[j].nom,'gros',async()=>{const code=codeSalon(), {error}=await sb.rpc('inviter',{p_pseudo:a.pseudo,p_jeu:j,p_code:code});
+  jeux.append(...[...DUELS,...SALONS,...DIRECTS].map(j=>bouton(JEUX[j].nom,'gros',async()=>{const code=codeSalon(), {error}=await sb.rpc('inviter',{p_pseudo:a.pseudo,p_jeu:j,p_code:code});
     if(error){$('a-info').textContent=phrase(error);fiche.close();return}
     try{sessionStorage.setItem('duel_hote_'+code,'1')}catch(e){} location.href=lienSalon(j,code)})));
   fiche.replaceChildren(tete(a),el('p','','À quoi voulez-vous jouer ?'),jeux); if(!fiche.open)fiche.showModal();
@@ -1309,9 +1309,9 @@ document.querySelector('.scene-jeu').addEventListener('touchmove',e=>{{if(e.canc
 const Q=new URLSearchParams(location.search), id=Q.get('j');
 if(!Object.hasOwn(JEUX,id)) location.replace('index.html');
 else {{
-  const salon=(Q.get('salon')||'').toUpperCase(), direct=DIRECTS.includes(id)&&(Q.has('direct')||/^[A-Z0-9]{{5}}$/.test(salon))?{{code:/^[A-Z0-9]{{5}}$/.test(salon)?salon:null}}:null;
-  const jouer=()=>lancerJeu(id,{{direct,charger:c=>c.src=`jeux/${{id}}/index.html`,defi:Q.get('defi'),quitter:()=>location.href='index.html',autre:k=>location.href='jouer.html?j='+k}});
-  if(direct||!(DUELS.includes(id)||DIRECTS.includes(id))||Q.has('solo')||Q.has('defi')) jouer(); else choisirMode(id,()=>{{history.replaceState(null,'','jouer.html?j='+id+'&solo=1'); jouer()}});
+  const salon=(Q.get('salon')||'').toUpperCase(), direct=(DIRECTS.includes(id)||SALONS.includes(id))&&(Q.has('direct')||/^[A-Z0-9]{{5}}$/.test(salon))?{{code:/^[A-Z0-9]{{5}}$/.test(salon)?salon:null}}:null;
+  const jouer=()=>lancerJeu(id,{{direct,charger:c=>c.src=`jeux/${{id}}/index.html`+(direct&&SALONS.includes(id)?'?salon':''),defi:Q.get('defi'),quitter:()=>location.href='index.html',autre:k=>location.href='jouer.html?j='+k}});
+  if(direct||!(DUELS.includes(id)||DIRECTS.includes(id)||SALONS.includes(id))||Q.has('solo')||Q.has('defi')) jouer(); else choisirMode(id,()=>{{history.replaceState(null,'','jouer.html?j='+id+'&solo=1'); jouer()}});
 }}
 </script></body></html>''')
 

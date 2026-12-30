@@ -5,7 +5,12 @@ function choisirMode(id, solo) {
   const s = el('button', 'plein gros', 'Solo'); s.onclick = () => { f.remove(); document.getElementById('attente').hidden = false; solo(); };
   const lien = (texte, mode, classe = 'bouton gros') => { const a = el('a', classe, texte); a.href = mode; return a; };
   b.append(el('h2', '', JEUX[id].nom), el('p', '', 'Comment veux-tu jouer ?'), s);
-  if (DIRECTS.includes(id)) {
+  if (SALONS.includes(id)) {
+    const code = el('form', 'code-form'), saisie = el('input'), ok = el('button', '', 'Rejoindre');
+    saisie.maxLength = 5; saisie.placeholder = 'Code d’un ami'; saisie.autocomplete = 'off'; saisie.autocapitalize = 'characters'; saisie.setAttribute('aria-label', 'Code du salon');
+    code.append(saisie, ok); code.onsubmit = e => { e.preventDefault(); const c = saisie.value.trim().toUpperCase(); if (/^[A-Z0-9]{5}$/.test(c)) location.href = lienSalon(id, c); else saisie.focus(); };
+    b.append(lien('Avec les joueurs de Playzo', 'jouer.html?direct=1&j=' + id), lien('Avec un ami (code)', lienSalon(id, codeSalon())), code);
+  } else if (DIRECTS.includes(id)) {
     // Arène en direct : publique, ou privée avec un code.
     const code = el('form', 'code-form'), saisie = el('input'), ok = el('button', '', 'Rejoindre');
     saisie.maxLength = 5; saisie.placeholder = 'Code d’un ami'; saisie.autocomplete = 'off'; saisie.autocapitalize = 'characters'; saisie.setAttribute('aria-label', 'Code du salon');
@@ -27,6 +32,7 @@ function brancherDirect(id, cadre, code, pret) {
       amis: async () => { if (!pseudo) return []; const { data } = await sb.rpc('mes_amis'); return data || []; },
       inviter: async p => !(await sb.rpc('inviter', { p_pseudo:p, p_jeu:id, p_code:code })).error,
     };
+    if (SALONS.includes(id)) return;   // le salon est déjà dans le jeu
     for (const nom of ['direct-salon', id + '-direct']) { const script = w.document.createElement('script'); script.src = '../../' + nom + '.js'; script.async = false; w.document.body.append(script); }
   }, { once:true });
 }
@@ -152,7 +158,9 @@ function lancerJeu(id, { charger, defi = 0, quitter, autre, direct = null }) {
     } catch (e) {}
     return envoyer();
   });
-  if (DIRECTS.includes(id) && sb) {
+  if (SALONS.includes(id) && direct) {
+    if (sb) brancherDirect(id, cadre, direct.code, pret.then(() => pseudo));
+  } else if (DIRECTS.includes(id) && sb) {
     if (direct) brancherDirect(id, cadre, direct.code, pret.then(() => pseudo)); else boutonDirect(id, cadre);
   }
   charger(cadre);

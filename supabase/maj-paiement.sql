@@ -1,4 +1,4 @@
--- Playzo, mise à jour : paiement par carte (historique, preuve de l'accord, remboursement).
+-- Défizo, mise à jour : paiement par carte (historique, preuve de l'accord, remboursement).
 -- À passer après maj-amis-plus.sql. Peut être relancé sans risque.
 begin;
 alter table public.achats add column if not exists paiement text;          -- référence du paiement chez Stripe

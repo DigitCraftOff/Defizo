@@ -1,4 +1,4 @@
--- Playzo, mise à jour : clans (équipes), discussion de clan et messages privés entre amis.
+-- Défizo, mise à jour : clans (équipes), discussion de clan et messages privés entre amis.
 -- À passer après maj-paiement.sql (donc après playzo-a-coller.sql). Peut être relancé sans risque.
 begin;
 
@@ -254,7 +254,7 @@ declare mot text; net text; sortie text := '';
 begin
   foreach mot in array regexp_split_to_array(p, '(?=\s)|(?<=\s)') loop
     net := regexp_replace(translate(lower(mot), 'àâäéèêëîïôöùûüçñ013457@$', 'aaaeeeeiioouuucnoieastas'), '[^a-z]', '', 'g');
-    if net <> '' and exists (select 1 from mots_interdits m where m.mot not in ('admin','moderateur','playzo','digitcraft','support','officiel')
+    if net <> '' and exists (select 1 from mots_interdits m where m.mot not in ('admin','moderateur','playzo','defizo','digitcraft','support','officiel')
         and (net = m.mot or net = m.mot || 's' or (not m.entier and length(m.mot) >= 5 and position(m.mot in net) = 1))) then
       mot := '***';
     end if;

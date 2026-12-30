@@ -7,7 +7,7 @@
   const $ = i => document.getElementById(i), zone = $('duel');
   const info = JEUX[jeu];
   document.body.classList.add(jeu);
-  document.title = info.nom + ' à deux · Playzo'; $('nom').textContent = info.nom;
+  document.title = info.nom + ' à deux · Défizo'; $('nom').textContent = info.nom;
 
   const garde = (k, v) => { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) {} return null; };
   const hasard = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), x => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x % 32]).join('');
@@ -123,7 +123,7 @@
       else if (hote) {
         const lien = new URL('duel.html?' + new URLSearchParams({ j:jeu, code }), location.href).href;
         const partager = bouton('Envoyer le lien à un ami', 'plein gros', async () => {
-          try { if (navigator.share) await navigator.share({ title:'Playzo', text:`Une partie de ${info.nom} ? Code ${code}`, url:lien }); else { await navigator.clipboard.writeText(lien); partager.textContent = 'Lien copié'; } } catch (e) {}
+          try { if (navigator.share) await navigator.share({ title:'Défizo', text:`Une partie de ${info.nom} ? Code ${code}`, url:lien }); else { await navigator.clipboard.writeText(lien); partager.textContent = 'Lien copié'; } } catch (e) {}
         });
         const amis = el('div', 'amis-salon');
         bloc.append(el('h2', '', 'Ton salon est ouvert'), el('p', '', 'Donne ce code à ton ami :'), el('p', 'code', code), partager, amis, el('p', 'note', 'La partie commence dès qu’il arrive.'));

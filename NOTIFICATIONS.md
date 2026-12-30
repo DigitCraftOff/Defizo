@@ -1,7 +1,7 @@
 # Notifications sur téléphone
 
 La cloche et la page Notifications marchent dès que `supabase/maj-notifs.sql` est passé.
-Les notifications quand Playzo est fermé demandent les trois réglages ci-dessous.
+Les notifications quand Défizo est fermé demandent les trois réglages ci-dessous.
 Les clés se tapent uniquement dans Vercel et Supabase : jamais dans le code, sur GitHub ou dans une conversation.
 
 ## 1. Fabriquer les clés
@@ -24,5 +24,5 @@ Activer si demandé, puis « Create a new hook » :
 - HTTP Headers : garder Content-type, ajouter `x-playzo-secret` avec la valeur de PUSH_SECRET
 
 ## 4. Essayer
-Sur le téléphone : page Notifications (la cloche) > Activer. Sur iPhone, ajouter d'abord Playzo à l'écran d'accueil.
+Sur le téléphone : page Notifications (la cloche) > Activer. Sur iPhone, ajouter d'abord Défizo à l'écran d'accueil.
 Demander à un autre compte d'envoyer un message.

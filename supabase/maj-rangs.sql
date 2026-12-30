@@ -1,4 +1,4 @@
--- Playzo : rangs dans les clans (Vétéran, Membre, Recrue) sous le chef et les sous-chefs.
+-- Défizo : rangs dans les clans (Vétéran, Membre, Recrue) sous le chef et les sous-chefs.
 -- À passer après maj-invitations.sql. Peut être relancé.
 begin;
 -- Les membres déjà là restent « membre » ; les prochains arrivent « recrue ».

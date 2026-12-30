@@ -1,4 +1,4 @@
--- Playzo, mise à jour : batailles entre clans (3 manches, 48 heures). À passer après maj-clans.sql. Peut être relancé.
+-- Défizo, mise à jour : batailles entre clans (3 manches, 48 heures). À passer après maj-clans.sql. Peut être relancé.
 begin;
 create table if not exists public.batailles (
   id bigint generated always as identity primary key,

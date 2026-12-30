@@ -1,4 +1,4 @@
-// La marque Playzo : logo, mascotte Zo (un jeton de salle d'arcade), avatars et icônes. Tout est dessiné ici.
+// La marque Défizo : logo, mascotte Zo (un jeton de salle d'arcade), avatars et icônes. Tout est dessiné ici.
 const ENCRE = '#12153a';
 const trait = (d, c = ENCRE, l = 3) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${l}" stroke-linecap="round" stroke-linejoin="round"/>`;
 const forme = (d, f) => `<path d="${d}" fill="${f}" stroke="${ENCRE}" stroke-width="3" stroke-linejoin="round"/>`;
@@ -75,7 +75,7 @@ function zoSVG(pose = 'salut') {
 // Le nom, dessiné lettre par lettre : le « o » est Zo.
 function logoSVG(couleur = 'currentColor') {
   const l = d => trait(d, couleur, 9);
-  return `<svg class="mot" viewBox="0 0 220 66" role="img" aria-label="Playzo">${l('M9 17v42') + l('M9 29.500C9 13 37 13 37 29.500S9 46 9 29.500')}${l('M51 7v38')}${l('M93 29.500C93 13 65 13 65 29.500S93 46 93 29.500') + l('M93 18v27')}${l('M107 18l13 26M135 18l-19 41')}${l('M148 18h21l-21 27h22')}<g transform="translate(166 1.6) scale(.82)">${tete('#ffc62b')}${yeux()}${sourire}</g></svg>`;
+  return `<svg class="mot" viewBox="0 -8 204 74" role="img" aria-label="Défizo">${l('M37 29.500C37 13 9 13 9 29.500S37 46 37 29.500') + l('M37 7v39')}${l('M52 30h26C78 13 52 13 52 30c0 16 17 19 25 11') + l('M62 3l9-7')}${l('M102 45V17c0-9 6-11 13-9') + l('M93 22h19')}${l('M126 19v27') + l('M126 7v.100')}${l('M139 19h21l-21 27h22')}<g transform="translate(156.6 1.6) scale(.82)">${tete('#ffc62b')}${yeux()}${sourire}</g></svg>`;
 }
 const I = d => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICONES = {

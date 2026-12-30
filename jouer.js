@@ -9,7 +9,7 @@ function choisirMode(id, solo) {
     const code = el('form', 'code-form'), saisie = el('input'), ok = el('button', '', 'Rejoindre');
     saisie.maxLength = 5; saisie.placeholder = 'Code d’un ami'; saisie.autocomplete = 'off'; saisie.autocapitalize = 'characters'; saisie.setAttribute('aria-label', 'Code du salon');
     code.append(saisie, ok); code.onsubmit = e => { e.preventDefault(); const c = saisie.value.trim().toUpperCase(); if (/^[A-Z0-9]{5}$/.test(c)) location.href = lienSalon(id, c); else saisie.focus(); };
-    b.append(lien('Avec les joueurs de Playzo', 'jouer.html?direct=1&j=' + id), lien('Avec un ami (code)', lienSalon(id, codeSalon())), code);
+    b.append(lien('Avec les joueurs de Défizo', 'jouer.html?direct=1&j=' + id), lien('Avec un ami (code)', lienSalon(id, codeSalon())), code);
   } else if (DIRECTS.includes(id)) {
     // Arène en direct : publique, ou privée avec un code.
     const code = el('form', 'code-form'), saisie = el('input'), ok = el('button', '', 'Rejoindre');
@@ -64,7 +64,7 @@ function diagnostic(cadre) {
 function lancerJeu(id, { charger, defi = 0, quitter, autre, direct = null }) {
   const jeu = JEUX[id], $ = i => document.getElementById(i), cadre = $('jeu');
   const minuteries = [], toutesLes = (ms, f) => minuteries.push(setInterval(f, ms));
-  document.title = jeu.nom + ' · Playzo'; $('nom').textContent = jeu.nom;
+  document.title = jeu.nom + ' · Défizo'; $('nom').textContent = jeu.nom;
   const depart = jeu.lire(), bilan = { secondes:0, xp:0, pieces:0, niveau:null };
   let dernierGeste = Date.now(), secondes = 0, pseudo = null, aMoi = false, envoye = 0, minuterie, enCours = Promise.resolve();
 

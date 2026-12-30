@@ -44,7 +44,7 @@ body.gd #pausebtn,body.gd #pause{display:none!important}`;
   /* ---------- Les écrans ---------- */
   function partage() {
     const b = bouton('Envoyer le lien', async () => {
-      try { if (navigator.share) await navigator.share({ title:'Playzo', text:`Rejoins-moi dans Glowyrm.io, code ${D.code}`, url:D.lien }); else { await navigator.clipboard.writeText(D.lien); b.textContent = 'Lien copié'; } } catch (e) {}
+      try { if (navigator.share) await navigator.share({ title:'Défizo', text:`Rejoins-moi dans Glowyrm.io, code ${D.code}`, url:D.lien }); else { await navigator.clipboard.writeText(D.lien); b.textContent = 'Lien copié'; } } catch (e) {}
     });
     return b;
   }

@@ -1,4 +1,4 @@
--- Playzo : bloquer un joueur, signaler un problème, écran de modération et statistiques.
+-- Défizo : bloquer un joueur, signaler un problème, écran de modération et statistiques.
 -- À passer après maj-rangs.sql. Peut être relancé.
 begin;
 create table if not exists public.blocages (

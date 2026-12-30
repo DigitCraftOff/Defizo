@@ -1,4 +1,4 @@
--- Playzo : être prévenu des messages. À passer après maj-chat.sql. Peut être relancé sans risque.
+-- Défizo : être prévenu des messages. À passer après maj-chat.sql. Peut être relancé sans risque.
 begin;
 -- Combien de messages du chat général depuis ma dernière lecture (affiché par une pastille, sans notification).
 create or replace function public.general_etat(p_apres bigint default null) returns jsonb

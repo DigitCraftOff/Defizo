@@ -36,7 +36,7 @@ window.salonDirect = function (jeu, { nom, message, change, max = 4, seul = 'Tu 
   function invitation() {
     if (!D.code) return [];
     const liste = faire('div'), partager = bouton('Envoyer le lien', async () => {
-      try { if (navigator.share) await navigator.share({ title:'Playzo', text:`Rejoins-moi dans ${nom}, code ${D.code}`, url:D.lien }); else { await navigator.clipboard.writeText(D.lien); partager.textContent = 'Lien copié'; } } catch (e) {}
+      try { if (navigator.share) await navigator.share({ title:'Défizo', text:`Rejoins-moi dans ${nom}, code ${D.code}`, url:D.lien }); else { await navigator.clipboard.writeText(D.lien); partager.textContent = 'Lien copié'; } } catch (e) {}
     });
     D.amis().then(amis => {
       for (const a of amis) if (a.en_ligne) {

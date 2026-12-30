@@ -1,4 +1,4 @@
--- Playzo : inviter ses amis dans son clan. À passer après maj-notifs.sql. Peut être relancé.
+-- Défizo : inviter ses amis dans son clan. À passer après maj-notifs.sql. Peut être relancé.
 begin;
 create table if not exists public.clan_invitations (
   clan bigint not null references public.clans(id) on delete cascade,

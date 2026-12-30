@@ -1,4 +1,4 @@
--- Playzo, mise à jour : le parrainage. À passer après maj-social.sql. Peut être relancé sans risque.
+-- Défizo, mise à jour : le parrainage. À passer après maj-social.sql. Peut être relancé sans risque.
 begin;
 -- Les quatre récompenses (elles ne s'achètent pas).
 insert into public.objets values

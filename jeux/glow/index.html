@@ -1972,7 +1972,7 @@ function setOnlineBtn() {
   const rc = $('roomcode'); if (rc) rc.hidden = !serverOk;
   const rb = $('ranked'); if (rb) { rb.hidden = false; rb.classList.remove('soon'); if (serverOk) rb.textContent = MYRANK && MYRANK.rpGames ? `🏆 Parties classées · ${MYRANK.rank.label} · ${MYRANK.rank.rp} RP` : '🏆 Parties classées · débute ta saison'; else { const l = lrGet(); rb.textContent = l.games ? `🏆 Classé solo · ${rankOf(l.rp).label} · ${l.rp} RP` : '🏆 Classé solo · débute ta saison'; } }
 }
-async function pingServer() { serverOk = false; setOnlineBtn(); return false; } // Playzo : pas de serveur propre au jeu, le direct passe par glow-direct.js
+async function pingServer() { serverOk = false; setOnlineBtn(); return false; } // Défizo : pas de serveur propre au jeu, le direct passe par glow-direct.js
 
 /* ---- sauvegarde cloud ---- */
 const SAVE_KEYS = ['serpent_meta', 'serpent_xp', 'serpent_best', 'serpent_skin', 'serpent_name', 'serpent_diff', 'serpent_m', 'serpent_o_amb'];

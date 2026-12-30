@@ -1,4 +1,4 @@
--- Playzo, mise à jour : progression des amis et des filleuls, classement et nouvelles entre amis.
+-- Défizo, mise à jour : progression des amis et des filleuls, classement et nouvelles entre amis.
 -- À passer après maj-parrainage.sql. Peut être relancé sans risque.
 begin;
 

@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Notifications · Playzo</title><meta name="theme-color" content="#2a3bd6"><link rel="icon" href="icones/icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icones/180.png"><link rel="manifest" href="manifest.webmanifest">
+<title>Notifications · Défizo</title><meta name="theme-color" content="#2a3bd6"><link rel="icon" href="icones/icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icones/180.png"><link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net"><link rel="preconnect" href="https://qhebiftctgzlmeisokmh.supabase.co" crossorigin><link rel="stylesheet" href="style.css"></head><body>
-<header class="haut"><div><a class="logo" href="index.html" data-logo aria-label="Playzo, accueil"></a><nav><a href="index.html" data-ic="jeux">Jeux</a><a href="defis.html" data-ic="cible">Défis</a><a href="clan.html" data-ic="blason">Clan</a><a href="boutique.html" data-ic="sac">Boutique</a><a href="classements.html" data-ic="coupe">Scores</a><a href="compte.html" data-ic="compte">Profil</a></nav><div class="bourse" id="bourse"></div><a class="cloche" id="cloche" href="notifications.html" data-ic="cloche" aria-label="Notifications" aria-current=page hidden></a></div></header>
+<header class="haut"><div><a class="logo" href="index.html" data-logo aria-label="Défizo, accueil"></a><nav><a href="index.html" data-ic="jeux">Jeux</a><a href="defis.html" data-ic="cible">Défis</a><a href="clan.html" data-ic="blason">Clan</a><a href="boutique.html" data-ic="sac">Boutique</a><a href="classements.html" data-ic="coupe">Scores</a><a href="compte.html" data-ic="compte">Profil</a></nav><div class="bourse" id="bourse"></div><a class="cloche" id="cloche" href="notifications.html" data-ic="cloche" aria-label="Notifications" aria-current=page hidden></a></div></header>
 <main class="etroit"><h1>Notifications</h1><p class="sous" id="n-resume"></p>
 <p class="vide" id="n-hors" hidden></p>
 <div id="n-corps" hidden>
@@ -35,12 +35,12 @@ async function charger(){
 async function telephone(){
   const b=$('n-push'), dire=t=>$('n-etat').textContent=t; b.hidden=true;
   const e=await etatPush();
-  if(e==='installer')return dire('Sur iPhone, ajoute d’abord Playzo à l’écran d’accueil (bouton Partager), puis reviens ici.');
+  if(e==='installer')return dire('Sur iPhone, ajoute d’abord Défizo à l’écran d’accueil (bouton Partager), puis reviens ici.');
   if(e==='absent')return dire('Ce navigateur ne permet pas les notifications.');
-  if(e==='ferme')return dire('Les notifications sur téléphone ne sont pas encore activées sur Playzo.');
+  if(e==='ferme')return dire('Les notifications sur téléphone ne sont pas encore activées sur Défizo.');
   if(e==='refuse')return dire('Les notifications sont bloquées. Autorise-les dans les réglages du navigateur.');
   b.hidden=false; b.textContent=e==='actif'?'Désactiver':'Activer'; b.className=e==='actif'?'':'plein';
-  dire(e==='actif'?'Cet appareil reçoit les notifications, même quand Playzo est fermé.':'Reçois les nouvelles même quand Playzo est fermé.');
+  dire(e==='actif'?'Cet appareil reçoit les notifications, même quand Défizo est fermé.':'Reçois les nouvelles même quand Défizo est fermé.');
   b.onclick=async()=>{b.disabled=true; try{if(e==='actif')await couperPush(); else await activerPush(); await telephone()}catch(x){dire('L’activation a échoué. Réessaie dans un instant.')} b.disabled=false};
 }
 $('n-tout').onclick=async()=>{await sb.rpc('lire_notifications'); charger()};

@@ -1,4 +1,4 @@
--- Playzo, mise à jour : récompenses de clan et notifications. À passer après maj-batailles.sql. Peut être relancé.
+-- Défizo, mise à jour : récompenses de clan et notifications. À passer après maj-batailles.sql. Peut être relancé.
 begin;
 
 /* ---------- Récompenses de clan ---------- */

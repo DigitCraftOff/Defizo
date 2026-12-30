@@ -1,4 +1,4 @@
--- Playzo, mise à jour : amis, tournoi de la semaine, série et carnet sur le compte, personnage.
+-- Défizo, mise à jour : amis, tournoi de la semaine, série et carnet sur le compte, personnage.
 -- À coller en entier dans Supabase > SQL Editor, puis Run. Peut être relancé sans risque.
 alter table public.profils add column if not exists perso jsonb not null default '{}';
 
@@ -59,7 +59,7 @@ insert into public.objets values
  ('c_rose','couleur','Rose',300,2,'#d0296a',0),
  ('c_tomate','couleur','Tomate',400,3,'#c2361f',0),
  ('c_violet','couleur','Violet',500,4,'#6b48e0',0),
- ('c_bleu','couleur','Bleu Playzo',600,5,'#2a3bd6',0),
+ ('c_bleu','couleur','Bleu Défizo',600,5,'#2a3bd6',0),
  ('c_or','couleur','Or',1200,8,'#8a5d00',0),
  ('t_curieux','titre','Curieux',100,1,'Curieux',0),
  ('t_matinal','titre','Lève-tôt',300,1,'Lève-tôt',0),
@@ -166,7 +166,7 @@ insert into public.objets values
  ('l_ski','lunettes','Masque de ski',500,6,'ski',0),
  ('l_pixel','lunettes','Lunettes pixel',600,7,'pixel',0),
  ('v_marin','tenue','Marinière',200,1,'marin',0),
- ('v_sweat','tenue','Sweat Playzo',0,4,'sweat',0),
+ ('v_sweat','tenue','Sweat Défizo',0,4,'sweat',0),
  ('v_maillot','tenue','Maillot de foot',300,2,'maillot',0),
  ('v_hawai','tenue','Chemise à fleurs',250,1,'hawai',0),
  ('v_blouson','tenue','Blouson en jean',350,2,'blouson',0),
@@ -252,13 +252,13 @@ insert into public.objets values
  ('x_flammes','aura','Flammes',1500,10,'flammes',0),
  ('x_arcenciel','aura','Arc-en-ciel',2500,14,'arcenciel',0),
  ('x_or','aura','Pluie d’or',0,1,'or',-2),
- ('t_createur','titre','Créateur de Playzo',0,1,'Créateur de Playzo',-3),
+ ('t_createur','titre','Créateur de Défizo',0,1,'Créateur de Défizo',-3),
  ('d_createur','cadre','Cadre du Créateur',0,1,'createur',-3),
  ('f_createur','fond','Bannière du Créateur',0,1,'createur',-3),
  ('c_createur','couleur','Rouge du Créateur',0,1,'#e3172f',-3),
  ('v_createur','tenue','Habit du Créateur',0,1,'createur',-3),
  ('m_createur','monture','Manette royale',0,1,'createur',-3),
- ('x_createur','aura','Signature Playzo',0,1,'createur',-3),
+ ('x_createur','aura','Signature Défizo',0,1,'createur',-3),
  ('t_givre','titre','Givré',0,1,'Givré',-2),
  ('d_sapin','cadre','Cadre sapin',0,1,'sapin',-2),
  ('k_bonhomme','compagnon','Bonhomme de neige',0,1,'bonhomme',-2),

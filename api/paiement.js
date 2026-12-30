@@ -1,4 +1,4 @@
-// Crée la page de paiement Stripe. La carte est saisie chez Stripe, jamais sur Playzo.
+// Crée la page de paiement Stripe. La carte est saisie chez Stripe, jamais sur Défizo.
 // Variables Vercel : SUPABASE_URL, SUPABASE_SERVICE_KEY, STRIPE_SECRET_KEY, SITE_URL
 const rep = (corps, status = 200) => Response.json(corps, { status });
 
@@ -35,7 +35,7 @@ export async function POST(request) {
     'line_items[0][quantity]': 1,
     'line_items[0][price_data][currency]': 'eur',
     'line_items[0][price_data][unit_amount]': objet.cents,
-    'line_items[0][price_data][product_data][name]': `Playzo · ${objet.nom}`,
+    'line_items[0][price_data][product_data][name]': `Défizo · ${objet.nom}`,
     'metadata[objet]': objet.id,
     'metadata[accord]': new Date().toISOString(),  // accès immédiat demandé, et accord parental pour un mineur
   };

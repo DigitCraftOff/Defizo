@@ -10,14 +10,14 @@ def tete(titre):
 <title>{titre}</title><meta name="theme-color" content="#2a3bd6"><link rel="icon" href="icones/icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icones/180.png"><link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net"><link rel="preconnect" href="https://qhebiftctgzlmeisokmh.supabase.co" crossorigin><link rel="stylesheet" href="style.css">'''
 def nav(ici): return ''.join(f'<a href="{u}" data-ic="{i}"{" aria-current=page" if u==ici else ""}>{t}</a>' for u,i,t in NAV)
-def entete(ici): return f'<header class="haut"><div><a class="logo" href="index.html" data-logo aria-label="Playzo, accueil"></a><nav>{nav(ici)}</nav><div class="bourse" id="bourse"></div><a class="cloche" id="cloche" href="notifications.html" data-ic="cloche" aria-label="Notifications"{" aria-current=page" if ici=="notifications.html" else ""} hidden></a></div></header>'
+def entete(ici): return f'<header class="haut"><div><a class="logo" href="index.html" data-logo aria-label="Défizo, accueil"></a><nav>{nav(ici)}</nav><div class="bourse" id="bourse"></div><a class="cloche" id="cloche" href="notifications.html" data-ic="cloche" aria-label="Notifications"{" aria-current=page" if ici=="notifications.html" else ""} hidden></a></div></header>'
 def onglets(ici): return f'<nav class="onglets" aria-label="Navigation">{nav(ici)}</nav>'
 PIED='<footer class="pied"><span data-logo></span><p>Des petits jeux faits maison.</p><a href="conditions.html">Conditions et confidentialité</a> <a href="cgv.html">Conditions de vente</a> <button type="button" class="lien" data-probleme>Signaler un problème</button></footer>'
 PAGES={}
 def page(nom,titre,corps,js='',large=False,avant=''):
     PAGES[nom]=dict(titre=titre,corps=corps,js=js,large=large,avant=avant)
     classe='' if large else ' class="etroit"'
-    open(nom,'w').write(f'''{tete(titre+" · Playzo" if nom!="index.html" else "Playzo")}</head><body>
+    open(nom,'w').write(f'''{tete(titre+" · Défizo" if nom!="index.html" else "Défizo")}</head><body>
 {entete(nom)}
 {avant}<main{classe}>{corps}</main>
 {PIED}
@@ -67,7 +67,7 @@ page('index.html','Jeux','''<div class="journee" id="journee" hidden>
 <section class="parcours" id="parcours" aria-labelledby="p-titre"><div class="p-tete"><h2 id="p-titre">Le parcours du jour</h2><p id="p-etat"></p></div><ol id="p-jeux"></ol></section>
 <a class="ban-tournoi" id="ban-tournoi" href="defis.html"><img id="bt-img" alt=""><span><b id="bt-nom"></b><small>Tournoi de la semaine : une couronne à gagner</small></span></a>
 <div class="familles" id="familles"></div>
-<a class="salon-accueil" href="chat.html"><div><b>Le chat de Playzo</b><small id="salon-dernier">Viens discuter avec les autres joueurs.</small></div><em class="bouton plein">Discuter</em></a>
+<a class="salon-accueil" href="chat.html"><div><b>Le chat de Défizo</b><small id="salon-dernier">Viens discuter avec les autres joueurs.</small></div><em class="bouton plein">Discuter</em></a>
 <div class="tete" id="liste"><h2 id="titre-liste">Tous les jeux</h2><div class="puces" id="filtres"></div></div>
 <div class="outils"><input class="chercher" id="chercher" type="search" placeholder="Chercher un jeu" aria-label="Chercher un jeu" autocomplete="off"><select id="tri" aria-label="Ranger les jeux"><option value="famille">Par famille</option><option value="az">De A à Z</option><option value="records">Mes records d’abord</option></select><button type="button" id="hasard">Au hasard</button></div>
 <div id="rayons"></div>
@@ -318,7 +318,7 @@ BOUTIQUE_CORPS='''<h1>Boutique</h1><p class="sous" id="etat">Chargement…</p><d
 BOUTIQUE_JS=r'''
 const $=i=>document.getElementById(i);
 const RAYONS={avatar:'Personnages',tete:'Expressions',dos:'Dos',cou:'Cou',pelage:'Pelages',costume:'Costumes',monture:'Montures',visage:'Visage',tenue:'Hauts',bas:'Bas',chaussures:'Chaussures',chapeau:'Chapeaux',lunettes:'Lunettes',objet:'Objets',compagnon:'Compagnons',aura:'Effets',pack:'Packs',cadre:'Cadres',fond:'Fonds',couleur:'Couleurs',titre:'Titres',recharge:'Éclairs'};
-const THEMES={p_fondateur:['or','Le premier pack de Playzo'],p_cosmos:['nuit','La tête dans les étoiles'],p_feerie:['arcenciel','Licorne et petits cœurs'],p_depart:['damier','Pour bien commencer, en jetons']};
+const THEMES={p_fondateur:['or','Le premier pack de Défizo'],p_cosmos:['nuit','La tête dans les étoiles'],p_feerie:['arcenciel','Licorne et petits cœurs'],p_depart:['damier','Pour bien commencer, en jetons']};
 const paiement=venteOuverte(); let passVu=false;
 let rayon=new URLSearchParams(location.search).get('r'); if(!Object.hasOwn(RAYONS,rayon||''))rayon=VESTIAIRE?'costume':'avatar';
 let cible=new URLSearchParams(location.search).get('o'), invite_=false;
@@ -455,7 +455,7 @@ async function montrer(){
 function payer(o){
   $('feuille').hidden=false; $('p-nom').textContent=o.nom; $('p-prix').textContent=euros(o.cents); $('p-accord').checked=false;
   $('p-case').hidden=$('p-payer').hidden=!paiement; $('p-accord').required=paiement;
-  $('p-info').textContent=paiement?'Ta carte est saisie chez Stripe. Playzo ne la voit jamais.':'Le paiement par carte n’est pas encore activé. Rien ne peut être débité.';
+  $('p-info').textContent=paiement?'Ta carte est saisie chez Stripe. Défizo ne la voit jamais.':'Le paiement par carte n’est pas encore activé. Rien ne peut être débité.';
   $('feuille').querySelector('form').onsubmit=async ev=>{ev.preventDefault(); if(!paiement)return;
     $('p-payer').disabled=true; $('p-info').textContent='Ouverture de la page de paiement…';
     try{const {data}=await sb.auth.getSession();
@@ -691,7 +691,7 @@ async function ouvrir(a){
   const {data:p,error}=await sb.rpc('profil_ami',{p_pseudo:a.pseudo}); if(error){$('a-info').textContent=phrase(error);return}
   const d=detailsDe(p.pseudo), zo=el('div','fa-zo'); zo.innerHTML=persoSVG(p.avatar,p.perso);
   const infos=el('p','fa-infos'); infos.append(el('b','',p.titre||rangDe(p.niveau)),el('span','',`Niveau ${p.niveau}`),el('span',p.en_ligne?'la':'',enLigneDepuis(p)),
-    el('span','',`Sur Playzo depuis le ${new Date(p.depuis).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}`),
+    el('span','',`Sur Défizo depuis le ${new Date(p.depuis).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}`),
     el('span','',`${duree(p.secondes)} de jeu, ${p.jeux} jeu${p.jeux>1?'x':''} essayé${p.jeux>1?'s':''}`));
   const plus=[]; if(d){infos.append(barreXP(d)); const t=el('dl','fa-duel');
     for(const [k,v] of [['Cette semaine',duree(d.semaine)],['Tu mènes',`${d.devant} jeu${d.devant>1?'x':''}`],['Devant toi',`${d.derriere} jeu${d.derriere>1?'x':''}`]]){const x=el('div'); x.append(el('dt','',k),el('dd','',v)); t.append(x)} plus.push(t)}
@@ -707,7 +707,7 @@ async function ouvrir(a){
 }
 $('f-ami').onsubmit=e=>{e.preventDefault(); ajouter($('a-pseudo').value)};
 $('a-inviter').onclick=async()=>{const u=new URL('index.html?parrain='+encodeURIComponent(pseudo),location.href).href;
-  try{if(navigator.share)await navigator.share({title:'Playzo',text:'Viens jouer avec moi sur Playzo',url:u});else{await navigator.clipboard.writeText(u);$('pr-info').textContent='Lien copié.'}}catch(e){}};
+  try{if(navigator.share)await navigator.share({title:'Défizo',text:'Viens jouer avec moi sur Défizo',url:u});else{await navigator.clipboard.writeText(u);$('pr-info').textContent='Lien copié.'}}catch(e){}};
 moi().then(r=>{pseudo=r.pseudo; bourse();
   if(!sb||!pseudo){const p=$('a-hors'); p.hidden=false; if(!sb){p.textContent='Les amis sont disponibles sur le site en ligne.';return}
     const a=el('a','bouton plein','Me connecter'); a.href='compte.html'; p.textContent='Connecte-toi et choisis un pseudo pour avoir des amis. '; p.append(a); return}
@@ -724,7 +724,7 @@ const id=window.FICHE||new URLSearchParams(location.search).get('j');
 const src=n=>typeof IMG!=='undefined'?IMG[n]:`img/${n}.webp`;
 if(!Object.hasOwn(JEUX,id)) location.replace('index.html');
 else{
-  const j=JEUX[id], mien=j.lire(); document.title=j.nom+' · Playzo';
+  const j=JEUX[id], mien=j.lire(); document.title=j.nom+' · Défizo';
   $('f-img').src=$('f-fond').src=src(id+'-h'); if(j.paysage)$('f-img').parentNode.classList.add('large');
   $('f-nom').textContent=j.nom; $('f-genre').textContent=j.genre; $('f-desc').textContent=j.desc; $('f-jouer').href='jouer.html?j='+id;
   if(mien){$('f-record').hidden=false; $('f-record').textContent='Ton record : '+nombre(mien)+' ('+j.unite+')'; $('f-defi').hidden=false; $('f-defi').onclick=()=>defier(id,mien)}
@@ -749,13 +749,13 @@ page('compte.html','Profil','''<h1>Profil</h1><p class="sous" id="etat">Chargeme
 <section class="carte"><h2>Tes records</h2><div id="records"></div></section></div>
 <section class="carte"><div class="ligne"><h2>Ton carnet de tampons</h2><span class="note" id="ca-compte"></span></div><p class="note">Joue une minute à un jeu pour gagner son tampon.</p><div class="carnet" id="carnet"></div></section>
 <section class="carte"><h2>Récompenses du carnet et de la série</h2><p class="note" id="pa-info"></p><ul class="paliers" id="paliers"></ul></section>
-<section class="carte" id="installer" hidden><h2>Playzo sur ton écran d’accueil</h2><p class="note" id="i-info">Une icône, plein écran, comme une application.</p><button class="plein" id="i-bouton">Installer</button></section>
+<section class="carte" id="installer" hidden><h2>Défizo sur ton écran d’accueil</h2><p class="note" id="i-info">Une icône, plein écran, comme une application.</p><button class="plein" id="i-bouton">Installer</button></section>
 <form class="carte" id="f-pseudo" hidden><label>Ton pseudo (visible dans les classements, 3 à 20 caractères)<input id="pseudo" minlength="3" maxlength="20" required></label><button class="plein">Enregistrer</button></form>
 <section class="carte" id="mes-achats" hidden><h2>Mes achats</h2><ul class="achats" id="achats"></ul><p class="note">Un problème avec un achat : contact@digitcraft.fr. <a href="cgv.html">Conditions de vente</a></p></section>
 <section class="carte" id="s-bloques" hidden><h2>Joueurs bloqués</h2><div class="liste-amis" id="l-bloques"></div></section>
 <p class="liens-mod"><a class="bouton" id="l-moderation" href="moderation.html" hidden>Modération et statistiques</a> <button type="button" data-probleme>Signaler un problème</button></p>
 <div id="actions" hidden><button id="sortir">Se déconnecter</button> <button id="effacer">Supprimer mon compte</button></div>
-<p class="note" style="margin-top:24px">Playzo garde ton e-mail (pour te connecter), ton pseudo, tes records et ton temps de jeu. La connexion passe par Google ou Discord : le service peut aussi transmettre ton nom et ta photo : ils sont gardés avec ton compte, sans être affichés. Seuls le pseudo, le personnage, les records et le temps de jeu sont visibles des autres.</p>''',r'''
+<p class="note" style="margin-top:24px">Défizo garde ton e-mail (pour te connecter), ton pseudo, tes records et ton temps de jeu. La connexion passe par Google ou Discord : le service peut aussi transmettre ton nom et ta photo : ils sont gardés avec ton compte, sans être affichés. Seuls le pseudo, le personnage, les records et le temps de jeu sont visibles des autres.</p>''',r'''
 const $=i=>document.getElementById(i), etat=t=>$('etat').textContent=t; let adresse='';
 // [nom, ce qu'il faut faire, texte de la médaille, couleur, avancement, but]
 const TROPHEES=(e,s)=>[
@@ -855,14 +855,14 @@ montrer();''')
 
 # ---------- Conditions ----------
 page('conditions.html','Conditions','''<h1>Conditions et confidentialité</h1>
-<section class="carte texte"><h2>Éditeur</h2><p>Playzo est édité par Julien Larrazet, entrepreneur individuel (EI), sous le nom Digitcraft.<br>Adresse : 47 impasse des Champs, 40090 Bascons<br>E-mail : <a href="mailto:contact@digitcraft.fr">contact@digitcraft.fr</a><br>SIRET : 895 269 389 00014<br>Directeur de la publication : Julien Larrazet</p>
-<h2>Notifications</h2><p>Si tu les actives sur ton appareil, Playzo garde l’adresse technique que ton navigateur lui donne pour te les envoyer. Elle passe par le service de ton navigateur (Google, Apple, Mozilla ou Microsoft). Tu peux les couper à tout moment sur la page Notifications.</p>
+<section class="carte texte"><h2>Éditeur</h2><p>Défizo est édité par Julien Larrazet, entrepreneur individuel (EI), sous le nom Digitcraft.<br>Adresse : 47 impasse des Champs, 40090 Bascons<br>E-mail : <a href="mailto:contact@digitcraft.fr">contact@digitcraft.fr</a><br>SIRET : 895 269 389 00014<br>Directeur de la publication : Julien Larrazet</p>
+<h2>Notifications</h2><p>Si tu les actives sur ton appareil, Défizo garde l’adresse technique que ton navigateur lui donne pour te les envoyer. Elle passe par le service de ton navigateur (Google, Apple, Mozilla ou Microsoft). Tu peux les couper à tout moment sur la page Notifications.</p>
 <h2>Hébergement</h2><p>Site : Vercel Inc., 440 N Barranca Avenue #4133, Covina, CA 91723, États-Unis (privacy@vercel.com).<br>Comptes et classements : Supabase.</p></section>
-<section class="carte texte"><h2>Tes données</h2><p>Si tu bloques un joueur ou signales un problème, Playzo enregistre ce blocage, ton message, la page et le type d’appareil utilisé. La modération voit les signalements, ainsi que des statistiques de fréquentation.</p><p>Le responsable du traitement est l’éditeur ci-dessus. Sans compte, ta progression et tes records restent sur ton appareil. Avec un compte (Google ou Discord), Playzo enregistre ton adresse e-mail, ton pseudo, tes records, ton temps de jeu, ta collection, ta liste d’amis, tes invitations à jouer, qui t’a parrainé (ton parrain voit ton pseudo, ton personnage, ton niveau, ton temps de jeu et le nombre de jeux essayés ; tes amis voient en plus ta présence, ta fiche et tes records), ta dernière visite, ta série et tes tampons. Si tu te connectes avec Google, Discord ou un autre service, il peut aussi transmettre ton nom et ta photo, qui ne sont pas affichés.</p>
-<p>Si tu utilises les clans ou les messages, Playzo enregistre ton clan, les points que tu lui apportes et tes messages. Un message du chat général est visible de tous les joueurs connectés, un message de clan des membres du clan, un message privé de son destinataire ; ils sont effacés au bout de 30 jours. Un message signalé peut être lu par l’éditeur. Ces données servent à faire fonctionner ton compte et les classements, et à repérer les scores impossibles : ceux-ci sont mis de côté et vérifiés par l’éditeur, qui peut suspendre un compte en cas de triche. Tes amis acceptés voient aussi si tu es en ligne ou depuis quand tu ne l’es plus, et ta fiche. Ton pseudo, ton personnage, tes records et ton temps de jeu sont visibles des autres joueurs. Elles sont gardées jusqu’à la suppression de ton compte, que tu peux faire toi-même depuis la page Profil.</p>
+<section class="carte texte"><h2>Tes données</h2><p>Si tu bloques un joueur ou signales un problème, Défizo enregistre ce blocage, ton message, la page et le type d’appareil utilisé. La modération voit les signalements, ainsi que des statistiques de fréquentation.</p><p>Le responsable du traitement est l’éditeur ci-dessus. Sans compte, ta progression et tes records restent sur ton appareil. Avec un compte (Google ou Discord), Défizo enregistre ton adresse e-mail, ton pseudo, tes records, ton temps de jeu, ta collection, ta liste d’amis, tes invitations à jouer, qui t’a parrainé (ton parrain voit ton pseudo, ton personnage, ton niveau, ton temps de jeu et le nombre de jeux essayés ; tes amis voient en plus ta présence, ta fiche et tes records), ta dernière visite, ta série et tes tampons. Si tu te connectes avec Google, Discord ou un autre service, il peut aussi transmettre ton nom et ta photo, qui ne sont pas affichés.</p>
+<p>Si tu utilises les clans ou les messages, Défizo enregistre ton clan, les points que tu lui apportes et tes messages. Un message du chat général est visible de tous les joueurs connectés, un message de clan des membres du clan, un message privé de son destinataire ; ils sont effacés au bout de 30 jours. Un message signalé peut être lu par l’éditeur. Ces données servent à faire fonctionner ton compte et les classements, et à repérer les scores impossibles : ceux-ci sont mis de côté et vérifiés par l’éditeur, qui peut suspendre un compte en cas de triche. Tes amis acceptés voient aussi si tu es en ligne ou depuis quand tu ne l’es plus, et ta fiche. Ton pseudo, ton personnage, tes records et ton temps de jeu sont visibles des autres joueurs. Elles sont gardées jusqu’à la suppression de ton compte, que tu peux faire toi-même depuis la page Profil.</p>
 <p>Tu peux demander à consulter, corriger, récupérer ou effacer tes données, ou t’opposer à leur traitement, en écrivant à <a href="mailto:contact@digitcraft.fr">contact@digitcraft.fr</a>. Si la réponse ne te convient pas, tu peux saisir la CNIL (cnil.fr).</p>
-<p>Playzo n’affiche pas de publicité. Le site garde sur ton appareil ce qu’il faut pour fonctionner : connexion, records, favoris.</p></section>
-<section class="carte texte"><h2>Règles</h2><p>Le jeu est gratuit. Les jetons se gagnent en jouant (le pass de saison, payant, en ajoute à ses paliers) et n’ont aucune valeur en argent. <span id="c-vente">Playzo ne vend rien pour le moment.</span> Choisis un pseudo correct : un compte qui triche ou qui insulte peut être retiré des classements. Dans les discussions : pas d’insultes, pas de harcèlement, pas de liens, et ne donne jamais ton adresse, ton numéro, ton école ou tes mots de passe. Un message gênant se signale en le touchant. Si tu as moins de 15 ans, demande l’accord d’un parent avant de créer un compte.</p>
+<p>Défizo n’affiche pas de publicité. Le site garde sur ton appareil ce qu’il faut pour fonctionner : connexion, records, favoris.</p></section>
+<section class="carte texte"><h2>Règles</h2><p>Le jeu est gratuit. Les jetons se gagnent en jouant (le pass de saison, payant, en ajoute à ses paliers) et n’ont aucune valeur en argent. <span id="c-vente">Défizo ne vend rien pour le moment.</span> Choisis un pseudo correct : un compte qui triche ou qui insulte peut être retiré des classements. Dans les discussions : pas d’insultes, pas de harcèlement, pas de liens, et ne donne jamais ton adresse, ton numéro, ton école ou tes mots de passe. Un message gênant se signale en le touchant. Si tu as moins de 15 ans, demande l’accord d’un parent avant de créer un compte.</p>
 <h2>Contact</h2><p>Une question ou un problème : <a href="mailto:contact@digitcraft.fr">contact@digitcraft.fr</a>.</p></section>''',r'''
 if(venteOuverte()){const v=document.getElementById('c-vente'), a=el('a','','conditions de vente'); a.href='cgv.html';
   v.textContent='La boutique propose aussi des articles payants et un pass de saison : voir les '; v.append(a,'. Les achats sont enregistrés avec leur date, leur montant et ta référence de paiement ; la carte est traitée par Stripe.')}''')
@@ -870,14 +870,14 @@ if(venteOuverte()){const v=document.getElementById('c-vente'), a=el('a','','cond
 # ---------- Conditions de vente ----------
 page('cgv.html','Conditions de vente','''<h1>Conditions de vente</h1><p class="sous" id="v-etat"></p>
 <section class="carte texte"><h2>Vendeur</h2><p>Julien Larrazet, entrepreneur individuel (EI), sous le nom Digitcraft, 47 impasse des Champs, 40090 Bascons. SIRET 895 269 389 00014. E-mail : <a href="mailto:contact@digitcraft.fr">contact@digitcraft.fr</a>.</p></section>
-<section class="carte texte"><h2>Ce qui est vendu</h2><p>Des articles numériques qui décorent ton profil sur Playzo : avatars, cadres, fonds et titres, seuls ou en pack. Ils ne donnent aucun avantage de jeu et ne contiennent pas de jetons (le pass de saison est décrit plus bas). Ils sont liés à ton compte, sans valeur en argent, et ne se revendent ni ne s’échangent. Il n’y a ni tirage au sort ni abonnement. Jouer reste gratuit.</p>
+<section class="carte texte"><h2>Ce qui est vendu</h2><p>Des articles numériques qui décorent ton profil sur Défizo : avatars, cadres, fonds et titres, seuls ou en pack. Ils ne donnent aucun avantage de jeu et ne contiennent pas de jetons (le pass de saison est décrit plus bas). Ils sont liés à ton compte, sans valeur en argent, et ne se revendent ni ne s’échangent. Il n’y a ni tirage au sort ni abonnement. Jouer reste gratuit.</p>
 <h2>Pass de saison</h2><p>Le pass débloque, pendant la saison dont les dates sont affichées sur la page Saison, des récompenses décoratives et des jetons, la monnaie du jeu, dont les quantités sont affichées palier par palier. Les jetons servent dans la boutique, y compris pour les recharges d’éclairs qui doublent l’XP ; ils ne se convertissent pas en argent. Il se paie une seule fois, sans renouvellement. En cas de remboursement, les récompenses et jetons du pass sont retirés. Les récompenses se gagnent en jouant : un palier non atteint à la fin de la saison n’est plus accessible.</p>
-<h2>Prix et paiement</h2><p>Les prix sont en euros, toutes taxes comprises, affichés avant le paiement. <span id="v-tva"></span> Le paiement se fait en une fois sur la page sécurisée de Stripe : Playzo ne voit jamais ta carte.</p>
+<h2>Prix et paiement</h2><p>Les prix sont en euros, toutes taxes comprises, affichés avant le paiement. <span id="v-tva"></span> Le paiement se fait en une fois sur la page sécurisée de Stripe : Défizo ne voit jamais ta carte.</p>
 <h2>Commande et livraison</h2><p>Tu choisis un article, tu coches la case, tu paies : l’article arrive aussitôt dans ta collection. Tu reçois par e-mail la confirmation de ton achat, et tu le retrouves dans « Mes achats » sur la page Profil.</p>
 <h2>Droit de rétractation</h2><p>Un achat en ligne ouvre en principe un délai de rétractation de 14 jours. Pour un contenu numérique livré immédiatement, ce droit s’éteint si tu demandes la livraison tout de suite et reconnais le perdre (article L221-28, 13° du Code de la consommation). C’est la case à cocher avant de payer. Sans la cocher, l’achat n’est pas possible.</p>
 <h2>Mineurs</h2><p>Si tu as moins de 18 ans, demande l’accord d’un parent avant tout achat. Un parent peut nous écrire pour faire rembourser un achat fait sans son accord.</p></section>
 <section class="carte texte"><h2>Garanties et réclamations</h2><p>Tu bénéficies de la garantie légale de conformité des contenus numériques (articles L224-25-12 et suivants du Code de la consommation). Un article manquant ou qui ne s’affiche pas : écris à <a href="mailto:contact@digitcraft.fr">contact@digitcraft.fr</a> avec ton pseudo et la date d’achat. Il sera corrigé ou remboursé, et un article remboursé est retiré de ta collection.</p>
-<h2>Compte et arrêt du service</h2><p>Supprimer ton compte efface ta collection, articles achetés compris. Un compte suspendu pour triche ou insultes peut perdre l’accès au site. Si Playzo devait fermer, les joueurs seraient prévenus à l’avance.</p>
+<h2>Compte et arrêt du service</h2><p>Supprimer ton compte efface ta collection, articles achetés compris. Un compte suspendu pour triche ou insultes peut perdre l’accès au site. Si Défizo devait fermer, les joueurs seraient prévenus à l’avance.</p>
 <h2>Médiation et litiges</h2><p>Écris-nous d’abord. Sans solution, tu peux saisir gratuitement un médiateur de la consommation. <span id="v-mediateur"></span> Ces conditions relèvent du droit français.</p></section>''',r'''
 const $=i=>document.getElementById(i), c=window.PLAYZO||{}, m=c.mediateur;
 $('v-etat').textContent=venteOuverte()?'':'La vente n’est pas encore ouverte : rien ne peut être débité.';
@@ -1033,12 +1033,12 @@ async function charger(){
 async function telephone(){
   const b=$('n-push'), dire=t=>$('n-etat').textContent=t; b.hidden=true;
   const e=await etatPush();
-  if(e==='installer')return dire('Sur iPhone, ajoute d’abord Playzo à l’écran d’accueil (bouton Partager), puis reviens ici.');
+  if(e==='installer')return dire('Sur iPhone, ajoute d’abord Défizo à l’écran d’accueil (bouton Partager), puis reviens ici.');
   if(e==='absent')return dire('Ce navigateur ne permet pas les notifications.');
-  if(e==='ferme')return dire('Les notifications sur téléphone ne sont pas encore activées sur Playzo.');
+  if(e==='ferme')return dire('Les notifications sur téléphone ne sont pas encore activées sur Défizo.');
   if(e==='refuse')return dire('Les notifications sont bloquées. Autorise-les dans les réglages du navigateur.');
   b.hidden=false; b.textContent=e==='actif'?'Désactiver':'Activer'; b.className=e==='actif'?'':'plein';
-  dire(e==='actif'?'Cet appareil reçoit les notifications, même quand Playzo est fermé.':'Reçois les nouvelles même quand Playzo est fermé.');
+  dire(e==='actif'?'Cet appareil reçoit les notifications, même quand Défizo est fermé.':'Reçois les nouvelles même quand Défizo est fermé.');
   b.onclick=async()=>{b.disabled=true; try{if(e==='actif')await couperPush(); else await activerPush(); await telephone()}catch(x){dire('L’activation a échoué. Réessaie dans un instant.')} b.disabled=false};
 }
 $('n-tout').onclick=async()=>{await sb.rpc('lire_notifications'); charger()};
@@ -1298,7 +1298,7 @@ LECTEUR='''<header class="barre-jeu"><a class="bouton" id="sortir-jeu" href="ind
 <div class="scene-jeu"><iframe id="jeu" title="Jeu" allow="fullscreen; autoplay; accelerometer; gyroscope; web-share"></iframe><div class="attente" id="attente"><img alt=""><b></b><small></small></div></div>
 <button type="button" id="plus" aria-label="Menu du jeu" aria-haspopup="true" hidden>⋯</button><div id="menu-jeu" role="dialog" aria-label="Menu du jeu" hidden></div>
 <aside id="panneau" hidden><button id="fermer" style="float:right">Fermer</button><h2>Classement</h2><p class="note" id="legende"></p><div id="liste"></div><button class="plein" id="defier" hidden>Défier un ami</button></aside>'''
-open('jouer.html','w').write(f'''{tete("Jouer · Playzo")}
+open('jouer.html','w').write(f'''{tete("Jouer · Défizo")}
 <style>html{{overflow:hidden;overscroll-behavior:none}}
 body{{height:100dvh;padding:0;overflow:hidden;overscroll-behavior:none;display:flex;flex-direction:column}}
 {STYLE_JEU}</style></head><body class="lecteur">
@@ -1316,7 +1316,7 @@ else {{
 </script></body></html>''')
 
 # ---------- Parties à deux ----------
-open('duel.html','w').write(f'''{tete("Jouer à deux · Playzo")}
+open('duel.html','w').write(f'''{tete("Jouer à deux · Défizo")}
 <link rel="stylesheet" href="duel.css"></head><body class="page-duel">
 <header class="barre-duel"><a class="bouton" href="index.html" aria-label="Retour aux jeux" data-ic="retour"></a><h1 id="nom"></h1></header>
 <main class="etroit" id="duel"></main>
@@ -1325,5 +1325,5 @@ open('duel.html','w').write(f'''{tete("Jouer à deux · Playzo")}
 </body></html>''')
 
 # Installation sur l'écran d'accueil du téléphone
-json.dump({"name":"Playzo","short_name":"Playzo","lang":"fr","start_url":"index.html","display":"standalone","background_color":"#2a3bd6","theme_color":"#2a3bd6",
+json.dump({"name":"Défizo","short_name":"Défizo","lang":"fr","start_url":"index.html","display":"standalone","background_color":"#2a3bd6","theme_color":"#2a3bd6",
   "icons":[{"src":f"icones/{n}.png","sizes":f"{n}x{n}","type":"image/png","purpose":"any maskable"} for n in (192,512)]},open('manifest.webmanifest','w'))

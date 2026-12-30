@@ -1,4 +1,4 @@
--- Playzo : inviter un ami dans tous les jeux à plusieurs (salons de la ludothèque compris).
+-- Défizo : inviter un ami dans tous les jeux à plusieurs (salons de la ludothèque compris).
 -- À coller en une fois dans Supabase > SQL Editor, puis Run. Peut être relancé sans risque.
 create or replace function public.inviter(p_pseudo text, p_jeu text, p_code text) returns void
 language plpgsql security definer set search_path = public as $$

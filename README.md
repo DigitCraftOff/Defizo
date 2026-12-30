@@ -1,4 +1,4 @@
-# Playzo
+# Défizo
 
 Plateforme de jeux : 37 jeux, comptes (Google, Discord), amis, classement par jeu et classement général.
 Site statique, deux petites fonctions pour le paiement (`api/`) + Supabase pour les comptes et la base.

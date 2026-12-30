@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Boutique · Playzo</title><meta name="theme-color" content="#2a3bd6"><link rel="icon" href="icones/icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icones/180.png"><link rel="manifest" href="manifest.webmanifest">
+<title>Boutique · Défizo</title><meta name="theme-color" content="#2a3bd6"><link rel="icon" href="icones/icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icones/180.png"><link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net"><link rel="preconnect" href="https://qhebiftctgzlmeisokmh.supabase.co" crossorigin><link rel="stylesheet" href="style.css"></head><body>
-<header class="haut"><div><a class="logo" href="index.html" data-logo aria-label="Playzo, accueil"></a><nav><a href="index.html" data-ic="jeux">Jeux</a><a href="defis.html" data-ic="cible">Défis</a><a href="clan.html" data-ic="blason">Clan</a><a href="boutique.html" data-ic="sac" aria-current=page>Boutique</a><a href="classements.html" data-ic="coupe">Scores</a><a href="compte.html" data-ic="compte">Profil</a></nav><div class="bourse" id="bourse"></div><a class="cloche" id="cloche" href="notifications.html" data-ic="cloche" aria-label="Notifications" hidden></a></div></header>
+<header class="haut"><div><a class="logo" href="index.html" data-logo aria-label="Défizo, accueil"></a><nav><a href="index.html" data-ic="jeux">Jeux</a><a href="defis.html" data-ic="cible">Défis</a><a href="clan.html" data-ic="blason">Clan</a><a href="boutique.html" data-ic="sac" aria-current=page>Boutique</a><a href="classements.html" data-ic="coupe">Scores</a><a href="compte.html" data-ic="compte">Profil</a></nav><div class="bourse" id="bourse"></div><a class="cloche" id="cloche" href="notifications.html" data-ic="cloche" aria-label="Notifications" hidden></a></div></header>
 <main class="etroit"><h1>Boutique</h1><p class="sous" id="etat">Chargement…</p><div id="contenu" hidden>
 <section class="joueur garde-robe" id="joueur" aria-label="Ton personnage"><span id="j-av"></span><div><strong id="j-nom"></strong><span id="j-titre"></span><small id="j-niveau"></small></div><a class="bouton" id="vers" href="vestiaire.html">Mon vestiaire</a></section>
 <div class="essayage" id="essayage" hidden><span id="e-av"></span><div><b id="e-nom"></b><small id="e-info"></small></div><button id="e-action"></button></div>
@@ -21,7 +21,7 @@ const VESTIAIRE=false;
 
 const $=i=>document.getElementById(i);
 const RAYONS={avatar:'Personnages',tete:'Expressions',dos:'Dos',cou:'Cou',pelage:'Pelages',costume:'Costumes',monture:'Montures',visage:'Visage',tenue:'Hauts',bas:'Bas',chaussures:'Chaussures',chapeau:'Chapeaux',lunettes:'Lunettes',objet:'Objets',compagnon:'Compagnons',aura:'Effets',pack:'Packs',cadre:'Cadres',fond:'Fonds',couleur:'Couleurs',titre:'Titres',recharge:'Éclairs'};
-const THEMES={p_fondateur:['or','Le premier pack de Playzo'],p_cosmos:['nuit','La tête dans les étoiles'],p_feerie:['arcenciel','Licorne et petits cœurs'],p_depart:['damier','Pour bien commencer, en jetons']};
+const THEMES={p_fondateur:['or','Le premier pack de Défizo'],p_cosmos:['nuit','La tête dans les étoiles'],p_feerie:['arcenciel','Licorne et petits cœurs'],p_depart:['damier','Pour bien commencer, en jetons']};
 const paiement=venteOuverte(); let passVu=false;
 let rayon=new URLSearchParams(location.search).get('r'); if(!Object.hasOwn(RAYONS,rayon||''))rayon=VESTIAIRE?'costume':'avatar';
 let cible=new URLSearchParams(location.search).get('o'), invite_=false;
@@ -158,7 +158,7 @@ async function montrer(){
 function payer(o){
   $('feuille').hidden=false; $('p-nom').textContent=o.nom; $('p-prix').textContent=euros(o.cents); $('p-accord').checked=false;
   $('p-case').hidden=$('p-payer').hidden=!paiement; $('p-accord').required=paiement;
-  $('p-info').textContent=paiement?'Ta carte est saisie chez Stripe. Playzo ne la voit jamais.':'Le paiement par carte n’est pas encore activé. Rien ne peut être débité.';
+  $('p-info').textContent=paiement?'Ta carte est saisie chez Stripe. Défizo ne la voit jamais.':'Le paiement par carte n’est pas encore activé. Rien ne peut être débité.';
   $('feuille').querySelector('form').onsubmit=async ev=>{ev.preventDefault(); if(!paiement)return;
     $('p-payer').disabled=true; $('p-info').textContent='Ouverture de la page de paiement…';
     try{const {data}=await sb.auth.getSession();

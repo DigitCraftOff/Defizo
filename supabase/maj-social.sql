@@ -1,4 +1,4 @@
--- Playzo, mise à jour : amis (en ligne, fiche, invitations) et anti-triche.
+-- Défizo, mise à jour : amis (en ligne, fiche, invitations) et anti-triche.
 -- À passer après maj-accueil.sql. Peut être relancé sans risque.
 begin;
 

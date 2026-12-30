@@ -1,4 +1,4 @@
--- Playzo, modération des pseudos. À coller dans Supabase > SQL Editor, puis Run. Peut être relancé.
+-- Défizo, modération des pseudos. À coller dans Supabase > SQL Editor, puis Run. Peut être relancé.
 create table if not exists public.mots_interdits (mot text primary key, entier boolean not null default false);
 create table if not exists public.signalements (
   par uuid not null references public.profils(id) on delete cascade,

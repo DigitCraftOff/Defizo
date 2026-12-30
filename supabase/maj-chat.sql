@@ -1,4 +1,4 @@
--- Playzo : le chat général, ouvert à tous les joueurs qui ont un compte.
+-- Défizo : le chat général, ouvert à tous les joueurs qui ont un compte.
 -- À coller en une fois dans Supabase > SQL Editor, après les autres mises à jour. Peut être relancé sans risque.
 -- (Si maj-clans.sql est relancé un jour, relancer ce fichier ensuite.)
 alter table public.messages add column if not exists general boolean not null default false;

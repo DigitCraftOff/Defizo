@@ -1,13 +1,13 @@
--- Playzo : la tenue unique du Créateur, donnée au seul joueur « Kiyataa ». Peut être relancé.
+-- Défizo : la tenue unique du Créateur, donnée au seul joueur « Kiyataa ». Peut être relancé.
 begin;
 insert into public.objets values
- ('t_createur','titre','Créateur de Playzo',0,1,'Créateur de Playzo',-3),
+ ('t_createur','titre','Créateur de Défizo',0,1,'Créateur de Défizo',-3),
  ('d_createur','cadre','Cadre du Créateur',0,1,'createur',-3),
  ('f_createur','fond','Bannière du Créateur',0,1,'createur',-3),
  ('c_createur','couleur','Rouge du Créateur',0,1,'#e3172f',-3),
  ('v_createur','tenue','Habit du Créateur',0,1,'createur',-3),
  ('m_createur','monture','Manette royale',0,1,'createur',-3),
- ('x_createur','aura','Signature Playzo',0,1,'createur',-3)
+ ('x_createur','aura','Signature Défizo',0,1,'createur',-3)
 on conflict (id) do update set type = excluded.type, nom = excluded.nom, prix = excluded.prix, niveau = excluded.niveau, valeur = excluded.valeur, cents = excluded.cents;
 do $$
 declare k uuid;
@@ -17,7 +17,7 @@ begin
   -- personne d'autre ne doit l'avoir
   delete from possessions where objet like '%\_createur' and joueur <> k;
   insert into possessions select k, id from objets where cents = -3 on conflict do nothing;
-  update profils set titre = 'Créateur de Playzo', cadre = 'createur', fond = 'createur', couleur = '#e3172f',
+  update profils set titre = 'Créateur de Défizo', cadre = 'createur', fond = 'createur', couleur = '#e3172f',
     avatar = case when avatar = 'patate' then 'zo' else avatar end,
     perso = (coalesce(perso, '{}'::jsonb) - 'chapeau') || '{"tenue":"createur","monture":"createur","aura":"createur"}'::jsonb
   where id = k;

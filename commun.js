@@ -207,7 +207,7 @@ function tutoriel(ensuite) {
     ['Choisis un jeu', 'Chaque partie te rapporte des points et des jetons.', `<span class="tu-jeux">${jeux}</span>`],
     ['Habille ton Zo', 'Avec tes jetons : habits, chapeaux et montures dans la boutique.', `<span class="modele">${persoSVG('zo', { tenue:depart ? depart.valeur : 'roi', monture:'skate' })}</span>`],
     ['Reviens chaque jour', 'Dans Défis : un cadeau, des missions et le pass du mois.', `<span class="modele">${zoSVG('cadeau')}</span>`]];
-  const f = el('div', 'fete guide tuto'), b = el('div', 'boite'); f.setAttribute('role', 'dialog'); f.setAttribute('aria-label', 'Découvrir Playzo');
+  const f = el('div', 'fete guide tuto'), b = el('div', 'boite'); f.setAttribute('role', 'dialog'); f.setAttribute('aria-label', 'Découvrir Défizo');
   const image = el('div', 'tu-image'), titre = el('h2'), texte = el('p', 'sous'), points = el('div', 'tu-points');
   const ok = el('button', 'plein gros'), non = el('button', '', 'Passer'); ok.type = non.type = 'button'; let i = 0;
   texte.setAttribute('aria-live', 'polite'); points.setAttribute('aria-hidden', 'true'); points.append(...ETAPES.map(() => el('i')));
@@ -259,14 +259,14 @@ function proposerConnexion(ensuite) {
 const enApplication = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 function proposerInstallation() {
   noter('playzo_installer');
-  const { f, b } = feuille('Mets Playzo sur ton écran d’accueil', 'Une icône pour jouer en un geste, en plein écran, avec les notifications.', 'cadeau');
+  const { f, b } = feuille('Mets Défizo sur ton écran d’accueil', 'Une icône pour jouer en un geste, en plein écran, avec les notifications.', 'cadeau');
   const non = el('button', '', 'Plus tard'); non.type = 'button'; non.onclick = () => f.remove();
   if (invite) {
     const oui = el('button', 'plein gros', 'Installer'); oui.type = 'button';
     oui.onclick = async () => { f.remove(); invite.prompt(); await invite.userChoice; invite = null; }; b.append(oui, non);
   } else {
     const l = el('ol', 'etapes');
-    for (const t of ['Touche le bouton Partager de ton navigateur (le carré avec une flèche).', 'Choisis « Sur l’écran d’accueil », puis « Ajouter ».', 'Ouvre Playzo avec sa nouvelle icône et connecte-toi.']) l.append(el('li', '', t));
+    for (const t of ['Touche le bouton Partager de ton navigateur (le carré avec une flèche).', 'Choisis « Sur l’écran d’accueil », puis « Ajouter ».', 'Ouvre Défizo avec sa nouvelle icône et connecte-toi.']) l.append(el('li', '', t));
     non.textContent = 'Compris'; b.append(l, non);
   }
 }
@@ -361,12 +361,12 @@ async function carteScore(id, score) {
     x.drawImage(p, 835 - vl * e / 2, 1090 - vh * e);
   } catch (e) {}
   ecrire('Tu fais mieux ?', 1205, 88, '#ffc62b');
-  ecrire(location.host.includes('.') ? location.host : 'Playzo', 1290, 38, '#dfe2ff', 600);
+  ecrire(location.host.includes('.') ? location.host : 'Défizo', 1290, 38, '#dfe2ff', 600);
   return new Promise(ok => c.toBlob(ok, 'image/png'));
 }
 async function defier(id, score) {
   const lien = new URL('jouer.html?j=' + id + '&defi=' + score, location.href).href;
-  const texte = `J’ai fait ${nombre(score)} ${JEUX[id].unite} à ${JEUX[id].nom} sur Playzo. Tu fais mieux ?`;
+  const texte = `J’ai fait ${nombre(score)} ${JEUX[id].unite} à ${JEUX[id].nom} sur Défizo. Tu fais mieux ?`;
   if (window.APERCU) return fete('Ton défi', [texte, 'Une fois le site en ligne, ce message part avec le lien du jeu.'], 'salut');
   document.querySelector('.fete')?.remove();
   const f = el('div', 'fete guide partage'), b = el('div', 'boite'), etat = el('p', 'note', 'Je prépare ta carte…'), ferme = el('button', '', 'Fermer');
@@ -474,7 +474,7 @@ async function rattacher() {
     const b = el('div', 'invite'); b.id = 'invite';
     const oui = el('a', 'bouton plein', 'Me connecter'); oui.href = 'compte.html';
     const non = el('button', '', 'Plus tard'); non.type = 'button'; non.onclick = () => b.remove();
-    b.append(el('p', '', `${lireParrain()} t’invite sur Playzo. Connecte-toi pour gagner 200 jetons avec ton parrain.`), oui, non); document.body.append(b);
+    b.append(el('p', '', `${lireParrain()} t’invite sur Défizo. Connecte-toi pour gagner 200 jetons avec ton parrain.`), oui, non); document.body.append(b);
   }, 1500);
 })();
 /* ---------- Notifications : la cloche, l'annonce dans l'application et le téléphone ---------- */
@@ -638,7 +638,7 @@ async function signalerProbleme() {
   const titre = el('h2', '', 'Signaler un problème'), note = el('p', 'note'), fermer = el('button', '', 'Fermer');
   note.setAttribute('role', 'status'); fermer.type = 'button'; fermer.onclick = () => d.close();
   if (!sb || !user || !pseudo) {
-    const a = el('a', 'bouton plein', 'Écrire un e-mail'); a.href = 'mailto:contact@digitcraft.fr?subject=Probl%C3%A8me%20sur%20Playzo';
+    const a = el('a', 'bouton plein', 'Écrire un e-mail'); a.href = 'mailto:contact@digitcraft.fr?subject=Probl%C3%A8me%20sur%20D%C3%A9fizo';
     d.replaceChildren(titre, el('p', '', 'Écris-nous à contact@digitcraft.fr.'), a, fermer); d.showModal(); return;
   }
   const f = el('form'), t = el('textarea'), envoi = el('button', 'plein', 'Envoyer');

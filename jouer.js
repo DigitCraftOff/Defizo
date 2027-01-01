@@ -92,7 +92,7 @@ function lancerJeu(id, { charger, defi = 0, quitter, autre, direct = null }) {
     attente.hidden = true;
     const d = cadre.contentDocument;
     const w = cadre.contentWindow;
-    if (w) finesse(w);
+    if (w && id !== 'enretard') finesse(w);   // En retard ! règle lui-même sa netteté
     if (d?.body) for (const f of ['gestes.js','paysage.js']) { const s = d.createElement('script'); s.src = '../../' + f; d.body.append(s); }
     // Un jeu qui ne défile jamais : on le dit aussi à la page qui l'entoure, pour que le doigt reste au jeu.
     if (d?.body && getComputedStyle(d.body).touchAction === 'none') cadre.parentNode.style.touchAction = cadre.style.touchAction = 'none';

@@ -29,7 +29,7 @@ const FICHES = {
   troistours:['Les mêmes cartes reviennent sur trois manches.','Manche 1 : description libre. Manche 2 : un mot. Manche 3 : mime (des emojis contre l’ordinateur).','Chaque tour dure 30 secondes.'],
   gloup:['Glisse ton doigt pour guider le trou.','Avale plus petit que toi pour grandir.','La partie dure deux minutes contre trois adversaires.'],
   gouache:['Glisse le doigt pour sortir de ta couleur, puis reviens : la boucle est à toi.','Ne laisse personne couper ta trace.','Conquiers le plus de toile possible.'],
-  enretard:['Glisse de côté pour changer de voie, vers le haut pour sauter, vers le bas pour te baisser.','Ramasse les lettres.','Vise les boîtes aux lettres.'],
+  enretard:['Glisse de côté pour changer de voie, vers le haut pour sauter, vers le bas pour te baisser.','Ramasse les lettres et vise les boîtes aux lettres.','Prends les tremplins pour rouler sur les camions.'],
   coincoin:['Touche pour avancer, glisse pour aller de côté.','Saute sur les rondins et les nénuphars.','Récupère les canetons pour multiplier tes points, et avance : le renard approche.'],
   sablefort:['Glisse le doigt pour déplacer la raquette et renvoyer le ballon.','Démolis les châteaux de sable.','Attrape les pouvoirs qui tombent des tours.'],
   letroquet:['Glisse pour viser.','Tire la queue vers le bas, puis lâche.','Rentre tes billes, et la noire en dernier.'],

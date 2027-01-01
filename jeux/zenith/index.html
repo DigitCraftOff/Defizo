@@ -253,7 +253,9 @@ const CLE = 'lumibond.v1';
 function lire(){ try { return JSON.parse(localStorage.getItem(CLE)) || {}; } catch(e){ return {}; } }
 function ecrire(){ try { localStorage.setItem(CLE, JSON.stringify(sauve)); } catch(e){} }
 const sauve = Object.assign({record:0}, lire());
-const regl = sauve.reglages = Object.assign({son:true, vibre:true, gaucher:false, leger:false, incline:true, musique:true, glisser:1}, sauve.reglages);
+const regl = sauve.reglages = Object.assign({son:true, vibre:true, gaucher:false, leger:false, incline:false, musique:true, glisser:1}, sauve.reglages);
+// Le doigt d'abord : l'inclinaison, activée d'office au début, faisait dériver le personnage. Elle se rallume dans les réglages.
+if (!regl.doigt) { regl.doigt = true; regl.incline = false; }
 const GAINS = [1.2, 1.7, 2.4], NOMS_GAIN = ['douce', 'normale', 'vive'];
 if (!GAINS[regl.glisser]) regl.glisser = 1;
 
@@ -700,7 +702,7 @@ function avancer(){
 
 // ---------- commandes ----------
 const clavier = new Set(), doigts = new Map();
-let inclinaison = 0, incliEcoute = false;
+let inclinaison = 0, incliEcoute = false, incliZero = null;   // zéro = la façon dont le téléphone est tenu au départ
 function direction(){
   const g = clavier.has('g'), d = clavier.has('d');
   if (g !== d) return d ? 1 : -1;
@@ -734,7 +736,9 @@ function surInclinaison(e){
   if (e.gamma == null) return;
   const a = (screen.orientation && screen.orientation.angle) ?? window.orientation ?? 0;
   const v = a === 90 ? e.beta : (a === 270 || a === -90) ? -e.beta : a === 180 ? -e.gamma : e.gamma;
-  inclinaison = Math.abs(v) < 4 ? 0 : Math.max(-1, Math.min(1, v/18));
+  if (incliZero === null) incliZero = Math.max(-25, Math.min(25, v));
+  const ecart = v - incliZero;
+  inclinaison = Math.abs(ecart) < 4 ? 0 : Math.max(-1, Math.min(1, ecart/18));
 }
 function demanderInclinaison(){
   if (incliEcoute || !window.DeviceOrientationEvent) return;
@@ -759,7 +763,7 @@ function montrer(nom){
   for (const e of document.querySelectorAll('.vbourse')) e.textContent = sauve.pieces;
 }
 function compteARebours(){ SONS.bip(); aParcourir = null; finCompte = 2.1; $('compte').textContent = '3'; montrer('compte'); }
-function jouer(){ reveillerSon(); if (regl.incline) demanderInclinaison(); clavier.clear(); doigts.clear(); nouvellePartie(); compteARebours(); }
+function jouer(){ reveillerSon(); if (regl.incline) demanderInclinaison(); incliZero = null; inclinaison = 0; clavier.clear(); doigts.clear(); nouvellePartie(); compteARebours(); }
 function mettrePause(){ if (etat === 'jeu' || etat === 'compte') { ecrire(); clavier.clear(); doigts.clear();
   $('pauseMissions').replaceChildren(...missionsDuJour().map(q => { const d = document.createElement('div'); d.textContent = `${q.fait >= q.but ? '✓ ' : ''}${MODELES[q.m].texte(q.but)} · ${Math.min(q.fait, q.but)}/${q.but}`; return d; }));
   montrer('pause'); } }

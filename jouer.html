@@ -27,8 +27,8 @@ body{height:100dvh;padding:0;overflow:hidden;overscroll-behavior:none;display:fl
 <div class="scene-jeu"><iframe id="jeu" title="Jeu" allow="fullscreen; autoplay; accelerometer; gyroscope; web-share"></iframe><div class="attente" id="attente"><img alt=""><b></b><small></small></div></div>
 <button type="button" id="plus" aria-label="Menu du jeu" aria-haspopup="true" hidden>⋯</button><div id="menu-jeu" role="dialog" aria-label="Menu du jeu" hidden></div>
 <aside id="panneau" hidden><button id="fermer" style="float:right">Fermer</button><h2>Classement</h2><p class="note" id="legende"></p><div id="liste"></div><button class="plein" id="defier" hidden>Défier un ami</button></aside>
-<script src="config.js?v=bbfe2fd6"></script><script src="supabase-client.js?v=57ae09c6"></script><script src="catalogue.js?v=5d41d81e"></script><script src="jeux.js?v=b5864d3b"></script><script src="fiches.js?v=d9ac8163"></script><script src="essai.js?v=1072376d"></script><script src="marque.js?v=5f9fa4d5"></script><script src="commun.js?v=6107908a"></script>
-<script src="jouer.js?v=6340034f"></script><script>
+<script src="config.js?v=bbfe2fd6"></script><script src="supabase-client.js?v=57ae09c6"></script><script src="catalogue.js?v=5d41d81e"></script><script src="jeux.js?v=b5864d3b"></script><script src="fiches.js?v=a07eb9d6"></script><script src="essai.js?v=1072376d"></script><script src="marque.js?v=5f9fa4d5"></script><script src="commun.js?v=6107908a"></script>
+<script src="jouer.js?v=0254634c"></script><script>
 document.querySelector('.scene-jeu').addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
 const Q=new URLSearchParams(location.search), id=Q.get('j');
 if(!Object.hasOwn(JEUX,id)) location.replace('index.html');

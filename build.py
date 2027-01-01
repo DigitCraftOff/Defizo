@@ -3,12 +3,12 @@ import json
 exec(open('catalogue.py').read())
 exec(open('jeux.py').read())
 NAV=[('index.html','jeux','Jeux'),('defis.html','cible','Défis'),('clan.html','blason','Clan'),('boutique.html','sac','Boutique'),('classements.html','coupe','Scores'),('compte.html','compte','Profil')]
-SCRIPTS='<script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="catalogue.js"></script><script src="jeux.js"></script><script src="fiches.js"></script><script src="essai.js"></script><script src="marque.js"></script><script src="commun.js"></script>'
+SCRIPTS='<script src="config.js"></script><script src="supabase-client.js"></script><script src="catalogue.js"></script><script src="jeux.js"></script><script src="fiches.js"></script><script src="essai.js"></script><script src="marque.js"></script><script src="commun.js"></script>'
 def tete(titre):
     return f'''<!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{titre}</title><meta name="theme-color" content="#2a3bd6"><link rel="icon" href="icones/icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icones/180.png"><link rel="manifest" href="manifest.webmanifest">
-<link rel="preconnect" href="https://cdn.jsdelivr.net"><link rel="preconnect" href="https://qhebiftctgzlmeisokmh.supabase.co" crossorigin><link rel="stylesheet" href="style.css">'''
+<link rel="preconnect" href="https://qhebiftctgzlmeisokmh.supabase.co" crossorigin><link rel="stylesheet" href="style.css">'''
 def nav(ici): return ''.join(f'<a href="{u}" data-ic="{i}"{" aria-current=page" if u==ici else ""}>{t}</a>' for u,i,t in NAV)
 def entete(ici): return f'<header class="haut"><div><a class="logo" href="index.html" data-logo aria-label="Défizo, accueil"></a><nav>{nav(ici)}</nav><div class="bourse" id="bourse"></div><a class="cloche" id="cloche" href="notifications.html" data-ic="cloche" aria-label="Notifications"{" aria-current=page" if ici=="notifications.html" else ""} hidden></a></div></header>'
 def onglets(ici): return f'<nav class="onglets" aria-label="Navigation">{nav(ici)}</nav>'
@@ -1357,3 +1357,14 @@ open('duel.html','w').write(f'''{tete("Jouer à deux · Défizo")}
 # Installation sur l'écran d'accueil du téléphone
 json.dump({"name":"Défizo","short_name":"Défizo","lang":"fr","start_url":"index.html","display":"standalone","background_color":"#2a3bd6","theme_color":"#2a3bd6",
   "icons":[{"src":f"icones/{n}.png","sizes":f"{n}x{n}","type":"image/png","purpose":"any maskable"} for n in (192,512)]},open('manifest.webmanifest','w'))
+
+# Chaque script et feuille de style porte l’empreinte de son contenu : le téléphone peut garder sa copie
+# et l’afficher tout de suite, une nouvelle version a une nouvelle adresse (voir sw.js).
+import glob, hashlib, os, re
+def _version(m):
+    nom=m.group(2)
+    if not os.path.exists(nom): return m.group(0)
+    return f'{m.group(1)}="{nom}?v={hashlib.sha1(open(nom,"rb").read()).hexdigest()[:8]}"'
+for p in glob.glob('*.html'):
+    t=open(p,encoding='utf8').read()
+    open(p,'w',encoding='utf8').write(re.sub(r'\b(src|href)="([\w-]+\.(?:js|css))(?:\?v=\w+)?"',_version,t))

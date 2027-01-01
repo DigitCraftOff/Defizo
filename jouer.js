@@ -61,6 +61,22 @@ function diagnostic(cadre) {
 }
 
 // L'écran de jeu : affiche le jeu, compte le temps réellement joué, envoie les records, fait le bilan.
+// Écrans très fins (3 points par pixel) : les jeux dessinent à 2, deux fois moins de travail à chaque image, sans différence à l'œil.
+// Et si un jeu peine quand même sur ce téléphone (deux secondes de suite sous 40 images par seconde), il passe à 1,5.
+function finesse(w) {
+  let net = Math.min(2, w.devicePixelRatio || 1);
+  const regler = v => { net = v; Object.defineProperty(w, 'devicePixelRatio', { configurable:true, get:() => net }); w.dispatchEvent(new w.Event('resize')); };
+  if (w.devicePixelRatio > 2) regler(2);
+  if (net <= 1.5 || !w.document.querySelector('canvas')) return;
+  let avant = 0, durees = [], lentes = 0;
+  const image = t => {
+    const d = t - avant; avant = t;
+    if (d > 0 && d < 250) durees.push(d); else durees = [];   // on ignore les pauses (appli en arrière-plan)
+    if (durees.length === 60) { lentes = durees.sort((a, b) => a - b)[30] > 25 ? lentes + 1 : 0; durees = []; }
+    if (lentes >= 2) regler(1.5); else w.requestAnimationFrame(image);
+  };
+  w.requestAnimationFrame(image);
+}
 function lancerJeu(id, { charger, defi = 0, quitter, autre, direct = null }) {
   const jeu = JEUX[id], $ = i => document.getElementById(i), cadre = $('jeu');
   const minuteries = [], toutesLes = (ms, f) => minuteries.push(setInterval(f, ms));
@@ -75,6 +91,8 @@ function lancerJeu(id, { charger, defi = 0, quitter, autre, direct = null }) {
   cadre.addEventListener('load', () => {
     attente.hidden = true;
     const d = cadre.contentDocument;
+    const w = cadre.contentWindow;
+    if (w) finesse(w);
     if (d?.body) for (const f of ['gestes.js','paysage.js']) { const s = d.createElement('script'); s.src = '../../' + f; d.body.append(s); }
     // Un jeu qui ne défile jamais : on le dit aussi à la page qui l'entoure, pour que le doigt reste au jeu.
     if (d?.body && getComputedStyle(d.body).touchAction === 'none') cadre.parentNode.style.touchAction = cadre.style.touchAction = 'none';

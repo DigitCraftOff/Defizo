@@ -82,10 +82,10 @@ let favoris=lire('playzo_favoris',[]), filtre='tout';
 const plat=t=>t.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
 const src=n=>typeof IMG!=='undefined'?IMG[n]:`img/${n}.webp`;   // l'aperçu embarque les images
 const deFamille=f=>ids.filter(k=>JEUX[k].fam===f);
-const RECENTS=['triomarche','demontage','porteaporte','tousabord','chatsperches'].filter(k=>JEUX[k]);
+const RECENTS=['gratteciel','touches','flipper','pluieetoiles','fromage'].filter(k=>JEUX[k]);
 const SELECTIONS=[   // des envies, à côté des familles
   ['À jouer à plusieurs','<circle cx="8" cy="9" r="3.5"/><circle cx="16.5" cy="10" r="3"/><path d="M2.5 20c0-7 11-7 11 0M14 16c3-2 8-1 8 4"/>','#d93f27',[...DUELS,...SALONS,...DIRECTS]],
-  ['Une partie en deux minutes','<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>','#0d6b4a',['zephyr','coincoin','enretard','lame','gloup','gouache','yams','morpion']],
+  ['Une partie en deux minutes','<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>','#0d6b4a',['zephyr','coincoin','enretard','lame','gloup','gouache','yams','morpion','gratteciel','flipper']],
   ['Pour jouer au calme','<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.500z"/>','#3d3f8f',['jardindesneuf','chatsperches','lareussite','triomarche','sirops','demontage','estran','miettes','tousabord','envol','deneige','lacueillette']]];
 
 /* ---- La vitrine : cinq jeux qui défilent, celui du jour en premier ---- */

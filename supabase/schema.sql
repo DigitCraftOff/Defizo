@@ -62,7 +62,12 @@ insert into public.jeux (id, plafond, cat, ordre) values
  ('tousabord',100,'reflexion',38),
  ('porteaporte',100,'reflexion',39),
  ('demontage',100,'reflexion',40),
- ('triomarche',100,'reflexion',41)
+ ('triomarche',100,'reflexion',41),
+ ('fromage',500000,'action',42),
+ ('pluieetoiles',3000000,'action',43),
+ ('flipper',50000000,'action',44),
+ ('gratteciel',1000,'action',45),
+ ('touches',2000000,'action',46)
 on conflict (id) do update set plafond = excluded.plafond, cat = excluded.cat, ordre = excluded.ordre;
 
 create table public.records (

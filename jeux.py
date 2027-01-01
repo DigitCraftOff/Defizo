@@ -47,13 +47,18 @@ JEUX = [
   dict(id='porteaporte', nom='Porte à Porte', cat='reflexion', genre='Blocs à sortir', desc='Fais glisser chaque bloc jusqu’à la porte de sa couleur avant la fin du temps.', unite='niveaux réussis', c='#b8772f', pos='50%', plafond=100, lire="() => num(json('playzo.porteaporte').record)"),
   dict(id='demontage', nom='Démontage', cat='reflexion', genre='Vis et plaques', desc='Dévisse les vis libres et remplis les boîtes de leur couleur.', unite='niveaux réussis', c='#2f8f63', pos='50%', plafond=100, lire="() => num(json('playzo.demontage').record)"),
   dict(id='triomarche', nom='Trio du Marché', cat='reflexion', genre='Tuiles par trois', desc='Réunis trois tuiles pareilles sans remplir les 7 cases du panier.', unite='niveaux réussis', c='#8a5fc0', pos='50%', plafond=100, lire="() => num(json('playzo.triomarche').record)"),
+  dict(id='fromage', nom='La Course au Fromage', cat='action', genre='Labyrinthe', desc='Ramasse toutes les miettes sans te faire attraper ; le gros fromage fait fuir les chats.', unite='points', c='#d98a1f', pos='50%', plafond=500000, lire="() => num(json('playzo.fromage').record)"),
+  dict(id='pluieetoiles', nom='Pluie d’Étoiles', cat='action', genre='Tir spatial', desc='Pilote la fusée au doigt, ramasse les étoiles et bats le boss toutes les 5 vagues.', unite='points', c='#7a4fd0', pos='50%', plafond=3000000, lire="() => num(json('playzo.pluieetoiles').record)"),
+  dict(id='flipper', nom='Le Flipper Forain', cat='action', genre='Flipper', desc='Tire le lanceur, puis touche à gauche ou à droite pour les batteurs.', unite='points', c='#c8374a', pos='50%', plafond=50000000, lire="() => num(json('playzo.flipper').record)"),
+  dict(id='gratteciel', nom='Gratte-Ciel', cat='action', genre='Tour à empiler', desc='Touche pour poser l’étage qui va et vient : ce qui dépasse est coupé.', unite='étages', c='#c96a7e', pos='50%', plafond=1000, lire="() => num(json('playzo.gratteciel').record)"),
+  dict(id='touches', nom='Touches Magiques', cat='action', genre='Piano en rythme', desc='Touche chaque tuile quand elle arrive, et garde le doigt sur les notes longues.', unite='points', c='#8e2a4a', pos='50%', plafond=2000000, lire="() => num(json('playzo.touches').record)"),
 ]
 
 # Les familles : le rangement affiché sur le site (« cat » sert seulement aux missions).
-FAMILLES = {'arcade':'lame glow gloup gouache sablefort letroquet', 'course':'zephyr voltige zenith enretard coincoin',
+FAMILLES = {'arcade':'lame glow gloup gouache sablefort letroquet fromage pluieetoiles flipper gratteciel touches', 'course':'zephyr voltige zenith enretard coincoin',
   'puzzle':'verger miettes vitrail n2048 envol alambic sirops estran deneige lacueillette jardindesneuf chatsperches tousabord porteaporte demontage triomarche',
   'cartes':'lareussite belote tarot rami president chromo escalier plusbas', 'societe':'grandgalop yams dames morpion alignes petitbac troistours'}
-RECENTS = ['triomarche', 'demontage', 'porteaporte', 'tousabord', 'chatsperches']   # étiquette « Nouveau », du plus récent au moins récent
+RECENTS = ['gratteciel', 'touches', 'flipper', 'pluieetoiles', 'fromage']   # étiquette « Nouveau », du plus récent au moins récent
 for j in JEUX:
     j['fam'] = next((f for f, l in FAMILLES.items() if j['id'] in l.split()), None)
     assert j['fam'], 'sans famille : ' + j['id']

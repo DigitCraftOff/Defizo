@@ -81,13 +81,6 @@ const lire=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){re
 let favoris=lire('playzo_favoris',[]), filtre='tout';
 const plat=t=>t.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
 const src=n=>typeof IMG!=='undefined'?IMG[n]:`img/${n}.webp`;   // l'aperçu embarque les images
-const picto=d=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const FAM={
-  arcade:{nom:'Arcade et adresse',court:'Arcade',c:'#b5371f',ic:picto('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".6"/>')},
-  course:{nom:'Courses et sauts',court:'Courses',c:'#0d6b4a',ic:picto('<path d="M3 17c3-10 9-10 12 0"/><path d="M15 17c1.5-5 4-5 6 0"/><path d="M3 21h18"/>')},
-  puzzle:{nom:'Casse-têtes',court:'Casse-têtes',c:'#5a32b4',ic:picto('<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><circle cx="17" cy="17" r="4"/>')},
-  cartes:{nom:'Cartes',court:'Cartes',c:'#14606e',ic:picto('<rect x="8" y="3" width="12" height="16" rx="2"/><path d="M5 7l-1 .3a2 2 0 0 0-1.3 2.5L6 21l8-2"/>')},
-  societe:{nom:'Société et plateau',court:'Société',c:'#2a3bd6',ic:picto('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9h.01M15 15h.01M15 9h.01M9 15h.01"/>')}};
 const deFamille=f=>ids.filter(k=>JEUX[k].fam===f);
 const RECENTS=['triomarche','demontage','porteaporte','tousabord','chatsperches'].filter(k=>JEUX[k]);
 const SELECTIONS=[   // des envies, à côté des familles
@@ -742,53 +735,90 @@ else{
 # ---------- Compte ----------
 page('compte.html','Profil','''<h1>Profil</h1><p class="sous" id="etat">Chargement…</p><section class="carte connexion" id="connexion" hidden><h2 data-ic="compte">Se connecter</h2><p class="note" id="c-note"></p><div class="fournisseurs" id="fournisseurs"></div></section>
 <div id="profil" hidden>
-<section class="joueur garde-robe" id="joueur"><span id="j-av"></span><div><strong id="j-nom"></strong><span id="j-titre"></span><small id="j-niveau"></small></div><a class="bouton" href="vestiaire.html">Habiller mon personnage</a><div class="xp"><div class="jauge"><i id="j-xp"></i></div><small id="j-reste"></small></div></section>
+<section class="joueur garde-robe" id="joueur"><span id="j-av"></span><div><strong id="j-nom"></strong><span id="j-titre"></span><small id="j-niveau"></small></div><a class="bouton" href="vestiaire.html">Habiller mon personnage</a><div class="xp"><div class="jauge"><i id="j-xp"></i></div><small id="j-reste"></small></div></section></div>
+<nav class="puces onglets-profil" id="p-onglets" aria-label="Rubriques du profil"><button type="button" data-o="moi">Moi</button><button type="button" data-o="carnet">Carnet<em class="compteur" id="p-nc"></em></button><button type="button" data-o="trophees">Trophées</button><button type="button" data-o="compte">Compte</button></nav>
+
+<div data-vue="moi"><p class="note" id="moi-vide">Ton niveau, tes chiffres et tes records s’affichent ici une fois connecté.</p><div id="moi-contenu" hidden>
 <dl class="chiffres" id="chiffres"></dl>
 <section class="carte"><h2>Prochaines récompenses</h2><p class="note" id="rang"></p><div class="chemin" id="chemin"></div></section>
-<section class="carte"><div class="ligne"><h2 data-ic="coupe">Trophées</h2><span class="note" id="t-compte"></span></div><ul class="trophees" id="trophees"></ul></section>
-<section class="carte"><h2>Tes records</h2><div id="records"></div></section></div>
-<section class="carte"><div class="ligne"><h2>Ton carnet de tampons</h2><span class="note" id="ca-compte"></span></div><p class="note">Joue une minute à un jeu pour gagner son tampon.</p><div class="carnet" id="carnet"></div></section>
-<section class="carte"><h2>Récompenses du carnet et de la série</h2><p class="note" id="pa-info"></p><ul class="paliers" id="paliers"></ul></section>
-<section class="carte" id="installer" hidden><h2>Défizo sur ton écran d’accueil</h2><p class="note" id="i-info">Une icône, plein écran, comme une application.</p><button class="plein" id="i-bouton">Installer</button></section>
+<section class="carte"><h2>Tes records</h2><div id="records"></div></section></div></div>
+
+<div data-vue="carnet" hidden>
+<section class="carte prof-serie"><div class="prof-tete"><div class="prof-nombre"><b id="s-jours">0</b><span id="s-mot">jour de suite</span></div><div><h2>Ta série</h2><p class="note" id="s-info"></p><a class="bouton" href="index.html">Faire le parcours du jour</a></div></div><ul class="butins" id="s-butins"></ul></section>
+<section class="carte"><div class="ligne"><h2>Ton carnet de tampons</h2><span class="note" id="ca-compte"></span></div><div class="jauge prof-jauge"><i id="ca-jauge"></i></div><p class="note">Joue une minute à un jeu pour gagner son tampon.</p><ul class="butins" id="c-butins"></ul>
+<div class="puces prof-filtre" id="ca-filtre"><button type="button" data-f="tous" aria-pressed="true">Tous</button><button type="button" data-f="reste" aria-pressed="false">À tamponner</button><button type="button" data-f="pris" aria-pressed="false">Tamponnés</button></div><div id="carnet"></div></section>
+<p class="note" id="pa-info"></p></div>
+
+<div data-vue="trophees" hidden><section class="carte"><div class="ligne"><h2 data-ic="coupe">Trophées</h2><span class="note" id="t-compte"></span></div><p class="note" id="t-vide">Connecte-toi pour gagner des trophées.</p><ul class="trophees" id="trophees"></ul></section></div>
+
+<div data-vue="compte" hidden>
 <form class="carte" id="f-pseudo" hidden><label>Ton pseudo (visible dans les classements, 3 à 20 caractères)<input id="pseudo" minlength="3" maxlength="20" required></label><button class="plein">Enregistrer</button></form>
+<section class="carte" id="installer" hidden><h2>Défizo sur ton écran d’accueil</h2><p class="note" id="i-info">Une icône, plein écran, comme une application.</p><button class="plein" id="i-bouton">Installer</button></section>
 <section class="carte" id="mes-achats" hidden><h2>Mes achats</h2><ul class="achats" id="achats"></ul><p class="note">Un problème avec un achat : contact@digitcraft.fr. <a href="cgv.html">Conditions de vente</a></p></section>
 <section class="carte" id="s-bloques" hidden><h2>Joueurs bloqués</h2><div class="liste-amis" id="l-bloques"></div></section>
 <p class="liens-mod"><a class="bouton" id="l-moderation" href="moderation.html" hidden>Modération et statistiques</a> <button type="button" data-probleme>Signaler un problème</button></p>
 <div id="actions" hidden><button id="sortir">Se déconnecter</button> <button id="effacer">Supprimer mon compte</button></div>
-<p class="note" style="margin-top:24px">Défizo garde ton e-mail (pour te connecter), ton pseudo, tes records et ton temps de jeu. La connexion passe par Google ou Discord : le service peut aussi transmettre ton nom et ta photo : ils sont gardés avec ton compte, sans être affichés. Seuls le pseudo, le personnage, les records et le temps de jeu sont visibles des autres.</p>''',r'''
+<p class="note" style="margin-top:24px">Défizo garde ton e-mail (pour te connecter), ton pseudo, tes records et ton temps de jeu. La connexion passe par Google ou Discord : le service peut aussi transmettre ton nom et ta photo : ils sont gardés avec ton compte, sans être affichés. Seuls le pseudo, le personnage, les records et le temps de jeu sont visibles des autres.</p></div>''',r'''
 const $=i=>document.getElementById(i), etat=t=>$('etat').textContent=t; let adresse='';
 // [nom, ce qu'il faut faire, texte de la médaille, couleur, avancement, but]
 const TROPHEES=(e,s)=>[
   ['Premier pas','Joue ta première partie','1','#ffc62b',s.jeux,1],['Curieux','Essaie 5 jeux','5','#17a673',s.jeux,5],['Tour complet','Essaie tous les jeux',''+Object.keys(JEUX).length,'#8566f2',s.jeux,Object.keys(JEUX).length],
   ['Échauffé','Joue une heure en tout','1h','#3f8cff',Math.floor(s.secondes/60),60],['Marathon','Joue 10 heures en tout','10h','#f0533a',Math.floor(s.secondes/60),600],['Habitué','Joue 7 jours différents','7j','#ff8fc4',s.jours,7],
   ['Niveau 5','Atteins le niveau 5','N5','#17a673',e.niveau,5],['Niveau 10','Atteins le niveau 10','N10','#8566f2',e.niveau,10],['Chasseur de records','Un record dans 5 jeux','×5','#ffc62b',Object.keys(s.records).length,5]];
-function carnet(){
-  const t=tampons(), ids=Object.keys(JEUX); $('ca-compte').textContent=t.length+' sur '+ids.length;
-  $('carnet').replaceChildren(...ids.map(k=>{const a=el('a',t.includes(k)?'tampon pris':'tampon'), img=el('img'); a.href='jeu.html?j='+k; a.title=JEUX[k].nom; a.setAttribute('aria-label',JEUX[k].nom+(t.includes(k)?', tamponné':', à découvrir')); img.src=typeof IMG!=='undefined'?IMG[k]:`img/${k}.webp`; img.alt=''; img.loading='lazy'; a.append(img); return a}));
+const ONGLETS=['moi','carnet','trophees','compte'];
+function vue(o){
+  document.querySelectorAll('#p-onglets button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===o));
+  document.querySelectorAll('[data-vue]').forEach(d=>d.hidden=d.dataset.vue!==o);
 }
+document.querySelectorAll('#p-onglets button').forEach(b=>b.onclick=()=>{vue(b.dataset.o);history.replaceState(null,'','#'+b.dataset.o)});
+// Au retour d’un service de connexion, l’adresse porte un jeton : on ne lit que nos noms d’onglets.
+vue(ONGLETS.includes(location.hash.slice(1))?location.hash.slice(1):'moi');
+let filtre='tous';
+function carnet(){
+  const t=new Set(tampons()), ids=Object.keys(JEUX); $('ca-compte').textContent=t.size+' sur '+ids.length; $('ca-jauge').style.width=100*t.size/ids.length+'%';
+  const blocs=Object.entries(FAM).map(([f,fam])=>{
+    const tous=ids.filter(k=>JEUX[k].fam===f), montres=tous.filter(k=>filtre==='tous'||t.has(k)===(filtre==='pris'));
+    if(!montres.length)return null;
+    const bloc=el('section','prof-famille'), titre=el('h3'), ic=el('span'), grille=el('div','prof-tampons'); bloc.style.setProperty('--c',fam.c);
+    ic.innerHTML=fam.ic; titre.append(ic,el('span','',fam.nom),el('small','',`${tous.filter(k=>t.has(k)).length} sur ${tous.length}`));
+    grille.append(...montres.map(k=>{const pris=t.has(k), a=el('a',pris?'tampon pris':'tampon'), cadre=el('span'), img=el('img');
+      a.href='jeu.html?j='+k; a.setAttribute('aria-label',JEUX[k].nom+(pris?', tamponné':', à découvrir')); img.src=typeof IMG!=='undefined'?IMG[k]:`img/${k}.webp`; img.alt=''; img.loading='lazy';
+      cadre.append(img); if(pris){const v=el('i'); v.innerHTML=ICONES.coche; cadre.append(v)} a.append(cadre,el('small','',JEUX[k].nom)); return a}));
+    bloc.append(titre,grille); return bloc}).filter(Boolean);
+  if(!blocs.length)blocs.push(el('p','vide',filtre==='pris'?'Aucun tampon pour l’instant. Lance un jeu.':'Carnet complet, bravo !'));
+  $('carnet').replaceChildren(...blocs);
+}
+document.querySelectorAll('#ca-filtre button').forEach(b=>b.onclick=()=>{filtre=b.dataset.f;document.querySelectorAll('#ca-filtre button').forEach(x=>x.setAttribute('aria-pressed',x===b));carnet()});
 carnet();
 // [clé, objet montré, ce qu'il faut, but, est-ce la série ?, ce qu'on gagne]
 const PALIERS=[['tampons10','k_escargot','10 tampons',10,0,'Escargot voyageur'],['tampons20','v_cape','20 tampons',20,0,'Cape de héros'],['tampons37','h_explorateur','Carnet complet',Object.keys(JEUX).length,0,'Chapeau d’explorateur'],
-  ['serie3',null,'Série de 3 jours',3,1,'150 jetons'],['serie7','k_fantome','Série de 7 jours',7,1,'Fantôme timide'],['serie30','o_trophee','Série de 30 jours',30,1,'Grand trophée']];
+  ['serie3',null,'3 jours',3,1,'150 jetons'],['serie7','k_fantome','7 jours',7,1,'Fantôme timide'],['serie30','o_trophee','30 jours',30,1,'Grand trophée']];
 let cn=null;
 function paliers(){
   $('pa-info').textContent=cn?'Ton carnet et ta série sont gardés sur ton compte.':'Avec un compte, ils sont gardés partout et tu peux prendre les récompenses.';
-  const serie=cn?cn.meilleure:parcours().serie, n=tampons().length;
-  $('paliers').replaceChildren(...PALIERS.map(([cle,obj,quoi,but,s,gain])=>{
-    const fait=Math.min(but,s?serie:n), pris=cn?.pris.includes(cle), li=el('li',pris?'pris':''), v=el('span','apercu'), d=el('div'), o=obj&&CATALOGUE.find(x=>x.id===obj);
+  const serie=cn?cn.meilleure:parcours().serie, n=tampons().length, encours=parcours().serie;
+  $('s-jours').textContent=encours; $('s-mot').textContent=encours>1?'jours de suite':'jour de suite';
+  $('s-info').textContent=`Termine le parcours du jour (3 jeux) pour la faire monter.${serie>encours?` Ton record : ${serie} jours.`:''}`;
+  let aPrendre=0;
+  const butin=([cle,obj,quoi,but,s,gain])=>{
+    const fait=Math.min(but,s?serie:n), pris=cn?.pris.includes(cle), pret=!pris&&fait>=but, li=el('li','butin'+(pris?' pris':pret&&cn?' pret':'')), v=el('span','apercu'), o=obj&&CATALOGUE.find(x=>x.id===obj);
     if(o)v.innerHTML=vignette(o); else v.innerHTML=ICONES.jeton;
     const j=el('div','jauge'), i=el('i'); i.style.width=100*fait/but+'%'; j.append(i);
-    d.append(el('b','',gain),el('small','',`${quoi} (${fait}/${but})`),j); li.append(v,d);
+    li.append(el('span','prof-but',quoi),v,el('b','',gain));
     if(pris){const c=el('span','ok'); c.innerHTML=ICONES.coche; c.append('À toi'); li.append(c)}
-    else if(cn&&fait>=but){const b=el('button','plein','Prendre'); b.type='button'; b.onclick=async()=>{b.disabled=true; const {error}=await sb.rpc('reclamer_palier',{p_cle:cle});
+    else if(cn&&pret){aPrendre++; const b=el('button','plein','Prendre'); b.type='button'; b.setAttribute('aria-label','Prendre : '+gain); b.onclick=async()=>{b.disabled=true; const {error}=await sb.rpc('reclamer_palier',{p_cle:cle});
       if(error){fete('Impossible',[error.message+'.'],'salut');b.disabled=false;return} fete('C’est à toi',[gain],'coupe'); cn.pris.push(cle); paliers(); bourse()}; li.append(b)}
-    return li}));
+    else li.append(j,el('small','',`${fait} sur ${but}`));
+    return li};
+  $('s-butins').replaceChildren(...PALIERS.filter(p=>p[4]).map(butin));
+  $('c-butins').replaceChildren(...PALIERS.filter(p=>!p[4]).map(butin));
+  $('p-nc').textContent=aPrendre||'';
 }
 paliers();
 (async()=>{try{if(await synchroniser()&&(await moi()).pseudo){cn=await synchroCarnet(); carnet(); paliers()}}catch(e){}})();
 async function profil(){
   const e=api&&(await api.rpc('mon_etat')).data, s=e&&(await api.rpc('mes_stats')).data;
-  $('profil').hidden=!s; if(!s)return;
+  $('profil').hidden=!s; $('moi-contenu').hidden=!s; $('moi-vide').hidden=!!s; $('t-vide').hidden=!!s; if(!s)return;
   $('joueur').className='joueur garde-robe fond-'+(e.fond||'bleu'); $('j-av').innerHTML=persoSVG(e.avatar,e.perso)+avatarSVG(e.avatar,e.cadre,e.perso);
   $('rang').textContent=`Tu es ${rangDe(e.niveau)}, niveau ${e.niveau}. Chaque niveau rapporte 100 jetons.`;
   const suivants=e.boutique.filter(o=>!o.prix&&!o.cents&&o.niveau>e.niveau).sort((a,b)=>a.niveau-b.niveau).slice(0,8);
@@ -796,7 +826,7 @@ async function profil(){
   $('j-nom').textContent=e.pseudo; nomme($('j-nom'),e.pseudo); $('j-nom').style.color=e.couleur||''; $('j-nom').classList.toggle('colore',!!e.couleur);
   $('j-titre').textContent=e.titre||''; $('j-niveau').textContent=`Niveau ${e.niveau}, ${rangDe(e.niveau)}`;
   const bas=100*(e.niveau-1)**2, haut=100*e.niveau**2; $('j-xp').style.width=100*(e.xp-bas)/(haut-bas)+'%'; $('j-reste').textContent=`${nombre(haut-e.xp)} XP avant le niveau ${e.niveau+1}`;
-  $('chiffres').replaceChildren(...[['Temps de jeu',duree(s.secondes)],['Jeux essayés',s.jeux],['Jours joués',s.jours],['Série de cadeaux',e.serie]].map(([n,v])=>{const d=el('div');d.append(el('dt','',n),el('dd','',v));return d}));
+  $('chiffres').replaceChildren(...[['Temps de jeu',duree(s.secondes)],['Jeux essayés',s.jeux],['Jours joués',s.jours],['Cadeaux d’affilée',e.serie]].map(([n,v])=>{const d=el('div');d.append(el('dt','',n),el('dd','',v));return d}));
   const t=TROPHEES(e,s);
   $('t-compte').textContent=`${t.filter(x=>x[4]>=x[5]).length} sur ${t.length}`;
   $('trophees').replaceChildren(...t.map(([nom,quoi,texte,c,fait,but])=>{const ok=fait>=but, li=el('li',ok?'gagne':''); li.innerHTML=medaille(texte,c,ok); li.append(el('b','',nom),el('small','',ok?quoi:`${quoi} (${Math.min(fait,but)}/${but})`)); return li}));
@@ -844,7 +874,7 @@ async function montrer(){
     $('achats').replaceChildren(...(data||[]).map(a=>{const li=el('li'), d=el('div'); d.append(el('b','',a.nom),el('small','',`${new Date(a.quand).toLocaleDateString('fr-FR')}, réf. ${a.ref}${a.rembourse?', remboursé':''}`));
       li.append(d,el('span','',(a.cents/100).toLocaleString('fr-FR',{style:'currency',currency:'EUR'}))); return li})) });
   $('connexion').hidden=!!user; if(!user)connexion(); $('f-pseudo').hidden=!user; $('actions').hidden=!user;
-  $('pseudo').value=pseudo||'';
+  $('pseudo').value=pseudo||''; if(user&&!pseudo)vue('compte');
   etat(!user?(refus?'La connexion a été annulée ou refusée. Réessaie.':'Connecte-toi pour entrer dans les classements.'):pseudo?`Salut ${pseudo}, tes parties comptent.`:'Dernière étape : choisis ton pseudo.');
 }
 $('f-pseudo').onsubmit=async e=>{e.preventDefault();const {error}=await sb.rpc('choisir_pseudo',{p:$('pseudo').value});

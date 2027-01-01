@@ -36,6 +36,14 @@ async function synchroniser() {
   }
   return true;
 }
+// Les cinq familles de jeux (accueil et carnet du profil).
+const picto=d=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const FAM={
+  arcade:{nom:'Arcade et adresse',court:'Arcade',c:'#b5371f',ic:picto('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".6"/>')},
+  course:{nom:'Courses et sauts',court:'Courses',c:'#0d6b4a',ic:picto('<path d="M3 17c3-10 9-10 12 0"/><path d="M15 17c1.5-5 4-5 6 0"/><path d="M3 21h18"/>')},
+  puzzle:{nom:'Casse-têtes',court:'Casse-têtes',c:'#5a32b4',ic:picto('<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><circle cx="17" cy="17" r="4"/>')},
+  cartes:{nom:'Cartes',court:'Cartes',c:'#14606e',ic:picto('<rect x="8" y="3" width="12" height="16" rx="2"/><path d="M5 7l-1 .3a2 2 0 0 0-1.3 2.5L6 21l8-2"/>')},
+  societe:{nom:'Société et plateau',court:'Société',c:'#2a3bd6',ic:picto('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9h.01M15 15h.01M15 9h.01M9 15h.01"/>')}};
 // Parcours du jour : trois jeux, les mêmes pour tout le monde. Et le carnet : un tampon par jeu essayé une minute.
 // Le tournoi : un jeu par semaine, à partir du lundi (même liste que la base).
 const TOURNOI = ['enretard','coincoin','gouache','gloup','alambic','estran','sablefort','lacueillette'];

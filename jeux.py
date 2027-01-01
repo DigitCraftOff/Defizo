@@ -52,13 +52,18 @@ JEUX = [
   dict(id='flipper', nom='Le Flipper Forain', cat='action', genre='Flipper', desc='Tire le lanceur, puis touche à gauche ou à droite pour les batteurs.', unite='points', c='#c8374a', pos='50%', plafond=50000000, lire="() => num(json('playzo.flipper').record)"),
   dict(id='gratteciel', nom='Gratte-Ciel', cat='action', genre='Tour à empiler', desc='Touche pour poser l’étage qui va et vient : ce qui dépasse est coupé.', unite='étages', c='#c96a7e', pos='50%', plafond=1000, lire="() => num(json('playzo.gratteciel').record)"),
   dict(id='touches', nom='Touches Magiques', cat='action', genre='Piano en rythme', desc='Touche chaque tuile quand elle arrive, et garde le doigt sur les notes longues.', unite='points', c='#8e2a4a', pos='50%', plafond=2000000, lire="() => num(json('playzo.touches').record)"),
+  dict(id='quilledor', nom='La Quille d’Or', cat='action', genre='Bowling', desc='Place la boule, lance-la vers le haut et courbe ton geste pour lui donner de l’effet.', unite='points', c='#b0359a', pos='50%', plafond=300, lire="() => num(json('playzo.quilledor').record)"),
+  dict(id='lignedefond', nom='Ligne de Fond', cat='action', genre='Pêche', desc='Descends la ligne en évitant les poissons, puis remonte en en accrochant le plus possible.', unite='mètres', c='#1f7c86', pos='50%', plafond=1000, lire="() => num(json('playzo.lignedefond').record)"),
+  dict(id='cahincaha', nom='Cahin-Caha', cat='action', genre='Conduite, en paysage', desc='Accélère et freine sur les collines sans te retourner, et ramasse les bidons.', unite='mètres', c='#b93b24', pos='50%', plafond=20000, lire="() => num(json('playzo.cahincaha').record)"),
+  dict(id='ileauxtrous', nom='L’Île aux Trous', cat='action', genre='Mini-golf', desc='Tire en arrière puis lâche : fais rebondir la balle jusqu’au trou en peu de coups.', unite='étoiles', c='#4f9a43', pos='50%', plafond=108, lire="() => num(json('playzo.ileauxtrous').record)"),
+  dict(id='patinoire', nom='La Patinoire', cat='action', genre='Hockey sur table', desc='Glisse ton maillet et envoie le palet dans le but d’en face : le premier à 7 buts gagne.', unite='victoires', c='#3a86b8', pos='50%', plafond=5000, lire="() => num(json('playzo.patinoire').record)"),
 ]
 
 # Les familles : le rangement affiché sur le site (« cat » sert seulement aux missions).
-FAMILLES = {'arcade':'lame glow gloup gouache sablefort letroquet fromage pluieetoiles flipper gratteciel touches', 'course':'zephyr voltige zenith enretard coincoin',
+FAMILLES = {'arcade':'lame glow gloup gouache sablefort letroquet fromage pluieetoiles flipper gratteciel touches quilledor lignedefond ileauxtrous patinoire', 'course':'zephyr voltige zenith enretard coincoin cahincaha',
   'puzzle':'verger miettes vitrail n2048 envol alambic sirops estran deneige lacueillette jardindesneuf chatsperches tousabord porteaporte demontage triomarche',
   'cartes':'lareussite belote tarot rami president chromo escalier plusbas', 'societe':'grandgalop yams dames morpion alignes petitbac troistours'}
-RECENTS = ['gratteciel', 'touches', 'flipper', 'pluieetoiles', 'fromage']   # étiquette « Nouveau », du plus récent au moins récent
+RECENTS = ['patinoire', 'ileauxtrous', 'cahincaha', 'lignedefond', 'quilledor']   # étiquette « Nouveau », du plus récent au moins récent
 for j in JEUX:
     j['fam'] = next((f for f, l in FAMILLES.items() if j['id'] in l.split()), None)
     assert j['fam'], 'sans famille : ' + j['id']

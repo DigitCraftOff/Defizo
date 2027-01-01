@@ -146,7 +146,7 @@ function lancerJeu(id, { charger, defi = 0, quitter, autre, direct = null }) {
   // Le bouton se déplace tout seul s'il recouvre un bouton du jeu.
   const PLACES = ['', 'bas', 'droite', 'droite bas', 'milieu'];
   // Ces jeux affichent leur score en haut à gauche, sans que ce soit un bouton.
-  let place = ['coincoin', 'enretard', 'zenith', 'gouache', 'gloup'].includes(id) ? 1 : 0; plus.className = PLACES[place];
+  let place = id === 'quilledor' || id === 'cahincaha' ? 4 : ['coincoin', 'enretard', 'zenith', 'gouache', 'gloup', 'lignedefond'].includes(id) ? 1 : 0; plus.className = PLACES[place];
   const texte = e => !!e && e !== cadre.contentDocument.body && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
   const gene = () => {
     const d = cadre.contentDocument, c = cadre.getBoundingClientRect(), p = plus.getBoundingClientRect();

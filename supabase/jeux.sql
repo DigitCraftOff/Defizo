@@ -46,5 +46,10 @@ insert into public.jeux (id, plafond, cat, ordre) values
  ('pluieetoiles',3000000,'action',43),
  ('flipper',50000000,'action',44),
  ('gratteciel',1000,'action',45),
- ('touches',2000000,'action',46)
+ ('touches',2000000,'action',46),
+ ('quilledor',300,'action',47),
+ ('lignedefond',1000,'action',48),
+ ('cahincaha',20000,'action',49),
+ ('ileauxtrous',108,'action',50),
+ ('patinoire',5000,'action',51)
 on conflict (id) do update set plafond = excluded.plafond, cat = excluded.cat, ordre = excluded.ordre;

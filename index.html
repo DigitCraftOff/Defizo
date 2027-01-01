@@ -21,7 +21,7 @@
 <section class="carte haut-du-tableau"><div class="tete"><h2>Les plus assidus cette semaine</h2><a class="bouton" href="classements.html">Tous les classements</a></div><div id="podium"></div></section></main>
 <footer class="pied"><span data-logo></span><p>Des petits jeux faits maison.</p><a href="conditions.html">Conditions et confidentialité</a> <a href="cgv.html">Conditions de vente</a> <button type="button" class="lien" data-probleme>Signaler un problème</button></footer>
 <nav class="onglets" aria-label="Navigation"><a href="index.html" data-ic="jeux" aria-current=page>Jeux</a><a href="defis.html" data-ic="cible">Défis</a><a href="clan.html" data-ic="blason">Clan</a><a href="boutique.html" data-ic="sac">Boutique</a><a href="classements.html" data-ic="coupe">Scores</a><a href="compte.html" data-ic="compte">Profil</a></nav>
-<script src="config.js?v=bbfe2fd6"></script><script src="supabase-client.js?v=57ae09c6"></script><script src="catalogue.js?v=5d41d81e"></script><script src="jeux.js?v=f3405a5f"></script><script src="fiches.js?v=a618e2d3"></script><script src="essai.js?v=1072376d"></script><script src="marque.js?v=5f9fa4d5"></script><script src="commun.js?v=6107908a"></script>
+<script src="config.js?v=bbfe2fd6"></script><script src="supabase-client.js?v=57ae09c6"></script><script src="catalogue.js?v=5d41d81e"></script><script src="jeux.js?v=eecb27be"></script><script src="fiches.js?v=917e1ec6"></script><script src="essai.js?v=1072376d"></script><script src="marque.js?v=5f9fa4d5"></script><script src="commun.js?v=6107908a"></script>
 <script>
 (()=>{
 
@@ -32,7 +32,7 @@ let favoris=lire('playzo_favoris',[]), filtre='tout';
 const plat=t=>t.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
 const src=n=>typeof IMG!=='undefined'?IMG[n]:`img/${n}.webp`;   // l'aperçu embarque les images
 const deFamille=f=>ids.filter(k=>JEUX[k].fam===f);
-const RECENTS=['gratteciel','touches','flipper','pluieetoiles','fromage'].filter(k=>JEUX[k]);
+const RECENTS=['patinoire','ileauxtrous','cahincaha','lignedefond','quilledor'].filter(k=>JEUX[k]);
 const SELECTIONS=[   // des envies, à côté des familles
   ['À jouer à plusieurs','<circle cx="8" cy="9" r="3.5"/><circle cx="16.5" cy="10" r="3"/><path d="M2.5 20c0-7 11-7 11 0M14 16c3-2 8-1 8 4"/>','#d93f27',[...DUELS,...SALONS,...DIRECTS]],
   ['Une partie en deux minutes','<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>','#0d6b4a',['zephyr','coincoin','enretard','lame','gloup','gouache','yams','morpion','gratteciel','flipper']],

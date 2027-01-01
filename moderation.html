@@ -6,7 +6,7 @@
 <main class="etroit"><h1>Modération</h1><p class="sous" id="m-etat">Chargement…</p>
 <div id="m-tout" hidden><nav class="puces" id="m-onglets" aria-label="Rubriques"><button type="button" data-o="stats">Fréquentation</button><button type="button" data-o="signalements">Signalements<em id="m-ns"></em></button><button type="button" data-o="scores">Scores<em id="m-nc"></em></button><button type="button" data-o="joueurs">Joueurs</button></nav>
 <p class="note" id="m-info" role="status"></p>
-<div data-m="stats"><div class="tuiles" id="m-chiffres"></div><section class="carte"><h2>Joueurs par jour</h2><div class="barres" id="m-jours"></div></section><section class="carte"><h2>Jeux les plus joués (7 jours)</h2><div id="m-jeux"></div></section><p class="note">Seuls les joueurs connectés sont comptés.</p></div>
+<div data-m="stats"><div class="tuiles" id="m-chiffres"></div><section class="carte"><h2>Joueurs par jour</h2><div class="barres" id="m-jours"></div></section><section class="carte"><h2>Jeux les plus joués (7 jours)</h2><div id="m-jeux"></div></section><p class="note">Seuls les joueurs connectés sont comptés.</p><section class="carte"><h2>Fluidité des jeux</h2><p class="note">Affiche pendant les parties, sur cet appareil seulement, le nombre d’images par seconde.</p><button type="button" class="bouton" id="m-compteur" onclick="const a=!localStorage.getItem('playzo.compteur');a?localStorage.setItem('playzo.compteur',1):localStorage.removeItem('playzo.compteur');this.textContent=a?'Masquer le compteur':'Afficher le compteur'">Afficher le compteur</button></section></div>
 <div data-m="signalements" hidden><section class="carte"><h2>Problèmes signalés</h2><div id="m-problemes"></div></section><section class="carte"><h2>Messages signalés</h2><div id="m-messages"></div></section><section class="carte"><h2>Pseudos signalés</h2><div id="m-pseudos"></div></section></div>
 <div data-m="scores" hidden><section class="carte"><h2>Scores mis de côté</h2><p class="note">Trop hauts pour le temps joué.</p><div id="m-scores"></div></section></div>
 <div data-m="joueurs" hidden><section class="carte"><h2>Suspendre un joueur</h2><p class="note">Efface ses scores et son temps de jeu, et l’écarte des classements.</p><form class="ligne-ami" id="m-suspendre"><input id="m-pseudo" maxlength="20" placeholder="Pseudo" aria-label="Pseudo à suspendre" required autocomplete="off"><button class="plein">Suspendre</button></form></section><section class="carte"><h2>Joueurs suspendus</h2><div id="m-suspendus"></div></section></div></div></main>
@@ -28,6 +28,7 @@ function cas(titre,texte,...boutons){const d=el('div','cas'), a=el('div','bouton
 const remplir=(id,l,vide)=>$(id).replaceChildren(...(l.length?l:[el('p','vide',vide)]));
 const quand=q=>new Date(q).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 async function charger(){
+  if(localStorage.getItem('playzo.compteur'))$('m-compteur').textContent='Masquer le compteur';
   const [m,s]=await Promise.all([sb.rpc('moderation'),sb.rpc('statistiques')]);
   if(m.error||!m.data){$('m-etat').textContent='Cette page est réservée à la modération.'; return}
   $('m-etat').textContent='Ce qui demande ton attention.'; $('m-tout').hidden=false; const d=m.data, x=s.data;

@@ -77,6 +77,21 @@ function finesse(w) {
   };
   w.requestAnimationFrame(image);
 }
+// Compteur d’images, activé depuis la page de modération : le chiffre à relever quand un jeu saccade.
+function compteur(w) {
+  const b = document.createElement('div'); b.id = 'compteur-images';
+  b.style.cssText = 'position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 6px);transform:translateX(-50%);z-index:9;pointer-events:none;background:#000c;color:#fff;font:700 13px/1 system-ui;padding:6px 10px;border-radius:8px;white-space:nowrap';
+  document.querySelector('#compteur-images')?.remove(); document.body.append(b);
+  let debut = 0, avant = 0, n = 0, pire = 0;
+  const image = t => {
+    if (!debut || t - avant > 500) { debut = t; n = 0; pire = 0; } else { n++; pire = Math.max(pire, t - avant); }
+    avant = t;
+    if (t - debut >= 1000) { b.textContent = `${Math.round(n * 1000 / (t - debut))} images/s · pire ${Math.round(pire)} ms · netteté ${Math.round(Math.min(w.devicePixelRatio, 3) * 10) / 10}`; debut = t; n = 0; pire = 0; }
+    w.requestAnimationFrame(image);
+  };
+  w.requestAnimationFrame(image);
+}
+
 function lancerJeu(id, { charger, defi = 0, quitter, autre, direct = null }) {
   const jeu = JEUX[id], $ = i => document.getElementById(i), cadre = $('jeu');
   const minuteries = [], toutesLes = (ms, f) => minuteries.push(setInterval(f, ms));
@@ -94,6 +109,7 @@ function lancerJeu(id, { charger, defi = 0, quitter, autre, direct = null }) {
     const w = cadre.contentWindow;
     if (w && id !== 'enretard') finesse(w);   // En retard ! règle lui-même sa netteté
     if (d?.body) for (const f of ['gestes.js','paysage.js']) { const s = d.createElement('script'); s.src = '../../' + f; d.body.append(s); }
+    if (w && localStorage.getItem('playzo.compteur')) compteur(w);
     // Un jeu qui ne défile jamais : on le dit aussi à la page qui l'entoure, pour que le doigt reste au jeu.
     if (d?.body && getComputedStyle(d.body).touchAction === 'none') cadre.parentNode.style.touchAction = cadre.style.touchAction = 'none';
     if (/[?&]diag=1/.test(location.search)) diagnostic(cadre);
@@ -225,7 +241,7 @@ function lancerJeu(id, { charger, defi = 0, quitter, autre, direct = null }) {
 
   function arreter() {
     minuteries.forEach(clearInterval); clearTimeout(minuterie); window.playzoPartie = null; document.removeEventListener('visibilitychange', cache);
-    document.querySelector('.fete')?.remove(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    document.querySelector('.fete')?.remove(); document.querySelector('#compteur-images')?.remove(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   }
   // En partant : ce que la partie a rapporté, et un autre jeu à essayer.
   let parti = false;

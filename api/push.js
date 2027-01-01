@@ -42,7 +42,9 @@ export async function POST(request) {
   const n = evt.record, entetes = { apikey: cle, authorization: `Bearer ${cle}` };
   const r = await fetch(`${url}/rest/v1/abonnements_push?joueur=eq.${n.joueur}&select=endpoint,p256dh,auth`, { headers: entetes });
   if (!r.ok) return new Response('base injoignable', { status: 502 });
-  const message = JSON.stringify({ titre: n.titre, texte: n.texte, lien: n.lien, cle: n.cle });
+  // Le chiffre de la pastille sur l’icône : les notifications pas encore lues.
+  const nl = await fetch(`${url}/rest/v1/notifications?joueur=eq.${n.joueur}&lue=eq.false&select=id&limit=100`, { headers: entetes }).then(x => x.ok ? x.json() : []).catch(() => []);
+  const message = JSON.stringify({ titre: n.titre, texte: n.texte, lien: n.lien, cle: n.cle, pastille: Math.max(1, nl.length) });
   const resultats = await Promise.all((await r.json()).filter(a => SERVICES.test(a.endpoint)).map(async a => {
     try {
       const x = await fetch(a.endpoint, {

@@ -20,7 +20,7 @@ Activer si demandé, puis « Create a new hook » :
 - Table : `public.notifications`
 - Events : Insert et Update
 - Type : HTTP Request, méthode POST
-- URL : https://playzo-gamma.vercel.app/api/push
+- URL : https://defizo.vercel.app/api/push
 - HTTP Headers : garder Content-type, ajouter `x-playzo-secret` avec la valeur de PUSH_SECRET
 
 ## 4. Essayer

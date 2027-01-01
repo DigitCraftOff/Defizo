@@ -480,7 +480,10 @@ async function rattacher() {
 /* ---------- Notifications : la cloche, l'annonce dans l'application et le téléphone ---------- */
 let cloche = null, abonne = false;
 const lienSur = l => /^[a-z]+\.html([?#].*)?$/.test(l) ? l : 'index.html';
+// La pastille sur l’icône de l’application suit les notifications non lues.
+function pastilleIcone(n) { if (navigator.setAppBadge) (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {}); }
 function pastilleCloche(n) {
+  pastilleIcone(n);
   const a = document.getElementById('cloche'); if (!a) return;
   cloche = n; a.hidden = false; let e = a.querySelector('em'); if (!e) a.append(e = el('em', 'compteur'));
   e.textContent = n > 99 ? '99+' : n || ''; a.setAttribute('aria-label', n ? `Notifications, ${n} non lue${n > 1 ? 's' : ''}` : 'Notifications');
@@ -612,7 +615,6 @@ function pastilleChat() {
   e.textContent = n > 99 ? '99+' : n || '';
   e.classList.toggle('point', !n && nouveauxGeneral > 0);   // du nouveau dans le chat général
   e.parentNode.setAttribute('aria-label', n ? `Messages, ${n} non lu${n > 1 ? 's' : ''}` : nouveauxGeneral ? 'Messages, du nouveau dans le chat général' : 'Messages');
-  const total = n + (cloche || 0); if (navigator.setAppBadge) (total ? navigator.setAppBadge(total) : navigator.clearAppBadge()).catch(() => {});
 }
 (() => {
   if (!document.querySelector('nav.onglets') || /(chat|jouer|duel)(\.html)?$/.test(location.pathname)) return;

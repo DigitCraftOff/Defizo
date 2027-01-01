@@ -23,7 +23,7 @@ self.addEventListener('fetch', e => {
 // Notifications envoyées par api/push.js, même quand Défizo est fermé.
 self.addEventListener('push', e => {
   let d = {}; try { d = e.data.json(); } catch (x) {}
-  self.navigator.setAppBadge?.().catch(() => {});   // point sur l’icône de l’application
+  self.navigator.setAppBadge?.(d.pastille || 1)?.catch(() => {});   // l’iPhone n’affiche rien sans chiffre
   e.waitUntil(self.registration.showNotification(d.titre || 'Défizo', { body:d.texte || '', tag:d.cle, renotify:!!d.cle, icon:'icones/192.png', data:{ lien:d.lien } }));
 });
 self.addEventListener('notificationclick', e => {

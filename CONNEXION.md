@@ -7,8 +7,8 @@ Les clés secrètes se collent dans Supabase, jamais dans le code ni sur GitHub.
 1. supabase.com > New project (région Europe).
 2. SQL Editor > coller `supabase/schema.sql` > Run.
 3. Project Settings > API : copier l'URL du projet et la clé « publishable » (ou « anon ») dans `config.js`.
-4. Authentication > URL Configuration : Site URL = https://playzo-gamma.vercel.app
-   et ajouter https://playzo-gamma.vercel.app/compte.html aux Redirect URLs.
+4. Authentication > URL Configuration : Site URL = https://defizo.vercel.app
+   et ajouter https://defizo.vercel.app/compte.html aux Redirect URLs.
 5. Authentication > Sign In / Providers : noter la « Callback URL »
    (https://VOTRE-PROJET.supabase.co/auth/v1/callback). Elle sert aux étapes suivantes.
 
@@ -16,7 +16,7 @@ Les clés secrètes se collent dans Supabase, jamais dans le code ni sur GitHub.
 1. console.cloud.google.com > nouveau projet > Google Auth Platform : nom de l'appli, e-mail de contact,
    audience « External ».
 2. Clients > Create client > Web application.
-   Authorized JavaScript origins : https://playzo-gamma.vercel.app
+   Authorized JavaScript origins : https://defizo.vercel.app
    Authorized redirect URIs : la Callback URL.
 3. Coller Client ID et Client Secret dans Supabase > Providers > Google > activer.
 4. Audience > Publish app (sinon seuls les comptes de test peuvent se connecter).

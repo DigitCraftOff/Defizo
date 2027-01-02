@@ -9,7 +9,7 @@ Sans configuration : mode essai. XP, éclairs, boutique et classements fonctionn
 
 ## Mise en ligne
 1. **Supabase** : créer un projet (région Europe). SQL Editor > coller `supabase/schema.sql` > Run.
-   Puis, dans cet ordre : `maj-amis-tournoi.sql`, `maj-moderation.sql`, `maj-personnage.sql`, `maj-accueil.sql`, `maj-social.sql`, `maj-parrainage.sql`, `maj-amis-plus.sql`, `maj-paiement.sql`, `maj-clans.sql`, `maj-batailles.sql` (dossier `supabase/`).
+   Puis, dans cet ordre : `maj-amis-tournoi.sql`, `maj-moderation.sql`, `maj-personnage.sql`, `maj-accueil.sql`, `maj-social.sql`, `maj-parrainage.sql`, `maj-amis-plus.sql`, `maj-paiement.sql`, `maj-clans.sql`, `maj-batailles.sql`, …, puis `maj-classements.sql` (dossier `supabase/`).
 2. **config.js** : mettre l'URL du projet et la clé publique « anon » / « publishable »
    (Project Settings > API). Jamais la clé « service_role ».
 3. **Vercel** : importer le dossier (ou `npx vercel --prod`). Framework : « Other », aucune commande de build.

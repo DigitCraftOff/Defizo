@@ -3,11 +3,12 @@
 <title>Classements · Défizo</title><meta name="theme-color" content="#2a3bd6"><link rel="icon" href="icones/icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icones/180.png"><link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://qhebiftctgzlmeisokmh.supabase.co" crossorigin><link rel="stylesheet" href="style.css?v=ac3777a5"></head><body>
 <header class="haut"><div><a class="logo" href="index.html" data-logo aria-label="Défizo, accueil"></a><nav><a href="index.html" data-ic="jeux">Jeux</a><a href="defis.html" data-ic="cible">Défis</a><a href="clan.html" data-ic="blason">Clan</a><a href="boutique.html" data-ic="sac">Boutique</a><a href="classements.html" data-ic="coupe" aria-current=page>Scores</a><a href="compte.html" data-ic="compte">Profil</a></nav><div class="bourse" id="bourse"></div><a class="cloche" id="cloche" href="notifications.html" data-ic="cloche" aria-label="Notifications" hidden></a></div></header>
-<main class="etroit"><h1>Classements</h1><p class="sous">Les meilleurs records, et les joueurs les plus assidus.</p>
+<main class="etroit"><h1>Classements</h1><p class="sous">Les meilleurs records, et les plus gros joueurs.</p>
 <div class="selecteur"><button type="button" id="general">Général</button><button type="button" id="ouvrir" aria-haspopup="dialog"><img id="o-img" alt="" hidden><span id="o-nom">Choisir un jeu</span></button></div>
 <div class="mes-jeux" id="mes-jeux" hidden><p class="note">Tes jeux</p><div class="puces" id="raccourcis"></div></div>
 <dialog id="catalogue-jeux" aria-labelledby="d-titre"><div class="d-tete"><h2 id="d-titre">Choisir un jeu</h2><button type="button" id="d-fermer">Fermer</button></div><input class="chercher" id="d-chercher" type="search" placeholder="Chercher un jeu" aria-label="Chercher un jeu" autocomplete="off"><div id="d-rayons"></div><p class="vide" id="d-aucun" hidden>Aucun jeu ne porte ce nom.</p></dialog>
-<div class="filtres-c"><div class="puces segment" id="portee"><button type="button" data-a="" aria-pressed="true">Tout le monde</button><button type="button" data-a="1" aria-pressed="false">Mes amis</button></div>
+<div class="filtres-c"><div class="puces segment" id="mesure"><button type="button" data-m="jetons" aria-pressed="true">Jetons récoltés</button><button type="button" data-m="temps" aria-pressed="false">Temps joué</button></div>
+<div class="puces segment" id="portee"><button type="button" data-a="" aria-pressed="true">Tout le monde</button><button type="button" data-a="1" aria-pressed="false">Mes amis</button></div>
 <p class="amis" id="amis" hidden><a class="bouton" href="amis.html">Gérer mes amis</a></p>
 <div class="puces segment" id="periode"><button data-j="7" aria-pressed="true">7 derniers jours</button><button data-j="" aria-pressed="false">Depuis toujours</button></div></div>
 <p class="alerte" id="autre-compte" hidden>Les records gardés sur cet appareil sont liés à un autre compte : ils ne sont pas envoyés sur celui-ci.</p>
@@ -20,7 +21,7 @@
 (()=>{
 
 const $=i=>document.getElementById(i), periode=$('periode'), liste=$('liste'), dialogue=$('catalogue-jeux');
-let jeu=new URLSearchParams(location.search).get('j'), jours=7, tour=0, mes={}, entreAmis=false, pseudo=null;
+let jeu=new URLSearchParams(location.search).get('j'), jours=7, tour=0, mes={}, entreAmis=false, pseudo=null, mesure='jetons';
 const invitation=new URLSearchParams(location.search).get('ami');
 if(invitation)location.replace('amis.html?ami='+encodeURIComponent(invitation));
 if(!Object.hasOwn(JEUX,jeu)) jeu='';
@@ -50,22 +51,25 @@ $('d-fermer').onclick=()=>dialogue.close();
 dialogue.onclick=e=>{if(e.target===dialogue)dialogue.close()};
 $('d-chercher').oninput=ranger;
 $('general').onclick=()=>choisir('');
+$('mesure').querySelectorAll('button').forEach(b=>b.onclick=()=>{mesure=b.dataset.m;$('mesure').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));montrer()});
 periode.querySelectorAll('button').forEach(b=>b.onclick=()=>{jours=b.dataset.j?+b.dataset.j:null;periode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));montrer()});
 async function montrer(){
   const t=++tour, j=JEUX[jeu];
   $('general').setAttribute('aria-pressed',!jeu); $('ouvrir').setAttribute('aria-pressed',!!jeu);
   $('o-img').hidden=!j; if(j)$('o-img').src=`img/${jeu}.webp`; $('o-nom').textContent=j?j.nom:'Choisir un jeu';
-  marquer(); periode.hidden=!!jeu;
+  marquer(); periode.hidden=!!jeu; $('mesure').hidden=!!jeu;
+  const or=!j&&mesure==='jetons';
   $('titre').textContent=j?j.nom:'Les plus gros joueurs';
-  $('legende').textContent=j?'Record en '+j.unite:'Temps passé à jouer, tous jeux confondus';
+  $('legende').textContent=j?'Record en '+j.unite:or?'Jetons gagnés en jouant, en relevant les défis et les missions. Les dépenser ne fait pas perdre de place.':'Temps passé à jouer, tous jeux confondus';
   if(!api){liste.replaceChildren(el('p','vide','Connexion impossible. Réessaie dans un instant.'));return}
   liste.replaceChildren(el('p','vide','Chargement…'));
   if(entreAmis&&!pseudo){liste.replaceChildren(el('p','vide','Connecte-toi et choisis un pseudo dans Profil pour ajouter des amis.'));return}
   const suite=entreAmis?'_amis':'';
-  const {data,error}=j?await api.rpc('classement_jeu'+suite,{p_jeu:jeu}):await api.rpc('classement_general'+suite,{p_jours:jours});
+  const {data,error}=j?await api.rpc('classement_jeu'+suite,{p_jeu:jeu}):await api.rpc((or?'classement_jetons':'classement_general')+suite,{p_jours:jours});
   if(t!==tour)return;
   if(error){liste.replaceChildren(el('p','vide','Impossible de charger le classement. Réessaie dans un instant.'));return}
   liste.replaceChildren(j?podium(data,l=>nombre(l.score),null,(d,m)=>`Encore ${nombre(d.score-m.score+1)} pour passer ${d.pseudo}.`)
+    :or?podium(data,l=>nombre(l.jetons)+' jetons',null,(d,m)=>`Encore ${nombre(d.jetons-m.jetons+1)} jetons pour passer ${d.pseudo}.`)
     :podium(data,l=>duree(l.secondes),l=>l.nb_jeux+(l.nb_jeux>1?' jeux':' jeu'),(d,m)=>`Encore ${duree(d.secondes-m.secondes+60)} de jeu pour passer ${d.pseudo}.`));
   if(j){const a=el('a','bouton plein gros jouer-ici','Jouer à '+j.nom); a.href='jouer.html?j='+jeu; const f=el('a','bouton jouer-ici','Règles et fiche'); f.href='jeu.html?j='+jeu; liste.append(a,f)}
 }

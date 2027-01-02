@@ -18,7 +18,7 @@
 <div class="grille" id="grille" hidden></div><p class="vide" id="aucun" hidden></p>
 <a class="vedettes" id="vedettes" href="vestiaire.html"><span class="troupe" id="troupe" aria-hidden="true"></span><span class="texte-v"><b>Crée ton personnage</b><small>Habits, montures et skins légendaires pour ton Zo</small></span><em class="bouton plein">Ouvrir le vestiaire</em></a>
 <a class="annonce" href="boutique.html"><span id="a-zo"></span><div><b>Les packs sont arrivés</b><small>Fondateur, Cosmos, Féerie et Découverte, à essayer sur ta carte.</small></div><em class="bouton plein">Voir</em></a>
-<section class="carte haut-du-tableau"><div class="tete"><h2>Les plus assidus cette semaine</h2><a class="bouton" href="classements.html">Tous les classements</a></div><div id="podium"></div></section></main>
+<section class="carte haut-du-tableau"><div class="tete"><h2>Les plus gros récolteurs de la semaine</h2><a class="bouton" href="classements.html">Tous les classements</a></div><div id="podium"></div></section></main>
 <footer class="pied"><span data-logo></span><p>Des petits jeux faits maison.</p><a href="conditions.html">Conditions et confidentialité</a> <a href="cgv.html">Conditions de vente</a> <button type="button" class="lien" data-probleme>Signaler un problème</button></footer>
 <nav class="onglets" aria-label="Navigation"><a href="index.html" data-ic="jeux" aria-current=page>Jeux</a><a href="defis.html" data-ic="cible">Défis</a><a href="clan.html" data-ic="blason">Clan</a><a href="boutique.html" data-ic="sac">Boutique</a><a href="classements.html" data-ic="coupe">Scores</a><a href="compte.html" data-ic="compte">Profil</a></nav>
 <script src="config.js?v=bbfe2fd6"></script><script src="supabase-client.js?v=57ae09c6"></script><script src="catalogue.js?v=efa73d25"></script><script src="jeux.js?v=eecb27be"></script><script src="fiches.js?v=917e1ec6"></script><script src="essai.js?v=1072376d"></script><script src="marque.js?v=88bc2a76"></script><script src="commun.js?v=3049e5cf"></script>
@@ -174,8 +174,8 @@ async function troupe(){
   $('troupe').replaceChildren(...modeles.map(([a,p])=>{const s=el('span');s.innerHTML=persoSVG(a,p);return s}));
 }
 async function assidus(){
-  const r=api?await api.rpc('classement_general',{p_jours:7}):{error:true};
-  $('podium').replaceChildren(r.error?el('p','vide','Le classement n’est pas disponible pour le moment.'):tableau(r.data.slice(0,3),l=>duree(l.secondes)));
+  const r=api?await api.rpc('classement_jetons',{p_jours:7}):{error:true};
+  $('podium').replaceChildren(r.error?el('p','vide','Le classement n’est pas disponible pour le moment.'):tableau(r.data.slice(0,3),l=>nombre(l.jetons)+' jetons'));
 }
 {const t=jeuDuTournoi(); $('bt-img').src=src(t); $('bt-nom').textContent=JEUX[t].nom;}
 aller_a(0); leParcours(); saison(); addEventListener('pageshow',e=>{if(e.persisted)leParcours()}); montrer(); entree($('familles').children); reprendre(); journee(); assidus(); troupe(); accueillir();

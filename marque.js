@@ -500,7 +500,7 @@ const ENSEIGNES = {
 };
 const enseigne = (n, x, y, s, f) => `<g transform="translate(${x} ${y}) scale(${s})">${ENSEIGNES[n](f)}</g>`;
 // Le King : ailes qui battent, cape qui ondule, grande couronne, sceptre et trésors en orbite.
-const calme = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sansMouvement = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const plume = (l, c, bout) => `<path d="M0 0C10-7 ${l * .7}-9 ${l} 0C${l * .7} 9 10 7 0 0z" fill="${c}" stroke="${ENCRE}" stroke-width="2.200" stroke-linejoin="round"/><path d="M${l * .62}-6.200Q${l * .88}-5 ${l} 0Q${l * .88} 5 ${l * .62} 6.200Q${l * .74} 0 ${l * .62}-6.200z" fill="${bout}"/><path d="M6 0H${l * .6}" stroke="${bout}" stroke-width="1" opacity=".7"/>`;
 // Les plumes partent de l'épaule (0 0) : l'aile entière pivote autour de ce point.
 const aileRoyale = t => [[[-142, 70], [-156, 82], [-170, 88], [175, 82], [160, 70], [146, 54]], [[-128, 58], [-150, 64], [-172, 62], [166, 50]], [[-136, 36], [-164, 40], [172, 32]]]
@@ -511,7 +511,7 @@ const joyau = (x, y, f) => P(`M${x} ${y - 8}l7 8-7 9-7-9z`, f) + lueur(`M${x - 3
 const orbite = () => {
   const tour = 'M-36 98C-36 108 2 114 50 114S136 108 136 98 98 86 50 86-36 88-36 98z';
   const pieces = [() => couronnette(0, 0, 1, OR), () => joyau(0, 0, '#ff5468'), () => couronnette(0, 0, 1, OR), () => joyau(0, 0, '#2fe6ff')];
-  return pieces.map((f, i) => calme() ? '' : `<g>${f()}<animateMotion dur="9s" begin="${-i * 2.250}s" repeatCount="indefinite" path="${tour}"/></g>`).join('');
+  return pieces.map((f, i) => sansMouvement() ? '' : `<g>${f()}<animateMotion dur="9s" begin="${-i * 2.250}s" repeatCount="indefinite" path="${tour}"/></g>`).join('');
 };
 Object.assign(COSTUMES, {
   createur: { leg:1, boite:'-52 -46 204 174', grand:'-52 -46 204 232', m:'#d3132b', j:NOIR, p:OR, corps:[OR, '#e0a200'],
@@ -538,7 +538,7 @@ Object.assign(COSTUMES, {
       + '<g transform="translate(95 27) rotate(12)">' + P('M-3-30h6v74h-6z', t.or.f) + C_(0, 46, 4.500, t.or.f) + P('M-9-31q9 7 18 0l-2-6h-14z', t.or.f) + C_(0, -47, 11, t.rouge.f) + trait('M-11-47H11M0-58v22', OR, 2) + couronnette(0, -61, .8, OR) + lueur('M-6-50q1-5 6-6', 2, .9) + `<g class="scintille">${eclair4(7, -54, 9, '#fff')}</g>` + C_(0, 0, 6.500, OR) + '</g>'
       + orbite()
       + [[-36, 14, 9], [134, 10, 7], [-42, 98, 7], [140, 96, 9], [2, -30, 7], [108, -30, 9], [-14, 44, 5], [124, 50, 5]].map(([x, y, r], i) => `<g class="scintille" style="animation-delay:${-i * .45}s">${eclair4(x, y, r, i % 2 ? '#fff' : OR)}</g>`).join('')
-      + (calme() ? '' : [[-24, 0], [14, 1.700], [84, 3.100], [122, .8], [-8, 2.400], [108, 4]].map(([x, d], i) => `<g transform="translate(${x} -40)"><g class="pluie-or" style="animation-delay:${-d}s">${i % 2 ? piece(0, 0, 4.500) : joyau(0, 0, OR)}</g></g>`).join('')); } },
+      + (sansMouvement() ? '' : [[-24, 0], [14, 1.700], [84, 3.100], [122, .8], [-8, 2.400], [108, 4]].map(([x, d], i) => `<g transform="translate(${x} -40)"><g class="pluie-or" style="animation-delay:${-d}s">${i % 2 ? piece(0, 0, 4.500) : joyau(0, 0, OR)}</g></g>`).join('')); } },
 });
 // La Manette royale : une manette d'or géante qui crache des flammes, avec le nom sur sa bannière.
 MONTURES.createur = { y:0, jambes:'debout', vole:1, face:1,
@@ -564,7 +564,7 @@ const noeud = (x, y, e, f) => `<g transform="translate(${x} ${y}) scale(${e})">$
 const papillon = (x, y, e, f) => `<g transform="translate(${x} ${y}) scale(${e})"><g class="scintille">${['', 'scale(-1 1)'].map(m => `<path transform="${m}" d="M0 0C4-12 16-10 12-1 17 6 6 12 0 2z" fill="${f}" stroke="${ENCRE}" stroke-width="1.600" stroke-linejoin="round"/>`).join('')}${trait('M0-4V7', ENCRE, 2)}</g></g>`;
 const ronde = () => {
   const tour = 'M-40 96C-40 110 0 120 50 120S140 110 140 96 100 84 50 84-40 82-40 96z';
-  return calme() ? '' : [0, 1, 2, 3, 4, 5].map(i => `<g>${i % 2 ? coeur(0, 0, .9, i % 3 ? ROSE : '#ff7ac2') : papillon(0, 0, .8, i % 4 ? CIEL : '#c9a6ff')}<animateMotion dur="10s" begin="${-i * 1.667}s" repeatCount="indefinite" path="${tour}"/></g>`).join('');
+  return sansMouvement() ? '' : [0, 1, 2, 3, 4, 5].map(i => `<g>${i % 2 ? coeur(0, 0, .9, i % 3 ? ROSE : '#ff7ac2') : papillon(0, 0, .8, i % 4 ? CIEL : '#c9a6ff')}<animateMotion dur="10s" begin="${-i * 1.667}s" repeatCount="indefinite" path="${tour}"/></g>`).join('');
 };
 Object.assign(COSTUMES, {
   princesse: { leg:1, boite:'-52 -46 204 180', grand:'-54 -46 208 234', m:'#ff6fbb', j:'#ff9fd0', p:ROSE, corps:[OR, '#e0a200'],
@@ -598,7 +598,7 @@ Object.assign(COSTUMES, {
       + '<g transform="translate(95 27) rotate(14)">' + P('M-2.500-34h5v56h-5z', t.or.f) + trait('M-2.500-22l5 7M-2.500-6l5 7', ROSE, 2) + noeud(0, -28, .6, t.rose.f) + `<g transform="translate(0 -48)"><g class="scintille">${eclair4(0, 0, 24, '#fff')}</g>${etoile(0, 0, 15, '#ffd75e')}${coeur(0, 1, .65, ROSE)}</g>` + C_(0, 0, 6.500, OR) + '</g>'
       + ronde()
       + [[-36, 10, 9], [136, 8, 7], [-44, 66, 6], [142, 74, 9], [4, -30, 7], [110, -30, 9], [-16, 36, 5], [124, 44, 5]].map(([x, y, r], i) => `<g class="scintille" style="animation-delay:${-i * .45}s">${eclair4(x, y, r, i % 2 ? '#fff' : '#ff8fd0')}</g>`).join('')
-      + (calme() ? '' : [[-30, 0], [10, 1.700], [88, 3.100], [128, .8], [-12, 2.400], [110, 4]].map(([x, d], i) => `<g transform="translate(${x} -42)"><g class="pluie-or" style="animation-delay:${-d}s">${i % 2 ? coeur(0, 0, .7, ROSE) : `<path d="M0-6C8-6 8 4 0 7C-8 4-8-6 0-6z" fill="#ffb3dc" stroke="${ENCRE}" stroke-width="1.200"/>`}</g></g>`).join('')); } },
+      + (sansMouvement() ? '' : [[-30, 0], [10, 1.700], [88, 3.100], [128, .8], [-12, 2.400], [110, 4]].map(([x, d], i) => `<g transform="translate(${x} -42)"><g class="pluie-or" style="animation-delay:${-d}s">${i % 2 ? coeur(0, 0, .7, ROSE) : `<path d="M0-6C8-6 8 4 0 7C-8 4-8-6 0-6z" fill="#ffb3dc" stroke="${ENCRE}" stroke-width="1.200"/>`}</g></g>`).join('')); } },
 });
 // Le carrosse des cygnes : un nuage rose porté par deux cygnes, avec le nom.
 const cygne = t => P('M22 152c-30 14-66 2-62-24q3-14 16-14-8 12 2 18 10 6 20-2 20-14 36-2z', t.pale.f) + trait('M-26 141q14 8 28 1M-18 150q14 6 26-1', '#ff9fd0', 2)
@@ -622,7 +622,7 @@ const lames = (x, y, e) => `<g transform="translate(${x} ${y}) scale(${e})">${[4
 const feuVert = (x, y, e, r = 0) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${e})"><g class="feu"><path d="M0 12C-12 10-11-2-4-9c0 5 3 7 4 5-3-9 1-14 7-19-1 9 9 12 6 23-2 7-7 12-13 12z" fill="#18b45b" stroke="${ENCRE}" stroke-width="1.600" stroke-linejoin="round"/><path d="M0 10c-6 0-6-7 0-12 0 5 7 4 4 10-1 2-2 2-4 2z" fill="#c8ff7a"/></g></g>`;
 const cercle = () => {
   const tour = 'M-40 96C-40 110 0 120 50 120S140 110 140 96 100 84 50 84-40 82-40 96z';
-  return calme() ? '' : [0, 1, 2, 3, 4, 5].map(i => `<g>${i % 3 === 0 ? ecu(0, 0, .75, VERT) : i % 3 === 1 ? gemme(0, 0, 1, '#3ee68a') : lames(0, 0, .75)}<animateMotion dur="9s" begin="${-i * 1.500}s" repeatCount="indefinite" path="${tour}"/></g>`).join('');
+  return sansMouvement() ? '' : [0, 1, 2, 3, 4, 5].map(i => `<g>${i % 3 === 0 ? ecu(0, 0, .75, VERT) : i % 3 === 1 ? gemme(0, 0, 1, '#3ee68a') : lames(0, 0, .75)}<animateMotion dur="9s" begin="${-i * 1.500}s" repeatCount="indefinite" path="${tour}"/></g>`).join('');
 };
 Object.assign(COSTUMES, {
   emeraude: { leg:1, boite:'-54 -46 208 180', grand:'-56 -46 212 234', m:'#15412d', j:NUIT, p:'#ffc62b', corps:[OR, '#e0a200'],
@@ -666,7 +666,7 @@ Object.assign(COSTUMES, {
       + '<g transform="translate(2 32) rotate(-12) scale(.82)">' + P('M-19-22q19 7 38 0 4 30-19 42-23-12-19-42z', t.or.f) + P('M-15-17q15 5 30 0 2 22-15 32-17-10-15-32z', t.fonce.f) + gemme(0, -3, 1.300, '#3ee68a') + lueur('M-14-12q0 10 4 16', 2, .7) + '</g>'
       + cercle()
       + [[-40, 12, 8], [140, 10, 7], [-44, 66, 6], [144, 70, 9], [4, -30, 7], [112, -28, 9]].map(([x, y, r], i) => `<g class="scintille" style="animation-delay:${-i * .45}s">${eclair4(x, y, r, i % 2 ? '#fff' : POMME)}</g>`).join('')
-      + (calme() ? '' : [[-30, 0], [12, 1.700], [88, 3.100], [128, .8], [-12, 2.400], [108, 4]].map(([x, d], i) => `<g transform="translate(${x} 150)"><g class="braise" style="animation-delay:${-d}s">${i % 2 ? C_(0, 0, 3.200, POMME) : gemme(0, 0, .55, '#3ee68a')}</g></g>`).join('')); } },
+      + (sansMouvement() ? '' : [[-30, 0], [12, 1.700], [88, 3.100], [128, .8], [-12, 2.400], [108, 4]].map(([x, d], i) => `<g transform="translate(${x} 150)"><g class="braise" style="animation-delay:${-d}s">${i % 2 ? C_(0, 0, 3.200, POMME) : gemme(0, 0, .55, '#3ee68a')}</g></g>`).join('')); } },
 });
 // Le roc de guerre : un rocher volant hérissé de cristaux, gardé par deux dragons.
 const drakon = t => boudin('M12 158q-34 4-44-20-6-16 6-28', VERT, 11) + P('M-34 104q0-16 18-16 10 0 20 10l8 2-6 8-18 2q-6 6-16 4-7-3-6-10z', t.vert.f)

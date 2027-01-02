@@ -27,6 +27,7 @@ create or replace function public.statuts() returns jsonb language sql stable se
   select jsonb_build_object(
     'createur', (select coalesce(jsonb_agg(lower(p.pseudo)), '[]') from possessions o join profils p on p.id = o.joueur where o.objet = 't_createur'),
     'princesse', (select coalesce(jsonb_agg(lower(p.pseudo)), '[]') from possessions o join profils p on p.id = o.joueur where o.objet = 't_princesse'),
+    'emeraude', (select coalesce(jsonb_agg(lower(p.pseudo)), '[]') from possessions o join profils p on p.id = o.joueur where o.objet = 't_emeraude'),
     'pass', (select coalesce(jsonb_agg(lower(p.pseudo)), '[]') from possessions o join profils p on p.id = o.joueur join saisons s on s.pass_objet = o.objet where aujourdhui() between s.debut and s.fin))
 $$;
 grant execute on function public.statuts() to anon, authenticated;

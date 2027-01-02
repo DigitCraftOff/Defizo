@@ -613,6 +613,78 @@ CADRAGES.princesse = '-52 82 204 104';
 AURAS.princesse = () => [[-22, 6, 'c'], [118, 10, 'p'], [-34, 56, 'p'], [132, 62, 'c'], [-40, 30, 'c'], [142, 34, 'p']].map(([x, y, n], i) => n === 'c' ? coeur(x, y, 1.500, i % 3 ? ROSE : '#fff') : papillon(x, y, 1.100, i % 2 ? '#c9a6ff' : CIEL));
 CADRES.princesse = () => anneau(ROSE) + anneau('#fff', 'stroke-dasharray="3 12.200" stroke-linecap="round"') + `<circle cx="32" cy="34" r="31.500" fill="none" stroke="#ffc62b" stroke-width="1.600"/><circle cx="32" cy="34" r="26.500" fill="none" stroke="#ffc62b" stroke-width="1.600"/>` + anneau('#fff', 'stroke-dasharray="14 168" stroke-linecap="round" class="tourne"') + `<path d="M19 10l-3-13 8 7 4-9 4 5 4-5 4 9 8-7-3 13z" fill="#ffc62b" stroke="${ENCRE}" stroke-width="2" stroke-linejoin="round"/>` + coeur(32, 5, .55, ROSE) + coeur(8, 52, 1, ROSE) + coeur(56, 52, 1, ROSE);
 
+// ---------- Le Guerrier d'émeraude : un seul joueur le possède (Opablya) ----------
+const VERT = '#18b45b', SAPIN = '#0d5c33', NUIT = '#0f2a1f', POMME = '#8dff9e';
+const verts = () => ({ vert:teinte('#7dffa8', '#18b45b', '#0a6b35'), fonce:teinte('#2f6b4c', '#15412d', '#0a2417'), acier:teinte('#f4fffa', '#bfe0cf', '#6f9a86'), or:teinte('#fff3b0', '#ffc62b', '#c98a00') });
+const gemme = (x, y, e, f) => `<g transform="translate(${x} ${y}) scale(${e})">${P('M0-9L7-2 0 10-7-2z', f)}${trait('M-7-2H7M0-9L-3-2 0 10 3-2z', ENCRE, .8)}${lueur('M-3-3l2-3', 1.200, .95)}</g>`;
+const ecu = (x, y, e, f) => `<g transform="translate(${x} ${y}) scale(${e})">${P('M-10-10q10 4 20 0 2 16-10 22-12-6-10-22z', f)}${trait('M0-6V8M-6-1H6', '#ffd75e', 2.400)}</g>`;
+const lames = (x, y, e) => `<g transform="translate(${x} ${y}) scale(${e})">${[45, -45].map(a => `<g transform="rotate(${a})">${P('M-2.500 5L-2-13 0-17 2-13 2.500 5z', '#e4fff0')}${trait('M-6 6H6', '#ffc62b', 3)}${trait('M0 7v6', SAPIN, 3)}</g>`).join('')}</g>`;
+const feuVert = (x, y, e, r = 0) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${e})"><g class="feu"><path d="M0 12C-12 10-11-2-4-9c0 5 3 7 4 5-3-9 1-14 7-19-1 9 9 12 6 23-2 7-7 12-13 12z" fill="#18b45b" stroke="${ENCRE}" stroke-width="1.600" stroke-linejoin="round"/><path d="M0 10c-6 0-6-7 0-12 0 5 7 4 4 10-1 2-2 2-4 2z" fill="#c8ff7a"/></g></g>`;
+const cercle = () => {
+  const tour = 'M-40 96C-40 110 0 120 50 120S140 110 140 96 100 84 50 84-40 82-40 96z';
+  return calme() ? '' : [0, 1, 2, 3, 4, 5].map(i => `<g>${i % 3 === 0 ? ecu(0, 0, .75, VERT) : i % 3 === 1 ? gemme(0, 0, 1, '#3ee68a') : lames(0, 0, .75)}<animateMotion dur="9s" begin="${-i * 1.500}s" repeatCount="indefinite" path="${tour}"/></g>`).join('');
+};
+Object.assign(COSTUMES, {
+  emeraude: { leg:1, boite:'-54 -46 208 180', grand:'-56 -46 212 234', m:'#15412d', j:NUIT, p:'#ffc62b', corps:[OR, '#e0a200'],
+    dos:() => {
+      const t = verts();
+      // une aile de dragon, qui part de l'épaule (0 0)
+      const ailedragon = P('M0-4Q-22-54-84-62-72-46-82-38-68-36-72-18-56-24-56-6-42-16-38 2-22-10-14 14z', t.vert.f)
+        + P('M-4-4Q-26-46-70-53-56-38-66-30-52-26-56-13-42-18-42-2-28-10-26 4-16-6-10 8z', t.fonce.f)
+        + trait('M-4-6Q-28-50-84-62M-4-4Q-34-34-72-18M-4-2Q-28-18-56-6M-4 0Q-20-8-38 2', '#8dff9e', 2.200) + P('M-84-62l-8-6 11-2z', '#ffc62b') + lueur('M-60-56q12 2 22 9', 2.500, .7);
+      // deux grandes épées croisées dans le dos
+      const epee = a => `<g transform="translate(50 62) rotate(${a})">${P('M-6 20V-78L0-92 6-78V20z', t.acier.f)}${trait('M0-78V14', VERT, 2.200)}${P('M-17 20h34l-4 8h-26z', t.or.f)}${P('M-4 28h8v18h-8z', t.fonce.f)}${C_(0, 50, 6, t.vert.f)}</g>`;
+      return defs(t) + `<circle cx="50" cy="50" r="76" fill="${VERT}" opacity=".12"/><circle cx="50" cy="50" r="52" fill="#d6ffe4" opacity=".38"/>`
+        + '<g class="rayons">' + Array.from({ length:12 }, (_, i) => `<path d="M48 50l-7-86h18z" fill="${VERT}" opacity=".18" transform="rotate(${i * 30} 50 50)"/>`).join('') + '</g>'
+        + epee(-38) + epee(38)
+        + [1, -1].map(m => `<g transform="translate(${50 - m * 18} 66) scale(${m} 1)"><g class="vol-royal">${ailedragon}</g></g>`).join('')
+        + '<g transform="translate(50 58)"><g class="cape">' + P('M-18 0Q-44 28-52 70l14-8 3 16 13-14 10 16 10-14 12 16 8-18 13 12 4-14 16 8Q46 28 18 0z', t.fonce.f)
+        + trait('M-12 10Q-24 38-32 62M12 10q12 28 20 52', VERT, 3) + lueur('M-27 20Q-36 38-43 56', 2.500, .4) + '</g></g>';
+    },
+    torse:() => { const t = verts(); return defs(t) + P(TORSE, t.vert.f)
+      + [68, 78, 87].map(y => trait(`M34 ${y}q16 7 32 0`, NUIT, 2.400)).join('') + P('M50 60l11 10-11 22-11-22z', t.fonce.f) + gemme(50, 72, .9, '#6dffaa')
+      // épaulières à pointes
+      + [1, -1].map(m => `<g transform="translate(${50 - m * 24} 60) scale(${m} 1)">${P('M12-6Q-8-10-13 10q12-3 24 4z', t.or.f)}${P('M-6-4l-9-11 14 5zM3-7L1-20l8 12z', t.acier.f)}</g>`).join('')
+      + trait('M31 58q19 13 38 0', '#ffc62b', 2.600) + lueur('M36 66q-3 10-2 18'); },
+    tete:() => { const t = verts(); return defs(t) + '<g class="leve">'
+      // le panache
+      + P('M50-2C40-26 60-40 84-32 70-30 70-24 76-18 64-22 62-16 66-8 58-12 54-8 54 0z', t.vert.f) + trait('M52-2Q52-24 72-30', SAPIN, 2)
+      // les cornes
+      + [1, -1].map(m => `<g transform="translate(${50 - m * 22} 12) scale(${m} 1)">${P('M4-4C-14-2-26-14-22-34-18-22-8-18 6-16z', t.acier.f)}${trait('M-15-14l6-6M-6-9l4-8', '#6f9a86', 1.800)}</g>`).join('')
+      // le heaume
+      + P('M24 24Q22-6 50-8t26 32l-7 3-4-9q-15-6-30 0l-4 9z', t.vert.f) + trait('M50-6V13', '#ffd75e', 4) + trait('M26 14q24-11 48 0', '#ffd75e', 3) + gemme(50, 9, 1.050, '#b6ff6a')
+      + [31, 40, 60, 69].map(x => C_(x, x === 31 || x === 69 ? 14 : 10.500, 1.700, '#ffe79a')).join('') + lueur('M31 6q6-9 14-10', 2.200, .8)
+      + [[34, -6], [68, 2]].map(([x, y], i) => `<g class="scintille" style="animation-delay:${-i * .7}s">${eclair4(x, y, 6, '#fff')}</g>`).join('') + '</g>'
+      // le regard du combattant et la peinture de guerre
+      + trait('M35 24l10 4M65 24l-10 4', ENCRE, 3) + trait('M29 39l6 2M29 43l6 1M71 39l-6 2M71 43l-6 1', VERT, 2.200); },
+    devant:() => { const t = verts(); return defs(t)
+      // la grande hache d'émeraude, dans la main droite
+      + '<g transform="translate(95 27) rotate(13)">' + P('M-3-40h6v92h-6z', t.fonce.f) + trait('M-3-8l6 5M-3 6l6 5M-3 20l6 5', '#ffc62b', 2) + C_(0, 54, 4.500, t.or.f)
+      + [1, -1].map(m => `<g transform="scale(${m} 1)">${P('M2-40Q12-42 24-56 38-32 24-10 14-22 2-22z', t.vert.f)}${trait('M24-52q9 20 0 38', '#d6ffe4', 2.200)}</g>`).join('')
+      + P('M-4-40L0-58 4-40z', t.acier.f) + gemme(0, -31, .8, '#b6ff6a') + `<g class="scintille">${eclair4(22, -50, 9, '#fff')}</g>` + C_(0, 0, 6.500, OR) + '</g>'
+      // le bouclier, dans la main gauche
+      + '<g transform="translate(2 32) rotate(-12) scale(.82)">' + P('M-19-22q19 7 38 0 4 30-19 42-23-12-19-42z', t.or.f) + P('M-15-17q15 5 30 0 2 22-15 32-17-10-15-32z', t.fonce.f) + gemme(0, -3, 1.300, '#3ee68a') + lueur('M-14-12q0 10 4 16', 2, .7) + '</g>'
+      + cercle()
+      + [[-40, 12, 8], [140, 10, 7], [-44, 66, 6], [144, 70, 9], [4, -30, 7], [112, -28, 9]].map(([x, y, r], i) => `<g class="scintille" style="animation-delay:${-i * .45}s">${eclair4(x, y, r, i % 2 ? '#fff' : POMME)}</g>`).join('')
+      + (calme() ? '' : [[-30, 0], [12, 1.700], [88, 3.100], [128, .8], [-12, 2.400], [108, 4]].map(([x, d], i) => `<g transform="translate(${x} 150)"><g class="braise" style="animation-delay:${-d}s">${i % 2 ? C_(0, 0, 3.200, POMME) : gemme(0, 0, .55, '#3ee68a')}</g></g>`).join('')); } },
+});
+// Le roc de guerre : un rocher volant hérissé de cristaux, gardé par deux dragons.
+const drakon = t => boudin('M12 158q-34 4-44-20-6-16 6-28', VERT, 11) + P('M-34 104q0-16 18-16 10 0 20 10l8 2-6 8-18 2q-6 6-16 4-7-3-6-10z', t.vert.f)
+  + P('M-28 92l-9-14 16 9zM-17 88l1-16 8 17z', t.or.f) + rond(-17, 98, 3.400, '#ffe45c') + rond(-16, 98, 1.400, ENCRE) + trait('M-4 110l-14 2', ENCRE, 2) + P('M-2 110l2 5 3-6z', '#fff')
+   + feuVert(12, 109, .8, 100);
+MONTURES.emeraude = { y:0, jambes:'debout', vole:1, face:1,
+  d: () => `<ellipse cx="50" cy="180" rx="60" ry="6" fill="${SAPIN}" opacity=".20"/>`,
+  c: () => { const t = verts(); return defs(t) + [[-8, 150, -24], [108, 150, 24], [10, 170, -8], [90, 170, 8]].map(([x, y, a]) => feuVert(x, y, .9, 180 + a)).join('')
+    + P('M-6 124L16 118 36 123 64 118 84 123 106 120 96 146 78 150 68 172 52 162 38 178 26 156 6 148z', t.fonce.f) + trait('M8 128l14 20M92 128L78 150M40 132l10 26 12-24', '#0a2417', 2.500)
+    + P('M-6 124L16 118 36 123 64 118 84 123 106 120 98 130 82 128 66 134 50 127 34 134 18 128 2 130z', t.vert.f)
+    + [[16, 160, -20], [84, 158, 18], [52, 170, 2]].map(([x, y, a]) => `<g transform="rotate(${a} ${x} ${y})">${gemme(x, y, 1.500, '#3ee68a')}</g>`).join(''); },
+  f: () => { const t = verts(); return defs(t) + [1, -1].map(m => `<g transform="translate(${50 - m * 50} 0) scale(${m} 1)">${drakon(t)}</g>`).join('')
+    + P('M8 147l-14 3 7 9-7 10 18-3zM92 147l14 3-7 9 7 10-18-3z', NUIT) + P('M6 143q44-7 88 0v22q-44-7-88 0z', t.vert.f) + trait('M11 147q39-5 78 0M11 162q39-5 78 0', '#ffd75e', 1.400)
+    + `<text x="51" y="155.500" text-anchor="middle" font-family="Gabarito, sans-serif" font-weight="800" font-size="13.500" letter-spacing="2" fill="#fff" stroke="${ENCRE}" stroke-width="2.600" paint-order="stroke">OPABLYA</text>`; } };
+CADRAGES.emeraude = '-52 82 204 104';
+AURAS.emeraude = () => [[-34, -8, 'g'], [136, -4, 'l'], [-42, 58, 'l'], [144, 56, 'g']].map(([x, y, n]) => n === 'g' ? gemme(x, y, 1.300, '#3ee68a') : n === 'l' ? lames(x, y, 1) : ecu(x, y, 1, VERT));
+CADRES.emeraude = () => anneau(VERT) + anneau(NUIT, 'stroke-dasharray="6 9.180"') + `<circle cx="32" cy="34" r="31.500" fill="none" stroke="#ffc62b" stroke-width="1.600"/><circle cx="32" cy="34" r="26.500" fill="none" stroke="#ffc62b" stroke-width="1.600"/>` + anneau('#fff', 'stroke-dasharray="14 168" stroke-linecap="round" class="tourne"') + `<path d="M18 11L6-1q14 0 20 6l6-10 6 10q6-6 20-6L46 11z" fill="${VERT}" stroke="${ENCRE}" stroke-width="2" stroke-linejoin="round"/>` + gemme(32, 6, .6, '#b6ff6a') + gemme(8, 52, .85, '#3ee68a') + gemme(56, 52, .85, '#3ee68a');
+
 // La tête des habits et des chapeaux (centre 50 38, rayon 23) agrandie à la taille du jeton (centre 50 49, rayon 31).
 const surJeton = d => d ? `<g transform="translate(50 49) scale(1.35) translate(-50 -38)">${d}</g>` : '';
 function jeton(corps, p, poil, parts) {

@@ -102,7 +102,8 @@ let statuts_ = null, statutsDemandes_ = false;
 function teinter(e) {
   statuts_ = statuts_ || garde('playzo_statuts', {});
   const n = e.dataset.nom, createur = !!statuts_.createur?.includes(n);
-  e.classList.toggle('rang-createur', createur); e.classList.toggle('rang-pass', !createur && !!statuts_.pass?.includes(n));
+  const princesse = !createur && !!statuts_.princesse?.includes(n);
+  e.classList.toggle('rang-createur', createur); e.classList.toggle('rang-princesse', princesse); e.classList.toggle('rang-pass', !createur && !princesse && !!statuts_.pass?.includes(n));
 }
 function nomme(e, pseudo) {
   e.dataset.nom = String(pseudo || '').toLowerCase(); teinter(e);

@@ -851,3 +851,22 @@ body.avec-bulle .pied{padding-bottom:84px}
   .onglets-profil .compteur{position:absolute;top:-4px;right:-2px;margin:0}.puces.onglets-profil button{position:relative;font-size:12.5px}
   .prof-tete{flex-direction:column;text-align:center}.butin{padding:8px 3px}.butin b{font-size:10.5px}.prof-filtre{justify-content:stretch}.prof-filtre button{font-size:13px;padding-left:4px;padding-right:4px}
 }
+
+/* Le King */
+.perso .vol-royal{animation:vol-royal 1.8s ease-in-out infinite}
+@keyframes vol-royal{0%,100%{transform:rotate(7deg)}50%{transform:rotate(-11deg) scale(1.05,.96)}}
+.perso .cape{animation:cape 2.6s ease-in-out infinite}
+@keyframes cape{0%,100%{transform:skewX(-5deg)}50%{transform:skewX(5deg) scaleY(1.04)}}
+.perso .scintille{transform-box:fill-box;transform-origin:center;animation:etincelle 1.8s ease-in-out infinite}
+@keyframes etincelle{0%,100%{transform:scale(.35) rotate(0);opacity:.25}50%{transform:scale(1.15) rotate(45deg);opacity:1}}
+.perso .pluie-or{animation:pluie-or 4.5s linear infinite}
+@keyframes pluie-or{0%{transform:translateY(0) rotate(0);opacity:0}15%{opacity:.95}80%{opacity:.8}100%{transform:translateY(190px) rotate(240deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.perso .vol-royal,.perso .cape,.perso .scintille,.perso .pluie-or{animation:none!important}}
+
+/* La Princesse rose */
+.fond-princesse{background:radial-gradient(circle,#fff 3px,transparent 4px) 0 0/46px 42px,repeating-conic-gradient(from 0deg at 50% 115%,#ff5fb0 0 7deg,#ff9fd0 0 14deg)}
+.rang-princesse{display:inline-block;justify-self:start;align-self:flex-start;width:fit-content;max-width:100%;padding:0 .45em;border-radius:.5em;font-weight:800!important;line-height:1.4;color:#d1117a!important;background:#fff!important;box-shadow:0 0 0 2px #ff3f9e,0 0 10px #ff3f9e66}
+.rang-princesse::before{content:"";display:inline-block;width:1.1em;height:.85em;margin-right:.25em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 18'%3E%3Cpath d='M2 16L1 3l6 5 5-7 5 7 6-5-1 13z' fill='%23ff3f9e' stroke='%2312153a' stroke-width='1.800' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+.perso .robe{transform-box:fill-box;transform-origin:50% 0;animation:robe 2.8s ease-in-out infinite}
+@keyframes robe{50%{transform:scale(1.035,.985)}}
+@media(prefers-reduced-motion:reduce){.perso .robe{animation:none!important}}

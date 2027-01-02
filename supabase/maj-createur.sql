@@ -16,9 +16,9 @@ begin
   if k is null then raise exception 'Aucun joueur au pseudo Kiyataa.'; end if;
   -- personne d'autre ne doit l'avoir
   delete from possessions where objet like '%\_createur' and joueur <> k;
-  insert into possessions select k, id from objets where cents = -3 on conflict do nothing;
+  insert into possessions select k, id from objets where id like '%\_createur' on conflict do nothing;
   update profils set titre = 'Créateur de Défizo', cadre = 'createur', fond = 'createur', couleur = '#e3172f',
-    avatar = case when avatar = 'patate' then 'zo' else avatar end,
+    avatar = 'zo',
     perso = (coalesce(perso, '{}'::jsonb) - 'chapeau') || '{"tenue":"createur","monture":"createur","aura":"createur"}'::jsonb
   where id = k;
 end $$;
@@ -26,6 +26,7 @@ end $$;
 create or replace function public.statuts() returns jsonb language sql stable security definer set search_path = public as $$
   select jsonb_build_object(
     'createur', (select coalesce(jsonb_agg(lower(p.pseudo)), '[]') from possessions o join profils p on p.id = o.joueur where o.objet = 't_createur'),
+    'princesse', (select coalesce(jsonb_agg(lower(p.pseudo)), '[]') from possessions o join profils p on p.id = o.joueur where o.objet = 't_princesse'),
     'pass', (select coalesce(jsonb_agg(lower(p.pseudo)), '[]') from possessions o join profils p on p.id = o.joueur join saisons s on s.pass_objet = o.objet where aujourdhui() between s.debut and s.fin))
 $$;
 grant execute on function public.statuts() to anon, authenticated;

@@ -499,23 +499,46 @@ const ENSEIGNES = {
   trefle:  f => `<g fill="${f}"><circle cy="-4" r="3.600"/><circle cx="-4" cy="2" r="3.600"/><circle cx="4" cy="2" r="3.600"/><path d="M-1 1h2l2 8h-6z"/></g>`,
 };
 const enseigne = (n, x, y, s, f) => `<g transform="translate(${x} ${y}) scale(${s})">${ENSEIGNES[n](f)}</g>`;
+// Le King : ailes qui battent, cape qui ondule, grande couronne, sceptre et trésors en orbite.
+const calme = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const plume = (l, c, bout) => `<path d="M0 0C10-7 ${l * .7}-9 ${l} 0C${l * .7} 9 10 7 0 0z" fill="${c}" stroke="${ENCRE}" stroke-width="2.200" stroke-linejoin="round"/><path d="M${l * .62}-6.200Q${l * .88}-5 ${l} 0Q${l * .88} 5 ${l * .62} 6.200Q${l * .74} 0 ${l * .62}-6.200z" fill="${bout}"/><path d="M6 0H${l * .6}" stroke="${bout}" stroke-width="1" opacity=".7"/>`;
+// Les plumes partent de l'épaule (0 0) : l'aile entière pivote autour de ce point.
+const aileRoyale = t => [[[-142, 70], [-156, 82], [-170, 88], [175, 82], [160, 70], [146, 54]], [[-128, 58], [-150, 64], [-172, 62], [166, 50]], [[-136, 36], [-164, 40], [172, 32]]]
+  .map((rang, i) => rang.map(([a, l]) => `<g transform="rotate(${a})">${plume(l, i === 1 ? t.rouge.f : t.noir.f, t.or.f)}</g>`).join('')).join('');
+const couronnette = (x, y, s, f) => `<path transform="translate(${x} ${y}) scale(${s})" d="M-9 6L-11-6-5-1 0-9 5-1 11-6 9 6z" fill="${f}" stroke="${ENCRE}" stroke-width="1.800" stroke-linejoin="round"/>`;
+const joyau = (x, y, f) => P(`M${x} ${y - 8}l7 8-7 9-7-9z`, f) + lueur(`M${x - 3} ${y - 1}l3-4`, 1.300, .9);
+// Trésors qui tournent autour de la taille, sans jamais passer devant le visage.
+const orbite = () => {
+  const tour = 'M-36 98C-36 108 2 114 50 114S136 108 136 98 98 86 50 86-36 88-36 98z';
+  const pieces = [() => couronnette(0, 0, 1, OR), () => joyau(0, 0, '#ff5468'), () => couronnette(0, 0, 1, OR), () => joyau(0, 0, '#2fe6ff')];
+  return pieces.map((f, i) => calme() ? '' : `<g>${f()}<animateMotion dur="9s" begin="${-i * 2.250}s" repeatCount="indefinite" path="${tour}"/></g>`).join('');
+};
 Object.assign(COSTUMES, {
-  createur: { leg:1, boite:'-24 -34 148 156', m:'#d3132b', j:NOIR, p:OR, corps:[OR, '#e0a200'],
+  createur: { leg:1, boite:'-52 -46 204 174', grand:'-52 -46 204 232', m:'#d3132b', j:NOIR, p:OR, corps:[OR, '#e0a200'],
     dos:() => {
       const t = teintes();
-      // une plume de l'aile : une carte à jouer bordée d'or, posée en éventail
-      const carte = ([a, long, signe]) => `<g transform="translate(36 70) rotate(${a})"><rect x="-10" y="${-long}" width="20" height="${long - 14}" rx="5" fill="${t.blanc.f}" stroke="${ENCRE}" stroke-width="2.500"/><rect x="-7" y="${3 - long}" width="14" height="${long - 20}" rx="3" fill="none" stroke="#d9a200" stroke-width="1.200"/>${enseigne(signe, 0, 13 - long, .8, signe === 'coeur' || signe === 'carreau' ? ROUGE : NOIR)}</g>`;
-      const aile = [[-108, 58, 'carreau'], [-86, 68, 'trefle'], [-64, 76, 'coeur'], [-42, 72, 'pique']].map(carte).join('');
-      return defs(t) + `<circle cx="50" cy="52" r="66" fill="${OR}" opacity=".13"/><circle cx="50" cy="52" r="50" fill="${OR}" opacity=".18"/>` + grandesAiles(aile)
-        + P('M34 58Q8 80-4 120q14-7 22 1 10-9 20 0 6-8 12 0 6-8 12 0 10-9 20 0 8-8 22-1Q92 80 66 58z', t.noir.f) + trait('M-3 119q13-6 21 1 10-9 20 0 6-8 12 0 6-8 12 0 10-9 20 0 8-8 21-1', OR, 2.2)
-        + P('M38 62Q22 84 16 111q10-4 17 2 8-8 17 0 9-8 17 0 7-6 17-2-6-27-22-49z', t.rouge.f) + lueur('M33 74Q26 88 23 103', 2.5, .45);
+      return defs(t) + `<circle cx="50" cy="50" r="74" fill="${OR}" opacity=".12"/><circle cx="50" cy="50" r="52" fill="#fff3b0" opacity=".30"/>`
+        + '<g class="rayons">' + Array.from({ length:12 }, (_, i) => `<path d="M48 50l-7-88h18z" fill="${OR}" opacity=".20" transform="rotate(${i * 30} 50 50)"/>`).join('') + '</g>'
+        + [1, -1].map(m => `<g transform="translate(${50 - m * 16} 68) scale(${m} 1)"><g class="vol-royal">${aileRoyale(t)}</g></g>`).join('')
+        + '<g transform="translate(50 58)"><g class="cape">' + P('M-18 0Q-46 28-54 68q14-8 22 2 10-10 20 0 6-9 12 0 6-9 12 0 10-10 20 0 8-10 22-2Q46 28 18 0z', t.rouge.f)
+        + P('M-55 66q14-8 22 2 10-10 20 0 6-9 12 0 6-9 12 0 10-10 20 0 8-10 23-2l2 9q-14-7-23 3-10-10-20 0-6-9-12 0-6-9-12 0-10-10-20 0-8-10-23-3z', t.blanc.f)
+        + [-44, -22, 0, 22, 44].map(x => `<path d="M${x} 68l2.500 7h-5z" fill="${NOIR}"/>`).join('') + lueur('M-26 20Q-36 38-42 54', 2.500, .45) + trait('M-12 14Q-18 40-22 60M12 14q6 26 10 46', '#8f0a1e', 2.500) + '</g></g>';
     },
     torse:() => { const t = teintes(); return defs(t) + P(TORSE, t.rouge.f)
-      + P('M50 62l-9 32h18z', t.noir.f) + trait('M43 61l-6 33M57 61l6 33', OR, 2.6) + lueur('M36 66q-3 10-3 20')
-      + P('M30 56q20 15 40 0l4 9q-24 19-48 0z', t.blanc.f) + [[36,66,-20],[44,70,-8],[56,70,8],[64,66,20]].map(([x, y, a]) => `<path d="M${x} ${y - 2.5}l1.800 5h-3.600z" fill="${NOIR}" transform="rotate(${a} ${x} ${y})"/>`).join('')
-      + C_(50, 80, 8.500, t.or.f) + `<path d="M47 76l8 4-8 4z" fill="${NOIR}"/>` + lueur('M44 78q2-4 7-4', 1.6, .9); },
-    tete:() => { const t = teintes(); return defs(t) + `<g class="leve">${P('M27 7L23-15q9 9 14 9Q42-14 50-22q8 8 13 16 5 0 14-9L73 7q-23-7-46 0z', t.or.f)}${P('M27 6q23-8 46 0l-1 8q-22-7-44 0z', t.rouge.f)}${C_(23, -17, 3.4, t.blanc.f)}${C_(77, -17, 3.4, t.blanc.f)}${C_(50, -24, 3.8, t.blanc.f)}${P('M50-11l6.500 7.500-6.500 8.500-6.500-8.500z', t.rouge.f)}${lueur('M47-4l3-4', 1.6, .95)}${C_(36, 1, 2.6, '#8fe3ff')}${C_(64, 1, 2.6, '#8fe3ff')}${lueur('M28-7l3 9', 1.8)}</g>`; },
-    devant:() => eclats([[-14, 24], [112, 40], [-6, 96], [106, 98]], (x, y, i) => eclair4(x, y, i % 2 ? 7 : 10, i % 2 ? '#fff' : OR)) },
+      + P('M50 62l-10 32h20z', t.noir.f) + trait('M42 61l-7 33M58 61l7 33', OR, 2.800)
+      + P('M29 55q21 17 42 0l4 10q-25 20-50 0z', t.blanc.f) + [[35,66,-20],[43,71,-8],[57,71,8],[65,66,20]].map(([x, y, a]) => `<path d="M${x} ${y - 2.500}l1.800 5h-3.600z" fill="${NOIR}" transform="rotate(${a} ${x} ${y})"/>`).join('')
+      + trait('M36 64q14 20 28 0', OR, 2.400) + C_(50, 80, 9, t.or.f) + couronnette(50, 81, .55, NOIR) + lueur('M44 78q2-4 7-4', 1.600, .9); },
+    tete:() => { const t = teintes(); return defs(t) + `<g transform="translate(50 14) scale(.84) translate(-50 -14)"><g class="leve">`
+      + P('M25 7L17-22q10 10 16 9Q38-18 39-31q9 9 11 18 2-9 11-18 1 13 6 18 6 1 16-9L75 7q-25-7-50 0z', t.or.f)
+      + P('M33-6Q38-26 50-28t17 22q-17-6-34 0z', t.rouge.f) + trait('M50-28V-9M41-24q-3 8-2 16M59-24q3 8 2 16', OR, 2)
+      + P('M24 6q26-9 52 0l-1 10q-25-8-50 0z', t.or.f) + [32, 41, 59, 68].map((x, i) => C_(x, 10 - (i === 1 || i === 2 ? 1.500 : 0), 2.800, i % 2 ? '#2fe6ff' : '#ff5468')).join('') + joyau(50, 8, t.rouge.f)
+      + [[17, -24], [39, -33], [61, -33], [83, -24]].map(([x, y]) => C_(x, y, 3.800, t.blanc.f)).join('') + C_(50, -31, 4.500, t.or.f) + trait('M50-35v-8M46-40h8', ENCRE, 4.500) + trait('M50-35v-8M46-40h8', OR, 2)
+      + lueur('M23-12l3 13', 2, .9) + [[28,-8],[72,-8],[50,-19]].map(([x, y], i) => `<g class="scintille" style="animation-delay:${-i * .6}s">${eclair4(x, y, 6, '#fff')}</g>`).join('') + '</g></g>'; },
+    devant:() => { const t = teintes(); return defs(t)
+      + '<g transform="translate(95 27) rotate(12)">' + P('M-3-30h6v74h-6z', t.or.f) + C_(0, 46, 4.500, t.or.f) + P('M-9-31q9 7 18 0l-2-6h-14z', t.or.f) + C_(0, -47, 11, t.rouge.f) + trait('M-11-47H11M0-58v22', OR, 2) + couronnette(0, -61, .8, OR) + lueur('M-6-50q1-5 6-6', 2, .9) + `<g class="scintille">${eclair4(7, -54, 9, '#fff')}</g>` + C_(0, 0, 6.500, OR) + '</g>'
+      + orbite()
+      + [[-36, 14, 9], [134, 10, 7], [-42, 98, 7], [140, 96, 9], [2, -30, 7], [108, -30, 9], [-14, 44, 5], [124, 50, 5]].map(([x, y, r], i) => `<g class="scintille" style="animation-delay:${-i * .45}s">${eclair4(x, y, r, i % 2 ? '#fff' : OR)}</g>`).join('')
+      + (calme() ? '' : [[-24, 0], [14, 1.700], [84, 3.100], [122, .8], [-8, 2.400], [108, 4]].map(([x, d], i) => `<g transform="translate(${x} -40)"><g class="pluie-or" style="animation-delay:${-d}s">${i % 2 ? piece(0, 0, 4.500) : joyau(0, 0, OR)}</g></g>`).join('')); } },
 });
 // La Manette royale : une manette d'or géante qui crache des flammes, avec le nom sur sa bannière.
 MONTURES.createur = { y:0, jambes:'debout', vole:1, face:1,
@@ -527,11 +550,68 @@ MONTURES.createur = { y:0, jambes:'debout', vole:1, face:1,
     + [20, 80].map(x => C_(x, 136, 7, t.noir.f) + rond(x, 134.500, 3.200, '#6d66a0')).join('') + trait('M42 128h16', '#c98a00', 3); },
   f: () => { const t = teintes(); return defs(t)
     + P('M14 147l-14 3 7 9-7 10 18-3zM86 147l14 3-7 9 7 10-18-3z', '#8f0a1e') + P('M12 143q38-7 76 0v22q-38-7-76 0z', t.rouge.f) + trait('M17 147q33-5 66 0M17 162q33-5 66 0', OR, 1.4)
-    + `<text x="50" y="160" text-anchor="middle" font-family="Gabarito, sans-serif" font-weight="800" font-size="13.500" letter-spacing="2" fill="#fff" stroke="${ENCRE}" stroke-width="2.600" paint-order="stroke">KIYATAA</text>`; } };
+    + `<text x="51" y="155.500" text-anchor="middle" font-family="Gabarito, sans-serif" font-weight="800" font-size="13.500" letter-spacing="2" fill="#fff" stroke="${ENCRE}" stroke-width="2.600" paint-order="stroke">KIYATAA</text>`; } };
 CADRAGES.createur = '-52 108 204 76';
 // L'aura : les quatre couleurs du jeu de cartes et des jetons, en orbite autour.
 AURAS.createur = () => [[-20,6,'coeur'],[118,12,'pique'],[-32,58,'jeton'],[130,66,'carreau'],[-24,108,'trefle'],[122,112,'jeton']].map(([x, y, n]) => n === 'jeton' ? piece(x, y, 8) : C_(x, y, 9.500, '#fff') + enseigne(n, x, y, .85, n === 'coeur' || n === 'carreau' ? ROUGE : NOIR));
 CADRES.createur = () => anneau(NOIR) + anneau(ROUGE, 'stroke-dasharray="39.500 6.060"') + `<circle cx="32" cy="34" r="31.500" fill="none" stroke="${OR}" stroke-width="1.600"/><circle cx="32" cy="34" r="26.500" fill="none" stroke="${OR}" stroke-width="1.600"/>` + anneau('#fff', 'stroke-dasharray="14 168" stroke-linecap="round" class="tourne"') + `<path d="M20 9l-3-12 8 6 7-10 7 10 8-6-3 12z" fill="${OR}" stroke="${ENCRE}" stroke-width="2" stroke-linejoin="round"/>` + rond(32, 3, 2, ROUGE) + C_(8, 52, 6.500, '#fff') + enseigne('coeur', 8, 52, .6, ROUGE) + C_(56, 52, 6.500, '#fff') + enseigne('pique', 56, 52, .6, NOIR);
+
+// ---------- La Princesse rose : une seule joueuse la possède (matlmth) ----------
+const ROSE = '#ff3f9e', PRUNE = '#a3126b', NACRE = '#ffd9ee', CIEL = '#7fe9ff';
+const roses = () => ({ rose:teinte('#ffa6d6', '#ff3f9e', '#c4157a'), pale:teinte('#fff4fa', '#ffd0ea', '#ff9fd0'), or:teinte('#fff3b0', '#ffc62b', '#c98a00'), aile:teinte('#ffffff', '#ffc4f1', '#b79cff', '#8fe9ff') });
+const coeur = (x, y, e, f) => `<path transform="translate(${x} ${y}) scale(${e})" d="M0 7C-13-2-7-12 0-5C7-12 13-2 0 7z" fill="${f}" stroke="${ENCRE}" stroke-width="1.600" stroke-linejoin="round"/>`;
+const noeud = (x, y, e, f) => `<g transform="translate(${x} ${y}) scale(${e})">${P('M-2 2L-9 16l5-1 3 5 4-15zM2 2l7 14-5-1-3 5-4-15z', f)}${P('M0 0C-6-10-18-10-17 0S-6 10 0 0z', f)}${P('M0 0C6-10 18-10 17 0S6 10 0 0z', f)}${C_(0, 0, 4.500, f)}</g>`;
+const papillon = (x, y, e, f) => `<g transform="translate(${x} ${y}) scale(${e})"><g class="scintille">${['', 'scale(-1 1)'].map(m => `<path transform="${m}" d="M0 0C4-12 16-10 12-1 17 6 6 12 0 2z" fill="${f}" stroke="${ENCRE}" stroke-width="1.600" stroke-linejoin="round"/>`).join('')}${trait('M0-4V7', ENCRE, 2)}</g></g>`;
+const ronde = () => {
+  const tour = 'M-40 96C-40 110 0 120 50 120S140 110 140 96 100 84 50 84-40 82-40 96z';
+  return calme() ? '' : [0, 1, 2, 3, 4, 5].map(i => `<g>${i % 2 ? coeur(0, 0, .9, i % 3 ? ROSE : '#ff7ac2') : papillon(0, 0, .8, i % 4 ? CIEL : '#c9a6ff')}<animateMotion dur="10s" begin="${-i * 1.667}s" repeatCount="indefinite" path="${tour}"/></g>`).join('');
+};
+Object.assign(COSTUMES, {
+  princesse: { leg:1, boite:'-52 -46 204 180', grand:'-54 -46 208 234', m:'#ff6fbb', j:'#ff9fd0', p:ROSE, corps:[OR, '#e0a200'],
+    dos:() => {
+      const t = roses(), arc = ['#ff5c8a', '#ffb347', '#ffe45c', '#6fdc8c', '#6fc8ff', '#b79cff'];
+      // une aile de fée : deux lobes nacrés, qui partent de l'épaule (0 0)
+      const aileFee = P('M0 0C-18-52-78-78-86-44-94-14-52 6 0 2z', t.aile.f) + P('M0 4C-36 2-72 22-62 44-50 68-14 40 0 10z', t.aile.f)
+        + trait('M-6-2Q-36-34-70-46M-8 0Q-42-16-72-20M-6 8Q-30 18-50 40', '#d86fc4', 1.800) + coeur(-66, -40, .8, ROSE) + C_(-48, 38, 4, '#fff') + lueur('M-78-46q4-14 20-14', 3, .9);
+      return defs(t) + `<circle cx="50" cy="50" r="76" fill="${ROSE}" opacity=".10"/><circle cx="50" cy="50" r="54" fill="#fff" opacity=".45"/>`
+        + '<g class="rayons">' + Array.from({ length:12 }, (_, i) => `<path d="M48 50l-7-86h18z" fill="${ROSE}" opacity=".14" transform="rotate(${i * 30} 50 50)"/>`).join('') + '</g>'
+        + arc.map((c, i) => `<path d="M${-34 + i * 6} 66A${84 - i * 6} ${84 - i * 6} 0 0 1 ${134 - i * 6} 66" fill="none" stroke="${c}" stroke-width="6" opacity=".75"/>`).join('')
+        + [1, -1].map(m => `<g transform="translate(${50 - m * 18} 62) scale(${m} 1)"><g class="vol-royal">${aileFee}</g></g>`).join('')
+        // la longue chevelure en anglaises, de part et d'autre
+        + '<g class="leve">' + [1, -1].map(m => `<g transform="translate(${50 - m * 30} 30) scale(${m} 1)">${[[0, 0, 13], [-9, 15, 12], [-3, 30, 11], [-13, 43, 10], [-7, 56, 8]].map(([x, y, r]) => C_(x, y, r, '#ff7ac2') + lueur(`M${x - r * .6} ${y - r * .2}q2-6 8-7`, 2, .6)).join('')}</g>`).join('') + '</g>';
+    },
+    torse:() => { const t = roses(); return defs(t) + P(TORSE, t.rose.f) + P('M30 55q10 12 20 3 10 9 20-3l3 9q-12 12-23 2-11 10-23-2z', t.pale.f) + coeur(50, 74, 1.100, CIEL) + trait('M40 78L34 92M60 78l6 14', '#fff', 1.800); },
+    tete:() => { const t = roses(); return defs(t) + '<g class="leve">'
+      + P('M26 20L22 2q7 7 12 6 4-14 8-16 2 10 8 12 0-20 0-22 0 2 0 22 6-2 8-12 4 2 8 16 5 1 12-6l-4 18q-24-9-48 0z', t.or.f)
+      + [[22, 1], [42, -9], [50, -20], [58, -9], [78, 1]].map(([x, y], i) => C_(x, y, i === 2 ? 4.500 : 3.200, i === 2 ? CIEL : '#fff')).join('')
+      + P('M25 18q25-10 50 0l-1 8q-24-8-48 0z', t.or.f) + coeur(50, 12, 1.250, ROSE) + [34, 66].map(x => coeur(x, 19, .6, ROSE)).join('')
+      + lueur('M47 9q1-3 4-3', 1.500, .95) + [[31, -2], [69, -2], [50, -10]].map(([x, y], i) => `<g class="scintille" style="animation-delay:${-i * .6}s">${eclair4(x, y, 6, '#fff')}</g>`).join('')
+      + noeud(20, 22, .85, t.rose.f) + [27, 73].map(x => C_(x, 49, 2.600, '#fff') + coeur(x, 55, .65, ROSE)).join('') + '</g>'; },
+    devant:() => { const t = roses(); return defs(t)
+      // la robe de bal : trois volants, des roses et des cœurs
+      + '<g class="robe">' + P('M31 72q19 8 38 0 26 16 40 44-8 9-19 1-9 11-20 3-9 11-20 2-11 9-20-2-11 8-20-3-11 8-19-1 14-28 40-44z', t.rose.f)
+      + P('M34 73q16 7 32 0 18 11 27 28-8 7-14 0-7 9-15 2-7 8-14 1-7 7-14-1-8 7-15-2-6 7-14 0 9-17 27-28z', t.pale.f)
+      + P('M37 74q13 6 26 0 9 6 14 15-6 5-10 0-5 6-10 1-7 6-14 0-5 5-10-1-4 5-10 0 5-9 14-15z', t.rose.f)
+      + [[4, 112], [30, 116], [70, 116], [96, 112]].map(([x, y]) => coeur(x, y, .75, '#fff')).join('') + [22, 50, 78].map(x => noeud(x, x === 50 ? 97 : 93, .45, t.or.f)).join('')
+      + trait('M31 73q19 8 38 0', '#c98a00', 5) + trait('M31 73q19 8 38 0', '#ffd75e', 2.600) + noeud(50, 76, .6, t.rose.f) + lueur('M20 96Q10 104 2 116', 2.500, .6) + '</g>'
+      // la baguette, dans la main droite
+      + '<g transform="translate(95 27) rotate(14)">' + P('M-2.500-34h5v56h-5z', t.or.f) + trait('M-2.500-22l5 7M-2.500-6l5 7', ROSE, 2) + noeud(0, -28, .6, t.rose.f) + `<g transform="translate(0 -48)"><g class="scintille">${eclair4(0, 0, 24, '#fff')}</g>${etoile(0, 0, 15, '#ffd75e')}${coeur(0, 1, .65, ROSE)}</g>` + C_(0, 0, 6.500, OR) + '</g>'
+      + ronde()
+      + [[-36, 10, 9], [136, 8, 7], [-44, 66, 6], [142, 74, 9], [4, -30, 7], [110, -30, 9], [-16, 36, 5], [124, 44, 5]].map(([x, y, r], i) => `<g class="scintille" style="animation-delay:${-i * .45}s">${eclair4(x, y, r, i % 2 ? '#fff' : '#ff8fd0')}</g>`).join('')
+      + (calme() ? '' : [[-30, 0], [10, 1.700], [88, 3.100], [128, .8], [-12, 2.400], [110, 4]].map(([x, d], i) => `<g transform="translate(${x} -42)"><g class="pluie-or" style="animation-delay:${-d}s">${i % 2 ? coeur(0, 0, .7, ROSE) : `<path d="M0-6C8-6 8 4 0 7C-8 4-8-6 0-6z" fill="#ffb3dc" stroke="${ENCRE}" stroke-width="1.200"/>`}</g></g>`).join('')); } },
+});
+// Le carrosse des cygnes : un nuage rose porté par deux cygnes, avec le nom.
+const cygne = t => P('M22 152c-30 14-66 2-62-24q3-14 16-14-8 12 2 18 10 6 20-2 20-14 36-2z', t.pale.f) + trait('M-26 141q14 8 28 1M-18 150q14 6 26-1', '#ff9fd0', 2)
+  + boudin('M-26 130q-20-6-14-24 5-13 16-8', '#fff', 9) + C_(-23, 99, 9, '#fff') + P('M-16 96l12 4-11 6z', '#ffb02b') + rond(-23, 97, 2, ENCRE) + P('M-31 90l2-9 5 5 4-7 3 8 5-3-3 9q-8-4-16-3z', t.or.f);
+MONTURES.princesse = { y:0, jambes:'debout', vole:1, face:1,
+  d: () => `<ellipse cx="50" cy="180" rx="60" ry="6" fill="${ROSE}" opacity=".18"/>`,
+  c: () => { const t = roses(); return defs(t) + [[8, 138, 20], [32, 146, 25], [68, 146, 25], [92, 138, 20], [50, 136, 24]].map(([x, y, r]) => C_(x, y, r, t.pale.f)).join('') + [[14, 140], [86, 140], [50, 128]].map(([x, y]) => coeur(x, y, .9, ROSE)).join(''); },
+  f: () => { const t = roses(); return defs(t) + [1, -1].map(m => `<g transform="translate(${50 - m * 50} 0) scale(${m} 1)">${cygne(t)}</g>`).join('')
+    + P('M8 147l-14 3 7 9-7 10 18-3zM92 147l14 3-7 9 7 10-18-3z', PRUNE) + P('M6 143q44-7 88 0v22q-44-7-88 0z', t.rose.f) + trait('M11 147q39-5 78 0M11 162q39-5 78 0', '#ffd75e', 1.400)
+    + `<text x="51" y="155.500" text-anchor="middle" font-family="Gabarito, sans-serif" font-weight="800" font-size="13.500" letter-spacing="2" fill="#fff" stroke="${ENCRE}" stroke-width="2.600" paint-order="stroke">MATLMTH</text>`; } };
+CADRAGES.princesse = '-52 82 204 104';
+AURAS.princesse = () => [[-22, 6, 'c'], [118, 10, 'p'], [-34, 56, 'p'], [132, 62, 'c'], [-40, 30, 'c'], [142, 34, 'p']].map(([x, y, n], i) => n === 'c' ? coeur(x, y, 1.500, i % 3 ? ROSE : '#fff') : papillon(x, y, 1.100, i % 2 ? '#c9a6ff' : CIEL));
+CADRES.princesse = () => anneau(ROSE) + anneau('#fff', 'stroke-dasharray="3 12.200" stroke-linecap="round"') + `<circle cx="32" cy="34" r="31.500" fill="none" stroke="#ffc62b" stroke-width="1.600"/><circle cx="32" cy="34" r="26.500" fill="none" stroke="#ffc62b" stroke-width="1.600"/>` + anneau('#fff', 'stroke-dasharray="14 168" stroke-linecap="round" class="tourne"') + `<path d="M19 10l-3-13 8 7 4-9 4 5 4-5 4 9 8-7-3 13z" fill="#ffc62b" stroke="${ENCRE}" stroke-width="2" stroke-linejoin="round"/>` + coeur(32, 5, .55, ROSE) + coeur(8, 52, 1, ROSE) + coeur(56, 52, 1, ROSE);
 
 // La tête des habits et des chapeaux (centre 50 38, rayon 23) agrandie à la taille du jeton (centre 50 49, rayon 31).
 const surJeton = d => d ? `<g transform="translate(50 49) scale(1.35) translate(-50 -38)">${d}</g>` : '';
@@ -692,7 +772,7 @@ function persoSVG(avatar, perso = {}, vue = 'plein') {
   const ami = de(PETITS, p.compagnon)?.() || '';
   const place = !monture ? '' : assis ? 'translate(84 40)' : 'translate(-24 16)';
   const entier = vue === 'plein';
-  const boite = vue === 'costume' && costume?.boite ? costume.boite : entier && (monture || aura || p.dos || costume?.leg) ? VUES.grand : creature?.jeton ? (vue === 'plein' && !p.chapeau && !costume ? VUES.plein : VUES_JETON[vue] || VUES.plein) : VUES[vue] || VUES.plein;
+  const boite = vue === 'costume' && costume?.boite ? costume.boite : entier && costume?.grand ? costume.grand : entier && (monture || aura || p.dos || costume?.leg) ? VUES.grand : creature?.jeton ? (vue === 'plein' && !p.chapeau && !costume ? VUES.plein : VUES_JETON[vue] || VUES.plein) : VUES[vue] || VUES.plein;
   const effet = aura ? aura() : [];
   const fond = p.aura === 'arcenciel' ? effet.join('') : '';
   const devant = fond ? '' : effet.map((s, i) => `<g class="eclat" style="animation-delay:${-i * .37}s">${s}</g>`).join('');
